@@ -326,5 +326,6 @@
         }
       ]
     }
-  ]
+  ],
+  "lighting": "day_soft"
 }

@@ -14,7 +14,9 @@ Skill OpenCode untuk membuat animasi/video dengan karakter 3D kartun cel-shaded 
     ├── pustaka_aset_3d_three_js_r3f.html  # pustaka 34 aset (versi (1), toon)
     ├── pustaka-aset.md             # bedahan pustaka aset
     ├── studio_animasi_3d_video_renderer.html  # studio (1): 57 aset, timeline kamera/objek, project JSON
-    └── aturan-kamera-studio.md     # bedahan kamera, timeline, panggung studio, preset shot 9:16
+    ├── aturan-kamera-studio.md     # bedahan kamera, timeline, panggung studio, preset shot 9:16
+    ├── sinematografi.md            # teknik sinematografi, komposisi vertikal, rig lighting, atmosfer
+    └── pustaka-hewan.md            # bedahan pustaka fauna 41 spesies + pustaka_templet_hewan_fauna_dunia_3d.html
 ```
 
 ## Cara memakai
@@ -67,7 +69,8 @@ Setelah file kanonis skill berubah (kode karakter / studio), perbarui modulnya d
 
 - Format utama: vertikal 9:16 (1080×1920, 30fps)
 - Pipeline render: Three.js frame-by-frame (`t = frame/fps`) + ffmpeg — deterministik, bukan rekam browser
-- Kamera: keyframe track `{time, pos, target}` + preset shot `CUT_*` (divalidasi lewat stills)
+- Kamera: multi-shot dinamis (`shots[]`: cut/whip, orbit/crane/dolly-zoom/handheld) + preset shot `CUT_*` 9:16 (divalidasi lewat stills)
+- Lighting: satu rig bernama per adegan (`studio_clean`, `day_soft`, `golden_hour`, `night_moody`, `horror`, `noir`, `neon`, `greenscreen_even`) + atmosfer sinematik opsional — lihat `sinematografi.md`
 - Adegan disimpan sebagai project JSON (format studio v1.0, diperluas untuk karakter cast)
 
 ## Langkah berikutnya

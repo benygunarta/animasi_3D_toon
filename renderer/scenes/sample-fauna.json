@@ -5,8 +5,8 @@
   "fps": 30,
   "duration": 5,
   "background": {
-    "preset": "day",
-    "fogDensity": 0.008
+    "preset": "sunset",
+    "fogDensity": 0.011
   },
   "ground": {
     "color": "#7a9a3d",
@@ -264,5 +264,13 @@
         }
       ]
     }
-  ]
+  ],
+  "lighting": "golden_hour",
+  "atmosphere": {
+    "sun": true,
+    "godRays": true,
+    "motes": 120,
+    "groundMist": false,
+    "seed": 42
+  }
 }

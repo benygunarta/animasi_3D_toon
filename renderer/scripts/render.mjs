@@ -82,7 +82,9 @@ if (framesArg) {
 }
 
 try {
-  await page.goto(`http://127.0.0.1:${port}/index.html?scene=${encodeURIComponent(sceneUrlPath)}`, { waitUntil: 'load', timeout: 60000 });
+  const lightingArg = opt('--lighting', null);
+  const sceneQuery = `scene=${encodeURIComponent(sceneUrlPath)}` + (lightingArg ? `&lighting=${encodeURIComponent(lightingArg)}` : '');
+  await page.goto(`http://127.0.0.1:${port}/index.html?${sceneQuery}`, { waitUntil: 'load', timeout: 60000 });
   await page.waitForFunction(() => window.__ready === true || window.__error, { timeout: 60000 });
   const pageError = await page.evaluate(() => window.__error || null);
   if (pageError) throw new Error('Halaman renderer gagal: ' + pageError);

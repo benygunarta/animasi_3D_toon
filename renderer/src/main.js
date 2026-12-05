@@ -38,7 +38,10 @@ function fail(err) {
 async function loadScene() {
   const res = await fetch(scenePath, { cache: 'no-store' });
   if (!res.ok) throw new Error(`Gagal memuat scene ${scenePath}: HTTP ${res.status}`);
-  return res.json();
+  const data = await res.json();
+  const lightingOverride = params.get('lighting');
+  if (lightingOverride) data.lighting = lightingOverride;
+  return data;
 }
 
 function disposeGroup(group, { disposeGeometry }) {
@@ -89,6 +92,161 @@ function applyBackdrop(spec) {
   lights.dir.color.set(p.dir[0]); lights.dir.intensity = p.dir[1];
   lights.rim.color.set(p.rim);
   return null;
+}
+
+// Rig lighting bernama (lihat references/sinematografi.md §5 di skill).
+// Diterapkan SETELAH backdrop (backdrop mengatur bg/fog); override per-lampu di scene menang.
+const LIGHTING_RIGS = {
+  studio_clean:    { ambient: { color: '#ffffff', intensity: 0.45 }, hemi: { sky: '#e0f2fe', ground: '#1e293b', intensity: 0.55 }, key: { color: '#fffbeb', intensity: 1.25, pos: [18, 28, 16] }, rim: { color: '#38bdf8', intensity: 0.85, pos: [-18, 14, -20] }, exposure: 1.08 },
+  day_soft:        { ambient: { color: '#ffffff', intensity: 0.7 },  hemi: { sky: '#e0f2fe', ground: '#475569', intensity: 0.95 }, key: { color: '#ffffff', intensity: 1.15, pos: [10, 26, 14] }, rim: { color: '#bae6fd', intensity: 0.5, pos: [-14, 10, -16] }, exposure: 1.05 },
+  golden_hour:     { ambient: { color: '#fdba74', intensity: 0.3 },  hemi: { sky: '#fdba74', ground: '#451a03', intensity: 0.5 },  key: { color: '#fb923c', intensity: 1.5, pos: [-22, 9, 10] },  rim: { color: '#f472b6', intensity: 1.0, pos: [18, 8, -18] },  exposure: 1.12 },
+  night_moody:     { ambient: { color: '#93c5fd', intensity: 0.12 }, hemi: { sky: '#1e3a8a', ground: '#050918', intensity: 0.3 },  key: { color: '#93c5fd', intensity: 0.6, pos: [-10, 20, -15] }, rim: { color: '#38bdf8', intensity: 0.9, pos: [14, 6, -16] },  exposure: 0.95 },
+  horror:          { ambient: { color: '#c084fc', intensity: 0.35 }, hemi: { sky: '#4c1d95', ground: '#090412', intensity: 0.25 }, key: { color: '#fda4af', intensity: 1.05, pos: [6, 7, 5] },    rim: { color: '#dc2626', intensity: 1.25, pos: [-8, 5, -10] },  exposure: 0.95, flicker: 0.15 },
+  noir:            { ambient: { color: '#ffffff', intensity: 0.08 }, hemi: { sky: '#cbd5e1', ground: '#0f172a', intensity: 0.12 }, key: { color: '#ffffff', intensity: 1.7, pos: [-16, 10, 8] },  rim: { color: '#ffffff', intensity: 0.7, pos: [12, 4, -14] },   exposure: 1.0 },
+  neon:            { ambient: { color: '#1e1b4b', intensity: 0.5 },  hemi: { sky: '#8b5cf6', ground: '#164e63', intensity: 0.4 },  key: { color: '#22d3ee', intensity: 1.1, pos: [-14, 8, 10] },  rim: { color: '#f472b6', intensity: 1.3, pos: [16, 6, -12] },   exposure: 1.1 },
+  greenscreen_even:{ ambient: { color: '#ffffff', intensity: 1.0 },  hemi: { sky: '#ffffff', ground: '#ffffff', intensity: 1.0 },  key: { color: '#ffffff', intensity: 1.0, pos: [0, 20, 10] },    rim: { color: '#ffffff', intensity: 0.3, pos: [-12, 8, -12] },  exposure: 1.0, shadows: false },
+};
+let activeFlicker = 0;
+let baseKeyIntensity = 1.25;
+
+function applyLightingRig(spec) {
+  if (!spec) return;
+  const name = typeof spec === 'string' ? spec : spec.preset;
+  const rig = name ? LIGHTING_RIGS[name] : null;
+  if (name && !rig) throw new Error('Rig lighting tidak dikenal: ' + name);
+  const merged = { ...(rig || {}) };
+  if (typeof spec === 'object') {
+    for (const k of ['ambient', 'hemi', 'key', 'rim']) if (spec[k]) merged[k] = { ...(merged[k] || {}), ...spec[k] };
+    if (spec.exposure !== undefined) merged.exposure = spec.exposure;
+    if (spec.shadows !== undefined) merged.shadows = spec.shadows;
+    if (spec.flicker !== undefined) merged.flicker = spec.flicker;
+  }
+  if (merged.ambient) { lights.ambient.color.set(merged.ambient.color); lights.ambient.intensity = merged.ambient.intensity; }
+  if (merged.hemi) {
+    lights.hemi.color.set(merged.hemi.sky || merged.hemi.color);
+    lights.hemi.groundColor.set(merged.hemi.ground || merged.hemi.groundColor || '#1e293b');
+    lights.hemi.intensity = merged.hemi.intensity;
+  }
+  if (merged.key) {
+    lights.dir.color.set(merged.key.color);
+    lights.dir.intensity = merged.key.intensity;
+    if (merged.key.pos) lights.dir.position.set(...merged.key.pos);
+    baseKeyIntensity = merged.key.intensity;
+  }
+  if (merged.rim) {
+    lights.rim.color.set(merged.rim.color);
+    lights.rim.intensity = merged.rim.intensity;
+    if (merged.rim.pos) lights.rim.position.set(...merged.rim.pos);
+  }
+  lights.dir.castShadow = merged.shadows !== false;
+  if (merged.exposure !== undefined) renderer.toneMappingExposure = merged.exposure;
+  activeFlicker = merged.flicker || 0;
+}
+
+// RNG seeded (mulberry32) — posisi partikel atmosfer deterministik, tanpa Math.random.
+function mulberry32(seed) {
+  let a = seed >>> 0;
+  return () => {
+    a += 0x6D2B79F5;
+    let t = a;
+    t = Math.imul(t ^ (t >>> 15), t | 1);
+    t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+
+const atmosphereRefs = { rays: [], motes: null, mist: [] };
+
+function buildAtmosphere(spec, backdropPreset) {
+  if (!spec) return;
+  const group = new THREE.Group();
+  const sunCfg = {
+    day:    { pos: [28, 32, -34], color: '#fef08a', glow: '#fde047', rayOpacity: 0.085 },
+    sunset: { pos: [30, 13, -36], color: '#fb923c', glow: '#fb923c', rayOpacity: 0.13 },
+    night:  { pos: [24, 28, -34], color: '#e0f2fe', glow: '#e0f2fe', rayOpacity: 0.06 },
+  }[backdropPreset] || { pos: [28, 32, -34], color: '#fef08a', glow: '#fde047', rayOpacity: 0.085 };
+
+  if (spec.sun !== false) {
+    const sunPos = (spec.sun && spec.sun.pos) || sunCfg.pos;
+    const sun = new THREE.Mesh(new THREE.SphereGeometry(2.8, 24, 24), new THREE.MeshBasicMaterial({ color: sunCfg.color, fog: false }));
+    sun.position.set(...sunPos);
+    const glow = new THREE.Mesh(new THREE.SphereGeometry(4.8, 24, 24), new THREE.MeshBasicMaterial({ color: sunCfg.glow, transparent: true, opacity: 0.25, fog: false }));
+    glow.position.copy(sun.position);
+    group.add(sun, glow);
+  }
+
+  if (spec.godRays) {
+    const rayConfigs = [
+      { pos: [14, 16, -16], rot: [0.25, 0.2, 0.42], rTop: 1.4, rBot: 6.5, h: 36 },
+      { pos: [6, 15, -10], rot: [0.22, -0.1, 0.38], rTop: 1.1, rBot: 5.2, h: 34 },
+      { pos: [20, 17, -22], rot: [0.28, 0.15, 0.45], rTop: 1.8, rBot: 7.5, h: 38 },
+    ];
+    rayConfigs.forEach((rc, idx) => {
+      const mat = new THREE.MeshBasicMaterial({ color: '#fef9c3', transparent: true, opacity: sunCfg.rayOpacity, side: THREE.DoubleSide, depthWrite: false, blending: THREE.AdditiveBlending });
+      const ray = new THREE.Mesh(new THREE.CylinderGeometry(rc.rTop, rc.rBot, rc.h, 20, 1, true), mat);
+      ray.position.set(...rc.pos);
+      ray.rotation.set(...rc.rot);
+      ray.userData.baseOpacity = sunCfg.rayOpacity;
+      ray.userData.phase = idx * 1.4;
+      atmosphereRefs.rays.push(ray);
+      group.add(ray);
+    });
+  }
+
+  if (spec.motes) {
+    const count = typeof spec.motes === 'number' ? spec.motes : 140;
+    const rng = mulberry32(spec.seed ?? 1337);
+    const positions = new Float32Array(count * 3);
+    for (let n = 0; n < count; n++) {
+      positions[n * 3] = (rng() - 0.5) * 48;
+      positions[n * 3 + 1] = 0.6 + rng() * 16;
+      positions[n * 3 + 2] = (rng() - 0.5) * 48;
+    }
+    const geo = new THREE.BufferGeometry();
+    geo.setAttribute('position', new THREE.BufferAttribute(positions, 3));
+    atmosphereRefs.motes = new THREE.Points(geo, new THREE.PointsMaterial({ color: '#fef08a', size: 0.22, transparent: true, opacity: 0.65, depthWrite: false, blending: THREE.AdditiveBlending }));
+    group.add(atmosphereRefs.motes);
+  }
+
+  if (spec.groundMist) {
+    const cv = document.createElement('canvas');
+    cv.width = cv.height = 128;
+    const ctx = cv.getContext('2d');
+    const grad = ctx.createRadialGradient(64, 64, 6, 64, 64, 62);
+    grad.addColorStop(0, 'rgba(255,255,255,0.45)');
+    grad.addColorStop(0.5, 'rgba(255,255,255,0.18)');
+    grad.addColorStop(1, 'rgba(255,255,255,0)');
+    ctx.fillStyle = grad;
+    ctx.fillRect(0, 0, 128, 128);
+    const tex = new THREE.CanvasTexture(cv);
+    const density = threeScene.fog?.density || 0;
+    const mistOpacity = Math.min(0.65, density * 18);
+    for (let n = 0; n < 18; n++) {
+      const mat = new THREE.SpriteMaterial({ map: tex, color: '#e0f2fe', transparent: true, opacity: mistOpacity, depthWrite: false });
+      const sprite = new THREE.Sprite(mat);
+      const ang2 = (n / 18) * Math.PI * 2;
+      const rad = 6 + (n % 3) * 6.5;
+      sprite.position.set(Math.cos(ang2) * rad, 1.4 + (n % 3) * 0.7, Math.sin(ang2) * rad);
+      sprite.scale.set(14 + (n % 4) * 3, 4.5, 1);
+      sprite.visible = density > 0.001;
+      sprite.userData.baseX = sprite.position.x;
+      sprite.userData.phase = n * 0.7;
+      atmosphereRefs.mist.push(sprite);
+      group.add(sprite);
+    }
+  }
+
+  threeScene.add(group);
+}
+
+function animateAtmosphere(tt) {
+  if (atmosphereRefs.motes) atmosphereRefs.motes.rotation.y = tt * 0.02;
+  for (const ray of atmosphereRefs.rays) {
+    ray.material.opacity = ray.userData.baseOpacity * (0.75 + 0.25 * Math.sin(tt * 0.7 + ray.userData.phase));
+  }
+  for (const s of atmosphereRefs.mist) {
+    s.position.x = s.userData.baseX + Math.sin(tt * 0.3 + s.userData.phase) * 0.8;
+  }
 }
 
 function buildObjectState(entry) {
@@ -226,7 +384,12 @@ async function init() {
   lights.rim.position.set(-18, 14, -20);
   threeScene.add(lights.ambient, lights.hemi, lights.dir, lights.rim);
 
+  const backdropPresetName = typeof sceneJson.background === 'string'
+    ? (sceneJson.background.startsWith('#') ? null : sceneJson.background)
+    : sceneJson.background?.preset;
   const groundOverride = applyBackdrop(sceneJson.background);
+  applyLightingRig(sceneJson.lighting);
+  buildAtmosphere(sceneJson.atmosphere, backdropPresetName);
 
   if (sceneJson.ground !== false) {
     const g = sceneJson.ground || {};
@@ -327,6 +490,11 @@ async function init() {
     for (const o of objectStates) poseObject(o, tt);
     for (const c of charStates) poseCharacter(c, tt);
     applyCamera(tt);
+    if (activeFlicker > 0) {
+      const stepNoise = noise1(Math.floor(tt * 12) * 0.37);
+      lights.dir.intensity = baseKeyIntensity * (1 - activeFlicker * (0.5 + 0.5 * stepNoise) * 2 * 0.5);
+    }
+    animateAtmosphere(tt);
     renderer.render(threeScene, camera);
   };
 
