@@ -8,10 +8,23 @@ import {
   createToonGradientTexture, createCartoonOutlineMaterial,
   buildCharacterRig, createSharedGeometries,
 } from './character.js';
-import { AssetFactories, setSharedToonMaterials, applyInvertedOutlines } from './assets.js';
+import { resolveFactory, setSharedToonMaterials, applyInvertedOutlines } from './assets.js';
 import { CASTS } from './cast.js';
 import { CharacterPose } from './pose.js';
 import { evaluateTrack, activeStepTrack } from './timeline.js';
+
+const clamp01 = (v) => Math.min(1, Math.max(0, v));
+const easeInOut = (u) => { u = clamp01(u); return u < 0.5 ? 4 * u * u * u : 1 - Math.pow(-2 * u + 2, 3) / 2; };
+// Noise deterministik halus untuk handheld (fungsi t murni, tanpa Math.random).
+function noise1(t) {
+  return Math.sin(t * 12.9898) * 0.5 + Math.sin(t * 7.233 + 0.7) * 0.3 + Math.sin(t * 23.17 + 1.7) * 0.2;
+}
+function rotateAroundY(posArr, targetArr, angleRad) {
+  const target = new THREE.Vector3(...targetArr);
+  const v = new THREE.Vector3(...posArr).sub(target);
+  v.applyAxisAngle(new THREE.Vector3(0, 1, 0), angleRad);
+  return target.add(v).toArray();
+}
 
 const params = new URLSearchParams(location.search);
 const scenePath = params.get('scene') || 'scenes/sample.json';
@@ -79,8 +92,8 @@ function applyBackdrop(spec) {
 }
 
 function buildObjectState(entry) {
-  const factory = AssetFactories[entry.assetId];
-  if (!factory) throw new Error('Asset tidak ditemukan: ' + entry.assetId);
+  const factory = resolveFactory(entry.assetId, entry.source);
+  if (!factory) throw new Error('Asset tidak ditemukan: ' + entry.assetId + (entry.source ? ' (source: ' + entry.source + ')' : ''));
   const holder = new THREE.Group();
   const group = factory(entry.color, entry.accentColor);
   applyInvertedOutlines(group, sharedOutlineMat);
@@ -240,16 +253,80 @@ async function init() {
   objectStates = (sceneJson.objects || []).map(buildObjectState);
   charStates = (sceneJson.characters || []).map(buildCharacterState);
 
+  // Kamera: track tunggal (cameraKeyframes) ATAU multi-shot (shots[]) dengan
+  // preset gerakan (orbit_arc/crane/dolly_zoom/handheld/push_in/track_side),
+  // transisi cut/whip, fov per keyframe (dolly-zoom), dan shake deterministik.
+  function applyCamera(tt) {
+    let camState = null;
+    let fov = camera.fov;
+    let shake = 0;
+    let whipRoll = 0;
+
+    const copyState = (st) => st ? { ...st, pos: st.pos ? [...st.pos] : st.pos, target: st.target ? [...st.target] : st.target } : st;
+
+    if (Array.isArray(sceneJson.shots) && sceneJson.shots.length > 0) {
+      const shots = [...sceneJson.shots].sort((a, b) => a.time - b.time);
+      let shot = shots[0];
+      for (const s of shots) { if (tt >= s.time) shot = s; else break; }
+      const dur = Math.max(0.0001, (shot.end ?? tt + 1) - shot.time);
+      const u = clamp01((tt - shot.time) / dur);
+      const localT = tt - shot.time;
+      camState = copyState(evaluateTrack(shot.cameraKeyframes, tt));
+      fov = camState?.fov ?? shot.fov ?? fov;
+      shake = camState?.shake ?? shot.shake ?? 0;
+      const prm = shot.params || {};
+      if (camState?.pos) {
+        const targetPos = camState.target || sceneJson.camera?.target || [0, 1.3, 0];
+        if (shot.preset === 'orbit_arc') {
+          const ang = THREE.MathUtils.degToRad(prm.degrees ?? 30) * (easeInOut(u) - 0.5);
+          camState.pos = rotateAroundY(camState.pos, targetPos, ang);
+        } else if (shot.preset === 'crane') {
+          const e = easeInOut(u);
+          camState.pos[1] += (prm.rise ?? 1.2) * e;
+          if (camState.target) camState.target[1] += (prm.targetRise ?? 0) * e;
+        } else if (shot.preset === 'dolly_zoom') {
+          if (camState.fov === undefined) {
+            const f0 = prm.fovStart ?? 60, f1 = prm.fovEnd ?? 28;
+            fov = f0 + (f1 - f0) * easeInOut(u);
+          }
+        } else if (shot.preset === 'handheld') {
+          shake = prm.shake ?? (shake || 0.04);
+        }
+        if (shot.transition === 'whip' && localT < 0.22) {
+          const p = localT / 0.22;
+          const ang = (1 - p) * (1 - p) * 1.15;
+          camState.pos = rotateAroundY(camState.pos, targetPos, ang);
+          whipRoll = (1 - p) * 0.22;
+        }
+      }
+    } else {
+      camState = copyState(evaluateTrack(sceneJson.cameraKeyframes, tt));
+      if (camState) {
+        fov = camState.fov ?? fov;
+        shake = camState.shake ?? 0;
+      }
+    }
+
+    if (camState?.pos) camera.position.set(...camState.pos);
+    else if (sceneJson.camera?.pos) camera.position.set(...sceneJson.camera.pos);
+    const target = [...(camState?.target || sceneJson.camera?.target || [0, 1.3, 0])];
+    if (shake > 0) {
+      camera.position.x += noise1(tt * 1.7) * shake;
+      camera.position.y += noise1(tt * 1.7 + 31.7) * shake * 0.7;
+      target[0] += noise1(tt * 1.3 + 57.3) * shake * 0.5;
+    }
+    camera.fov = fov;
+    camera.updateProjectionMatrix();
+    camera.lookAt(target[0], target[1], target[2]);
+    if (whipRoll) camera.rotateZ(whipRoll);
+  }
+
   window.__setTime = (t) => {
     const dur = window.__sceneInfo.duration;
     const tt = Math.min(Math.max(0, t), dur);
     for (const o of objectStates) poseObject(o, tt);
     for (const c of charStates) poseCharacter(c, tt);
-    const camState = evaluateTrack(sceneJson.cameraKeyframes, tt);
-    if (camState?.pos) camera.position.set(...camState.pos);
-    else if (sceneJson.camera?.pos) camera.position.set(...sceneJson.camera.pos);
-    const target = camState?.target || sceneJson.camera?.target || [0, 1.3, 0];
-    camera.lookAt(target[0], target[1], target[2]);
+    applyCamera(tt);
     renderer.render(threeScene, camera);
   };
 

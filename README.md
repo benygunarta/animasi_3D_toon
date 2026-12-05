@@ -30,8 +30,9 @@ renderer/
 ├── package.json                 # three + puppeteer-core (browser diambil dari Chrome/Edge terpasang)
 ├── index.html                   # halaman render (importmap three)
 ├── scenes/
-│   ├── sample.json              # contoh: kelas — Maya & Dito bicara, Sari di papan
-│   └── sample-sit.json          # contoh: Sari duduk di meja (pose sit)
+│   ├── sample.json              # contoh multi-shot: kelas — wide → close-up Dito → orbit Maya/Dito
+│   ├── sample-sit.json          # contoh: Sari duduk di meja (pose sit) → close-up Dito
+│   └── sample-fauna.json        # contoh fauna: singa/jerapah/merak/penguin (source fauna) + orbit
 ├── scripts/
 │   ├── extract-sources.mjs      # generate src/character.js & src/assets.js dari file kanonis skill
 │   └── render.mjs               # CLI render still/frame -> PNG -> ffmpeg MP4

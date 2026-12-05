@@ -1,4 +1,5 @@
-// GENERATED oleh scripts/extract-sources.mjs dari references/studio_animasi_3d_video_renderer.html (versi (1)).
+// GENERATED oleh scripts/extract-sources.mjs dari references/studio_animasi_3d_video_renderer.html (versi (1))
+// dan references/pustaka_templet_hewan_fauna_dunia_3d.html (AnimalFactories).
 // Jangan edit manual — ubah file kanonisnya lalu jalankan: npm run extract
 import * as THREE from 'three';
 
@@ -21,6 +22,7 @@ export function createMat(color, opts = {}) {
     emissiveIntensity: opts.emissiveIntensity || 0,
     transparent: opts.transparent || false,
     opacity: opts.opacity !== undefined ? opts.opacity : 1,
+    side: opts.doubleSide ? THREE.DoubleSide : THREE.FrontSide,
   });
 }
 export function makeMesh(geo, mat, pos = [0, 0, 0], rot = [0, 0, 0], cast = true, receive = true) {
@@ -30,6 +32,16 @@ export function makeMesh(geo, mat, pos = [0, 0, 0], rot = [0, 0, 0], cast = true
   m.castShadow = cast;
   m.receiveShadow = receive;
   return m;
+}
+// Helper mata dari pustaka fauna (dipakai banyak factory hewan).
+export function addEyes(parent, xOff, y, z, size = 0.08, pupilColor = '#09090f') {
+  const whiteMat = createMat('#ffffff');
+  const pupilMat = createMat(pupilColor);
+  [-1, 1].forEach((side) => {
+    const eye = makeMesh(new THREE.SphereGeometry(size, 10, 10), whiteMat, [side * xOff, y, z]);
+    const pupil = makeMesh(new THREE.SphereGeometry(size * 0.55, 8, 8), pupilMat, [side * xOff, y, z + size * 0.65]);
+    parent.add(eye, pupil);
+  });
 }
 // Inverted-hull outline bersama karakter; mesh transparan tipis dikecualikan (seperti studio).
 export function applyInvertedOutlines(group, outlineMat) {
@@ -1995,3 +2007,1361 @@ export const AssetFactories = {
                 return g;
             }
         };
+
+export const AnimalFactories = {
+            // 1. Singa Afrika
+            singa: (primary = '#eab308', accent = '#78350f') => {
+                const g = new THREE.Group();
+                const bodyMat = createMat(primary);
+                const maneMat = createMat(accent);
+                const muzzleMat = createMat('#fef3c7');
+
+                const body = makeMesh(new THREE.BoxGeometry(1.15, 0.95, 2.0), bodyMat, [0, 1.35, 0]);
+                const headGroup = new THREE.Group();
+                headGroup.position.set(0, 1.75, 1.15);
+                const mane = makeMesh(new THREE.DodecahedronGeometry(0.75, 1), maneMat, [0, 0, -0.05]);
+                const head = makeMesh(new THREE.BoxGeometry(0.72, 0.68, 0.75), bodyMat, [0, 0.02, 0.25]);
+                const muzzle = makeMesh(new THREE.BoxGeometry(0.42, 0.32, 0.35), muzzleMat, [0, -0.12, 0.65]);
+                const nose = makeMesh(new THREE.BoxGeometry(0.18, 0.12, 0.1), maneMat, [0, -0.02, 0.82]);
+                addEyes(headGroup, 0.2, 0.12, 0.62, 0.075);
+                headGroup.add(mane, head, muzzle, nose);
+
+                const legs = [];
+                [[-0.38, 1], [0.38, 1], [-0.38, -1], [0.38, -1]].forEach(([lx, lz], i) => {
+                    const leg = makeMesh(new THREE.CylinderGeometry(0.16, 0.14, 0.95, 10), bodyMat, [lx, 0.48, lz * 0.7]);
+                    legs.push({ mesh: leg, phase: i * Math.PI * 0.5 });
+                    g.add(leg);
+                });
+
+                const tailGroup = new THREE.Group();
+                tailGroup.position.set(0, 1.5, -1.0);
+                tailGroup.add(
+                    makeMesh(new THREE.CylinderGeometry(0.05, 0.06, 1.1, 8), bodyMat, [0, -0.35, -0.35], [0.7, 0, 0]),
+                    makeMesh(new THREE.DodecahedronGeometry(0.16, 0), maneMat, [0, -0.75, -0.75])
+                );
+
+                g.add(body, headGroup, tailGroup);
+                let t = 0;
+                g.userData.animFn = (dt) => {
+                    t += dt * 4.0;
+                    legs.forEach(l => l.mesh.rotation.x = Math.sin(t + l.phase) * 0.35);
+                    tailGroup.rotation.z = Math.sin(t * 1.4) * 0.25;
+                    headGroup.rotation.y = Math.sin(t * 0.5) * 0.12;
+                };
+                return g;
+            },
+
+            // 2. Gajah Afrika
+            gajah: (primary = '#64748b', accent = '#f8fafc') => {
+                const g = new THREE.Group();
+                const skin = createMat(primary);
+                const ivory = createMat(accent);
+
+                const torso = makeMesh(new THREE.DodecahedronGeometry(1.35, 1), skin, [0, 1.75, 0]);
+                torso.scale.set(0.95, 0.95, 1.35);
+
+                const headGroup = new THREE.Group();
+                headGroup.position.set(0, 2.05, 1.45);
+                const head = makeMesh(new THREE.DodecahedronGeometry(0.78, 1), skin, [0, 0, 0]);
+                addEyes(headGroup, 0.38, 0.12, 0.55, 0.08);
+
+                // Telinga Lebar Afrika
+                [-1, 1].forEach(s => {
+                    const ear = makeMesh(new THREE.CylinderGeometry(0.65, 0.55, 0.1, 14), skin, [s * 0.85, 0.1, -0.1], [0, 0, Math.PI / 2]);
+                    headGroup.add(ear);
+                    // Gading melengkung
+                    const tusk = makeMesh(new THREE.ConeGeometry(0.09, 1.1, 10), ivory, [s * 0.34, -0.35, 0.72], [1.1, 0, -s * 0.15]);
+                    headGroup.add(tusk);
+                });
+
+                // Belalai bersegmen
+                const trunkGroup = new THREE.Group();
+                trunkGroup.position.set(0, -0.25, 0.65);
+                for (let i = 0; i < 5; i++) {
+                    const seg = makeMesh(new THREE.CylinderGeometry(0.18 - i * 0.02, 0.16 - i * 0.02, 0.35, 10), skin, [0, -i * 0.28, i * 0.08], [0.25 * i, 0, 0]);
+                    trunkGroup.add(seg);
+                }
+                headGroup.add(trunkGroup);
+
+                const legs = [];
+                [[-0.65, 0.95], [0.65, 0.95], [-0.65, -0.95], [0.65, -0.95]].forEach(([lx, lz], i) => {
+                    const leg = makeMesh(new THREE.CylinderGeometry(0.28, 0.3, 1.25, 12), skin, [lx, 0.62, lz]);
+                    legs.push({ mesh: leg, phase: i * Math.PI * 0.5 });
+                    g.add(leg);
+                });
+
+                g.add(torso, headGroup);
+                let t = 0;
+                g.userData.animFn = (dt) => {
+                    t += dt * 3.0;
+                    legs.forEach(l => l.mesh.rotation.x = Math.sin(t + l.phase) * 0.25);
+                    trunkGroup.rotation.x = Math.sin(t * 1.2) * 0.25;
+                };
+                return g;
+            },
+
+            // 3. Jerapah
+            jerapah: (primary = '#f59e0b', accent = '#78350f') => {
+                const g = new THREE.Group();
+                const coat = createMat(primary);
+                const spot = createMat(accent);
+
+                const body = makeMesh(new THREE.BoxGeometry(0.95, 0.95, 1.65), coat, [0, 1.9, 0]);
+                // Tutul pada tubuh
+                [[-0.49, 2.0, 0.3], [0.49, 1.85, -0.2], [-0.49, 1.75, -0.4], [0.49, 2.05, 0.4]].forEach(p => {
+                    g.add(makeMesh(new THREE.BoxGeometry(0.05, 0.35, 0.35), spot, p));
+                });
+
+                const neckGroup = new THREE.Group();
+                neckGroup.position.set(0, 2.25, 0.65);
+                const neck = makeMesh(new THREE.CylinderGeometry(0.22, 0.36, 2.5, 12), coat, [0, 1.2, 0.15], [0.12, 0, 0]);
+                const head = makeMesh(new THREE.BoxGeometry(0.42, 0.38, 0.72), coat, [0, 2.45, 0.45]);
+                addEyes(neckGroup, 0.22, 2.52, 0.55, 0.065);
+                [-0.12, 0.12].forEach(hx => {
+                    neckGroup.add(makeMesh(new THREE.CylinderGeometry(0.035, 0.04, 0.28, 8), spot, [hx, 2.75, 0.25]));
+                });
+                neckGroup.add(neck, head);
+
+                const legs = [];
+                [[-0.32, 0.6], [0.32, 0.6], [-0.32, -0.6], [0.32, -0.6]].forEach(([lx, lz], i) => {
+                    const leg = makeMesh(new THREE.CylinderGeometry(0.11, 0.09, 1.55, 10), coat, [lx, 0.78, lz]);
+                    legs.push({ mesh: leg, phase: i * Math.PI * 0.5 });
+                    g.add(leg);
+                });
+
+                g.add(body, neckGroup);
+                let t = 0;
+                g.userData.animFn = (dt) => {
+                    t += dt * 3.2;
+                    legs.forEach(l => l.mesh.rotation.x = Math.sin(t + l.phase) * 0.3);
+                    neckGroup.rotation.x = Math.sin(t * 0.8) * 0.08;
+                };
+                return g;
+            },
+
+            // 4. Zebra Sabana
+            zebra: (primary = '#f8fafc', accent = '#18181b') => {
+                const g = new THREE.Group();
+                const whiteMat = createMat(primary);
+                const stripeMat = createMat(accent);
+
+                const body = makeMesh(new THREE.BoxGeometry(0.88, 0.85, 1.75), whiteMat, [0, 1.45, 0]);
+                for (let s = -0.6; s <= 0.6; s += 0.3) {
+                    g.add(makeMesh(new THREE.BoxGeometry(0.92, 0.87, 0.11), stripeMat, [0, 1.45, s]));
+                }
+
+                const headGroup = new THREE.Group();
+                headGroup.position.set(0, 1.85, 0.85);
+                headGroup.add(
+                    makeMesh(new THREE.CylinderGeometry(0.24, 0.34, 1.0, 10), whiteMat, [0, 0.35, 0.1], [0.35, 0, 0]),
+                    makeMesh(new THREE.BoxGeometry(0.38, 0.38, 0.72), whiteMat, [0, 0.85, 0.42]),
+                    makeMesh(new THREE.BoxGeometry(0.1, 0.85, 0.18), stripeMat, [0, 0.55, -0.08], [0.35, 0, 0])
+                );
+                addEyes(headGroup, 0.2, 0.92, 0.48, 0.06);
+
+                const legs = [];
+                [[-0.3, 0.65], [0.3, 0.65], [-0.3, -0.65], [0.3, -0.65]].forEach(([lx, lz], i) => {
+                    const leg = makeMesh(new THREE.CylinderGeometry(0.11, 0.09, 1.1, 10), whiteMat, [lx, 0.55, lz]);
+                    legs.push({ mesh: leg, phase: i * Math.PI * 0.5 });
+                    g.add(leg);
+                });
+
+                g.add(body, headGroup);
+                let t = 0;
+                g.userData.animFn = (dt) => {
+                    t += dt * 4.5;
+                    legs.forEach(l => l.mesh.rotation.x = Math.sin(t + l.phase) * 0.38);
+                };
+                return g;
+            },
+
+            // 5. Serigala Abu-abu
+            serigala: (primary = '#64748b', accent = '#cbd5e1') => {
+                const g = new THREE.Group();
+                const fur = createMat(primary);
+                const chest = createMat(accent);
+
+                const body = makeMesh(new THREE.BoxGeometry(0.75, 0.72, 1.55), fur, [0, 1.1, 0]);
+                const chestMesh = makeMesh(new THREE.BoxGeometry(0.78, 0.65, 0.55), chest, [0, 1.12, 0.52]);
+
+                const headGroup = new THREE.Group();
+                headGroup.position.set(0, 1.48, 0.82);
+                headGroup.add(
+                    makeMesh(new THREE.BoxGeometry(0.55, 0.52, 0.58), fur, [0, 0, 0]),
+                    makeMesh(new THREE.BoxGeometry(0.28, 0.24, 0.42), chest, [0, -0.1, 0.42]),
+                    makeMesh(new THREE.ConeGeometry(0.12, 0.28, 4), fur, [-0.18, 0.36, -0.05]),
+                    makeMesh(new THREE.ConeGeometry(0.12, 0.28, 4), fur, [0.18, 0.36, -0.05])
+                );
+                addEyes(headGroup, 0.16, 0.08, 0.3, 0.055, '#facc15');
+
+                const tail = makeMesh(new THREE.ConeGeometry(0.15, 0.9, 8), fur, [0, 1.0, -1.05], [-2.2, 0, 0]);
+                const legs = [];
+                [[-0.25, 0.55], [0.25, 0.55], [-0.25, -0.55], [0.25, -0.55]].forEach(([lx, lz], i) => {
+                    const leg = makeMesh(new THREE.CylinderGeometry(0.1, 0.08, 0.82, 8), fur, [lx, 0.41, lz]);
+                    legs.push({ mesh: leg, phase: i * Math.PI * 0.5 });
+                    g.add(leg);
+                });
+
+                g.add(body, chestMesh, headGroup, tail);
+                let t = 0;
+                g.userData.animFn = (dt) => {
+                    t += dt * 4.5;
+                    legs.forEach(l => l.mesh.rotation.x = Math.sin(t + l.phase) * 0.36);
+                    tail.rotation.z = Math.sin(t * 1.5) * 0.25;
+                };
+                return g;
+            },
+
+            // 6. Beruang Grizzly
+            beruang: (primary = '#78350f', accent = '#d97706') => {
+                const g = new THREE.Group();
+                const fur = createMat(primary);
+                const snout = createMat(accent);
+
+                const body = makeMesh(new THREE.DodecahedronGeometry(1.1, 1), fur, [0, 1.35, 0]);
+                body.scale.set(1.0, 0.95, 1.35);
+
+                const headGroup = new THREE.Group();
+                headGroup.position.set(0, 1.65, 1.25);
+                headGroup.add(
+                    makeMesh(new THREE.DodecahedronGeometry(0.58, 1), fur, [0, 0, 0]),
+                    makeMesh(new THREE.BoxGeometry(0.35, 0.28, 0.35), snout, [0, -0.1, 0.52]),
+                    makeMesh(new THREE.SphereGeometry(0.14, 10, 10), fur, [-0.36, 0.42, 0]),
+                    makeMesh(new THREE.SphereGeometry(0.14, 10, 10), fur, [0.36, 0.42, 0])
+                );
+                addEyes(headGroup, 0.2, 0.1, 0.5, 0.06);
+
+                const legs = [];
+                [[-0.48, 0.72], [0.48, 0.72], [-0.48, -0.72], [0.48, -0.72]].forEach(([lx, lz], i) => {
+                    const leg = makeMesh(new THREE.CylinderGeometry(0.24, 0.22, 0.9, 10), fur, [lx, 0.45, lz]);
+                    legs.push({ mesh: leg, phase: i * Math.PI * 0.5 });
+                    g.add(leg);
+                });
+
+                g.add(body, headGroup);
+                let t = 0;
+                g.userData.animFn = (dt) => {
+                    t += dt * 3.2;
+                    legs.forEach(l => l.mesh.rotation.x = Math.sin(t + l.phase) * 0.28);
+                };
+                return g;
+            },
+
+            // 7. Kanguru Merah
+            kanguru: (primary = '#c2410c', accent = '#fde68a') => {
+                const g = new THREE.Group();
+                const fur = createMat(primary);
+                const belly = createMat(accent);
+
+                const bodyGroup = new THREE.Group();
+                bodyGroup.add(
+                    makeMesh(new THREE.CylinderGeometry(0.36, 0.56, 1.45, 12), fur, [0, 1.45, 0], [0.25, 0, 0]),
+                    makeMesh(new THREE.SphereGeometry(0.42, 12, 12), belly, [0, 1.25, 0.28]),
+                    makeMesh(new THREE.BoxGeometry(0.36, 0.36, 0.58), fur, [0, 2.35, 0.35]),
+                    makeMesh(new THREE.ConeGeometry(0.09, 0.45, 6), fur, [-0.14, 2.7, 0.15]),
+                    makeMesh(new THREE.ConeGeometry(0.09, 0.45, 6), fur, [0.14, 2.7, 0.15]),
+                    makeMesh(new THREE.CylinderGeometry(0.08, 0.22, 1.65, 10), fur, [0, 0.75, -0.75], [-1.0, 0, 0])
+                );
+                addEyes(bodyGroup, 0.18, 2.4, 0.48, 0.055);
+
+                [-0.36, 0.36].forEach(lx => {
+                    bodyGroup.add(
+                        makeMesh(new THREE.CylinderGeometry(0.16, 0.12, 0.65, 10), fur, [lx, 0.72, -0.05]),
+                        makeMesh(new THREE.BoxGeometry(0.16, 0.12, 0.62), fur, [lx, 0.38, 0.18])
+                    );
+                });
+
+                g.add(bodyGroup);
+                let t = 0;
+                g.userData.animFn = (dt) => {
+                    t += dt * 4.5;
+                    bodyGroup.position.y = Math.abs(Math.sin(t)) * 0.65;
+                    bodyGroup.rotation.x = Math.cos(t) * 0.12;
+                };
+                return g;
+            },
+
+            // 8. Paus Biru
+            paus_biru: (primary = '#0284c7', accent = '#e0f2fe') => {
+                const g = new THREE.Group();
+                const topMat = createMat(primary);
+                const bellyMat = createMat(accent);
+
+                const body = makeMesh(new THREE.SphereGeometry(1.05, 18, 14), topMat, [0, 1.65, 0.4]);
+                body.scale.set(0.95, 0.85, 2.3);
+                const belly = makeMesh(new THREE.SphereGeometry(0.98, 16, 12), bellyMat, [0, 1.48, 0.45]);
+                belly.scale.set(0.9, 0.65, 2.15);
+
+                addEyes(g, 0.82, 1.68, 1.55, 0.08);
+                [-1, 1].forEach(s => {
+                    g.add(makeMesh(new THREE.BoxGeometry(1.35, 0.1, 0.45), topMat, [s * 1.25, 1.35, 0.75], [0, -s * 0.3, -s * 0.25]));
+                });
+
+                const tailGroup = new THREE.Group();
+                tailGroup.position.set(0, 1.65, -1.75);
+                tailGroup.add(
+                    makeMesh(new THREE.CylinderGeometry(0.22, 0.55, 1.35, 12), topMat, [0, 0, -0.6], [Math.PI / 2, 0, 0]),
+                    makeMesh(new THREE.BoxGeometry(1.85, 0.1, 0.62), topMat, [0, 0, -1.25])
+                );
+
+                g.add(body, belly, tailGroup);
+                let t = 0;
+                g.userData.animFn = (dt) => {
+                    t += dt * 2.5;
+                    tailGroup.rotation.x = Math.sin(t) * 0.32;
+                    g.position.y = Math.sin(t * 0.8) * 0.15;
+                };
+                return g;
+            },
+
+            // 9. Lumba-lumba
+            lumba_lumba: (primary = '#38bdf8', accent = '#f1f5f9') => {
+                const g = new THREE.Group();
+                const skin = createMat(primary);
+                const belly = createMat(accent);
+
+                const body = makeMesh(new THREE.SphereGeometry(0.65, 16, 12), skin, [0, 1.6, 0.1]);
+                body.scale.set(0.85, 0.85, 2.1);
+                const bellyMesh = makeMesh(new THREE.SphereGeometry(0.6, 14, 10), belly, [0, 1.46, 0.15]);
+                bellyMesh.scale.set(0.8, 0.65, 1.9);
+                const beak = makeMesh(new THREE.CylinderGeometry(0.08, 0.18, 0.55, 10), skin, [0, 1.52, 1.52], [Math.PI / 2, 0, 0]);
+                const dorsal = makeMesh(new THREE.ConeGeometry(0.22, 0.55, 6), skin, [0, 2.22, 0], [-0.35, 0, 0]);
+                addEyes(g, 0.45, 1.65, 0.95, 0.065);
+
+                const tailGroup = new THREE.Group();
+                tailGroup.position.set(0, 1.6, -1.1);
+                tailGroup.add(
+                    makeMesh(new THREE.CylinderGeometry(0.14, 0.35, 0.95, 10), skin, [0, 0, -0.45], [Math.PI / 2, 0, 0]),
+                    makeMesh(new THREE.BoxGeometry(1.15, 0.08, 0.4), skin, [0, 0, -0.92])
+                );
+
+                g.add(body, bellyMesh, beak, dorsal, tailGroup);
+                let t = 0;
+                g.userData.animFn = (dt) => {
+                    t += dt * 4.0;
+                    tailGroup.rotation.x = Math.sin(t) * 0.38;
+                    g.rotation.x = Math.cos(t) * 0.12;
+                };
+                return g;
+            },
+
+            // 10. Kelelawar Buah
+            kelelawar: (primary = '#334155', accent = '#94a3b8') => {
+                const g = new THREE.Group();
+                const fur = createMat(primary);
+                const membrane = createMat(accent, { doubleSide: true });
+
+                const body = makeMesh(new THREE.SphereGeometry(0.38, 12, 12), fur, [0, 1.85, 0]);
+                body.scale.set(0.9, 1.35, 0.85);
+                const head = makeMesh(new THREE.SphereGeometry(0.28, 12, 12), fur, [0, 2.42, 0.08]);
+                addEyes(g, 0.12, 2.45, 0.32, 0.05, '#facc15');
+                [-0.14, 0.14].forEach(ex => {
+                    g.add(makeMesh(new THREE.ConeGeometry(0.08, 0.3, 4), fur, [ex, 2.72, 0.05]));
+                });
+
+                const wings = [];
+                [-1, 1].forEach(s => {
+                    const wg = new THREE.Group();
+                    wg.position.set(s * 0.25, 2.05, 0);
+                    wg.add(makeMesh(new THREE.BoxGeometry(1.65, 0.03, 0.78), membrane, [s * 0.82, 0, -0.1]));
+                    wings.push({ group: wg, side: s });
+                    g.add(wg);
+                });
+
+                g.add(body, head);
+                let t = 0;
+                g.userData.animFn = (dt) => {
+                    t += dt * 6.5;
+                    wings.forEach(w => w.group.rotation.z = Math.sin(t) * 0.55 * w.side);
+                    g.position.y = Math.sin(t) * 0.14;
+                };
+                return g;
+            },
+
+            // 11. Elang Rajawali
+            elang: (primary = '#451a03', accent = '#f8fafc') => {
+                const g = new THREE.Group();
+                const feather = createMat(primary);
+                const headMat = createMat(accent);
+                const beakMat = createMat('#facc15');
+
+                const body = makeMesh(new THREE.CylinderGeometry(0.34, 0.24, 1.15, 12), feather, [0, 1.85, 0], [0.55, 0, 0]);
+                const head = makeMesh(new THREE.SphereGeometry(0.28, 12, 12), headMat, [0, 2.45, 0.38]);
+                const beak = makeMesh(new THREE.ConeGeometry(0.11, 0.32, 6), beakMat, [0, 2.4, 0.72], [Math.PI / 2 + 0.25, 0, 0]);
+                const tail = makeMesh(new THREE.BoxGeometry(0.55, 0.05, 0.65), headMat, [0, 1.35, -0.58], [0.4, 0, 0]);
+                addEyes(g, 0.15, 2.48, 0.55, 0.05, '#facc15');
+
+                const wings = [];
+                [-1, 1].forEach(s => {
+                    const wg = new THREE.Group();
+                    wg.position.set(s * 0.25, 2.1, 0.1);
+                    wg.add(makeMesh(new THREE.BoxGeometry(1.75, 0.06, 0.68), feather, [s * 0.88, 0, -0.1]));
+                    wings.push({ group: wg, side: s });
+                    g.add(wg);
+                });
+
+                g.add(body, head, beak, tail);
+                let t = 0;
+                g.userData.animFn = (dt) => {
+                    t += dt * 5.0;
+                    wings.forEach(w => w.group.rotation.z = Math.sin(t) * 0.48 * w.side);
+                    g.position.y = Math.sin(t) * 0.16;
+                };
+                return g;
+            },
+
+            // 12. Flamingo
+            flamingo: (primary = '#f472b6', accent = '#18181b') => {
+                const g = new THREE.Group();
+                const pink = createMat(primary);
+                const tip = createMat(accent);
+
+                const body = makeMesh(new THREE.SphereGeometry(0.52, 14, 12), pink, [0, 1.75, 0]);
+                body.scale.set(0.85, 0.85, 1.45);
+                const neck = makeMesh(new THREE.CylinderGeometry(0.07, 0.09, 1.25, 10), pink, [0, 2.45, 0.55], [-0.18, 0, 0]);
+                const head = makeMesh(new THREE.SphereGeometry(0.16, 10, 10), pink, [0, 3.05, 0.45]);
+                const beak = makeMesh(new THREE.ConeGeometry(0.08, 0.35, 6), tip, [0, 2.95, 0.65], [2.2, 0, 0]);
+                addEyes(g, 0.11, 3.08, 0.54, 0.04);
+
+                const leg1 = makeMesh(new THREE.CylinderGeometry(0.035, 0.03, 1.5, 8), pink, [-0.14, 0.75, 0]);
+                const leg2 = makeMesh(new THREE.CylinderGeometry(0.035, 0.03, 0.85, 8), pink, [0.14, 1.15, 0.1], [0.55, 0, 0]);
+
+                g.add(body, neck, head, beak, leg1, leg2);
+                let t = 0;
+                g.userData.animFn = (dt) => {
+                    t += dt * 2.4;
+                    head.position.y = 3.05 + Math.sin(t) * 0.06;
+                };
+                return g;
+            },
+
+            // 13. Penguin Kaisar
+            penguin: (primary = '#0f172a', accent = '#f8fafc') => {
+                const g = new THREE.Group();
+                const black = createMat(primary);
+                const white = createMat(accent);
+                const beakMat = createMat('#f97316');
+
+                const body = makeMesh(new THREE.CylinderGeometry(0.42, 0.52, 1.35, 14), black, [0, 0.9, 0]);
+                const belly = makeMesh(new THREE.CylinderGeometry(0.36, 0.45, 1.2, 14), white, [0, 0.88, 0.14]);
+                const head = makeMesh(new THREE.SphereGeometry(0.4, 14, 12), black, [0, 1.68, 0]);
+                const beak = makeMesh(new THREE.ConeGeometry(0.1, 0.34, 6), beakMat, [0, 1.62, 0.48], [Math.PI / 2, 0, 0]);
+                addEyes(g, 0.16, 1.74, 0.34, 0.055);
+
+                [-1, 1].forEach(s => {
+                    g.add(
+                        makeMesh(new THREE.BoxGeometry(0.1, 0.75, 0.26), black, [s * 0.52, 0.95, 0], [0, 0, -s * 0.25]),
+                        makeMesh(new THREE.BoxGeometry(0.24, 0.08, 0.38), beakMat, [s * 0.22, 0.05, 0.12])
+                    );
+                });
+
+                g.add(body, belly, head, beak);
+                let t = 0;
+                g.userData.animFn = (dt) => {
+                    t += dt * 5.0;
+                    g.rotation.z = Math.sin(t) * 0.14;
+                };
+                return g;
+            },
+
+            // 14. Burung Hantu
+            burung_hantu: (primary = '#78350f', accent = '#facc15') => {
+                const g = new THREE.Group();
+                const feather = createMat(primary);
+                const eyeMat = createMat(accent);
+
+                const body = makeMesh(new THREE.CylinderGeometry(0.42, 0.48, 1.15, 14), feather, [0, 0.85, 0]);
+                const head = makeMesh(new THREE.SphereGeometry(0.45, 14, 12), feather, [0, 1.55, 0]);
+                const beak = makeMesh(new THREE.ConeGeometry(0.08, 0.22, 4), eyeMat, [0, 1.48, 0.45], [Math.PI / 2 + 0.3, 0, 0]);
+
+                [-1, 1].forEach(s => {
+                    head.add(
+                        makeMesh(new THREE.ConeGeometry(0.1, 0.28, 4), feather, [s * 0.28, 0.42, 0]),
+                        makeMesh(new THREE.CylinderGeometry(0.14, 0.14, 0.06, 12), eyeMat, [s * 0.18, 0.04, 0.4], [Math.PI / 2, 0, 0])
+                    );
+                });
+
+                g.add(body, head, beak);
+                let t = 0;
+                g.userData.animFn = (dt) => {
+                    t += dt * 1.8;
+                    head.rotation.y = Math.sin(t) * 0.55;
+                };
+                return g;
+            },
+
+            // 15. Burung Merak
+            merak: (primary = '#1d4ed8', accent = '#10b981') => {
+                const g = new THREE.Group();
+                const blue = createMat(primary);
+                const emerald = createMat(accent);
+                const gold = createMat('#facc15');
+
+                const body = makeMesh(new THREE.SphereGeometry(0.45, 12, 12), blue, [0, 1.0, 0]);
+                body.scale.set(0.85, 0.85, 1.45);
+                const neck = makeMesh(new THREE.CylinderGeometry(0.1, 0.16, 0.95, 10), blue, [0, 1.55, 0.45], [0.2, 0, 0]);
+                const head = makeMesh(new THREE.SphereGeometry(0.18, 10, 10), blue, [0, 2.05, 0.55]);
+                addEyes(g, 0.11, 2.08, 0.65, 0.04);
+
+                // Kipas Bulu Ekor Raksasa
+                const fanGroup = new THREE.Group();
+                fanGroup.position.set(0, 1.15, -0.45);
+                for (let f = -5; f <= 5; f++) {
+                    const ang = f * 0.24;
+                    const plume = new THREE.Group();
+                    plume.rotation.z = ang;
+                    plume.add(
+                        makeMesh(new THREE.BoxGeometry(0.24, 1.85, 0.04), emerald, [0, 0.92, -0.05]),
+                        makeMesh(new THREE.CircleGeometry(0.09, 10), gold, [0, 1.65, -0.02])
+                    );
+                    fanGroup.add(plume);
+                }
+
+                g.add(body, neck, head, fanGroup);
+                let t = 0;
+                g.userData.animFn = (dt) => {
+                    t += dt * 2.5;
+                    fanGroup.rotation.x = -0.25 + Math.sin(t) * 0.1;
+                };
+                return g;
+            },
+
+            // 16. Buaya Muara
+            buaya: (primary = '#365314', accent = '#84cc16') => {
+                const g = new THREE.Group();
+                const scaleMat = createMat(primary);
+                const ridgeMat = createMat(accent);
+
+                const body = makeMesh(new THREE.BoxGeometry(0.95, 0.45, 2.1), scaleMat, [0, 0.42, 0]);
+                const snout = makeMesh(new THREE.BoxGeometry(0.62, 0.32, 1.25), scaleMat, [0, 0.38, 1.55]);
+                addEyes(g, 0.25, 0.62, 1.1, 0.065, '#facc15');
+
+                for (let r = -0.8; r <= 0.8; r += 0.32) {
+                    g.add(makeMesh(new THREE.ConeGeometry(0.09, 0.18, 4), ridgeMat, [0, 0.72, r]));
+                }
+
+                const tailGroup = new THREE.Group();
+                tailGroup.position.set(0, 0.4, -1.05);
+                tailGroup.add(makeMesh(new THREE.ConeGeometry(0.42, 1.85, 6), scaleMat, [0, 0, -0.9], [-Math.PI / 2, 0, 0]));
+
+                const legs = [];
+                [[-0.58, 0.72], [0.58, 0.72], [-0.58, -0.72], [0.58, -0.72]].forEach(([lx, lz], i) => {
+                    const leg = makeMesh(new THREE.BoxGeometry(0.38, 0.28, 0.28), scaleMat, [lx, 0.22, lz]);
+                    legs.push({ mesh: leg, phase: i * Math.PI * 0.5 });
+                    g.add(leg);
+                });
+
+                g.add(body, snout, tailGroup);
+                let t = 0;
+                g.userData.animFn = (dt) => {
+                    t += dt * 3.5;
+                    tailGroup.rotation.y = Math.sin(t) * 0.28;
+                    legs.forEach(l => l.mesh.rotation.y = Math.sin(t + l.phase) * 0.25);
+                };
+                return g;
+            },
+
+            // 17. Kura-kura Raksasa
+            kura_kura: (primary = '#4d7c0f', accent = '#78350f') => {
+                const g = new THREE.Group();
+                const shellMat = createMat(accent);
+                const skinMat = createMat(primary);
+
+                const shell = makeMesh(new THREE.SphereGeometry(1.15, 16, 12, 0, Math.PI * 2, 0, Math.PI / 2), shellMat, [0, 0.42, 0]);
+                shell.scale.set(0.95, 0.8, 1.2);
+                const rim = makeMesh(new THREE.CylinderGeometry(1.15, 1.15, 0.14, 18), skinMat, [0, 0.42, 0]);
+                rim.scale.set(0.95, 1, 1.2);
+
+                const headGroup = new THREE.Group();
+                headGroup.position.set(0, 0.52, 1.35);
+                headGroup.add(
+                    makeMesh(new THREE.CylinderGeometry(0.14, 0.16, 0.55, 10), skinMat, [0, 0.05, 0.15], [1.2, 0, 0]),
+                    makeMesh(new THREE.SphereGeometry(0.22, 10, 10), skinMat, [0, 0.16, 0.42])
+                );
+                addEyes(headGroup, 0.14, 0.22, 0.52, 0.05);
+
+                [[-0.65, 0.72], [0.65, 0.72], [-0.65, -0.72], [0.65, -0.72]].forEach(([lx, lz]) => {
+                    g.add(makeMesh(new THREE.CylinderGeometry(0.18, 0.2, 0.45, 10), skinMat, [lx, 0.22, lz]));
+                });
+
+                g.add(shell, rim, headGroup);
+                let t = 0;
+                g.userData.animFn = (dt) => {
+                    t += dt * 2.0;
+                    headGroup.position.z = 1.25 + Math.sin(t) * 0.14;
+                };
+                return g;
+            },
+
+            // 18. Ular Kobra
+            ular_kobra: (primary = '#1e293b', accent = '#eab308') => {
+                const g = new THREE.Group();
+                const bodyMat = createMat(primary);
+                const hoodMat = createMat(accent);
+
+                const baseCoil = makeMesh(new THREE.TorusGeometry(0.75, 0.18, 10, 24), bodyMat, [0, 0.18, 0], [Math.PI / 2, 0, 0]);
+                const upperGroup = new THREE.Group();
+                upperGroup.position.set(0, 0.3, 0.45);
+                const neck = makeMesh(new THREE.CylinderGeometry(0.15, 0.18, 1.45, 10), bodyMat, [0, 0.72, 0]);
+                const hood = makeMesh(new THREE.CylinderGeometry(0.45, 0.25, 0.85, 12), hoodMat, [0, 1.15, -0.04]);
+                hood.scale.set(1.2, 1, 0.25);
+                const head = makeMesh(new THREE.BoxGeometry(0.32, 0.24, 0.48), bodyMat, [0, 1.55, 0.15]);
+                addEyes(upperGroup, 0.14, 1.6, 0.28, 0.05, '#ef4444');
+                upperGroup.add(neck, hood, head);
+
+                g.add(baseCoil, upperGroup);
+                let t = 0;
+                g.userData.animFn = (dt) => {
+                    t += dt * 3.2;
+                    upperGroup.rotation.z = Math.sin(t) * 0.18;
+                };
+                return g;
+            },
+
+            // 19. Komodo
+            komodo: (primary = '#57534e', accent = '#a8a29e') => {
+                const g = new THREE.Group();
+                const skin = createMat(primary);
+                const belly = createMat(accent);
+
+                const body = makeMesh(new THREE.BoxGeometry(0.82, 0.52, 1.85), skin, [0, 0.55, 0]);
+                const head = makeMesh(new THREE.BoxGeometry(0.48, 0.38, 0.85), skin, [0, 0.65, 1.25]);
+                const tongue = makeMesh(new THREE.BoxGeometry(0.06, 0.02, 0.42), createMat('#ef4444'), [0, 0.56, 1.82]);
+                addEyes(g, 0.22, 0.74, 1.35, 0.055);
+
+                const tailGroup = new THREE.Group();
+                tailGroup.position.set(0, 0.5, -0.9);
+                tailGroup.add(makeMesh(new THREE.ConeGeometry(0.32, 1.65, 8), belly, [0, -0.08, -0.8], [-Math.PI / 2, 0, 0]));
+
+                const legs = [];
+                [[-0.5, 0.65], [0.5, 0.65], [-0.5, -0.65], [0.5, -0.65]].forEach(([lx, lz], i) => {
+                    const leg = makeMesh(new THREE.CylinderGeometry(0.14, 0.12, 0.52, 8), skin, [lx, 0.26, lz], [0, 0, lx > 0 ? -0.35 : 0.35]);
+                    legs.push({ mesh: leg, phase: i * Math.PI * 0.5 });
+                    g.add(leg);
+                });
+
+                g.add(body, head, tongue, tailGroup);
+                let t = 0;
+                g.userData.animFn = (dt) => {
+                    t += dt * 3.8;
+                    tailGroup.rotation.y = Math.sin(t) * 0.26;
+                    legs.forEach(l => l.mesh.rotation.x = Math.sin(t + l.phase) * 0.3);
+                };
+                return g;
+            },
+
+            // 20. Katak Pohon
+            katak: (primary = '#22c55e', accent = '#ef4444') => {
+                const g = new THREE.Group();
+                const green = createMat(primary);
+                const eyeMat = createMat(accent);
+
+                const body = makeMesh(new THREE.SphereGeometry(0.58, 14, 12), green, [0, 0.52, 0], [-0.35, 0, 0]);
+                body.scale.set(1.05, 0.85, 1.3);
+
+                [-1, 1].forEach(s => {
+                    g.add(
+                        makeMesh(new THREE.SphereGeometry(0.15, 10, 10), eyeMat, [s * 0.32, 0.88, 0.42]),
+                        makeMesh(new THREE.CylinderGeometry(0.12, 0.1, 0.58, 8), green, [s * 0.58, 0.32, -0.25], [0.65, 0, 0]),
+                        makeMesh(new THREE.CylinderGeometry(0.08, 0.07, 0.52, 8), green, [s * 0.42, 0.26, 0.42])
+                    );
+                });
+
+                let t = 0;
+                g.userData.animFn = (dt) => {
+                    t += dt * 4.2;
+                    g.position.y = Math.max(0, Math.sin(t)) * 0.55;
+                };
+                return g;
+            },
+
+            // 21. Hiu Putih Raksasa
+            hiu_putih: (primary = '#475569', accent = '#f8fafc') => {
+                const g = new THREE.Group();
+                const topMat = createMat(primary);
+                const bellyMat = createMat(accent);
+
+                const body = makeMesh(new THREE.SphereGeometry(0.75, 16, 14), topMat, [0, 1.65, 0.2]);
+                body.scale.set(0.85, 0.9, 2.35);
+                const belly = makeMesh(new THREE.SphereGeometry(0.7, 14, 12), bellyMat, [0, 1.48, 0.25]);
+                belly.scale.set(0.82, 0.65, 2.15);
+                const dorsal = makeMesh(new THREE.ConeGeometry(0.32, 0.85, 5), topMat, [0, 2.45, 0.1], [-0.25, 0, 0]);
+                addEyes(g, 0.52, 1.7, 1.25, 0.065);
+
+                [-1, 1].forEach(s => {
+                    g.add(makeMesh(new THREE.BoxGeometry(1.15, 0.08, 0.45), topMat, [s * 0.95, 1.38, 0.45], [0, -s * 0.35, -s * 0.25]));
+                });
+
+                const tailGroup = new THREE.Group();
+                tailGroup.position.set(0, 1.65, -1.4);
+                tailGroup.add(
+                    makeMesh(new THREE.ConeGeometry(0.38, 1.25, 10), topMat, [0, 0, -0.55], [-Math.PI / 2, 0, 0]),
+                    makeMesh(new THREE.BoxGeometry(0.1, 1.35, 0.48), topMat, [0, 0.1, -1.15], [0.35, 0, 0])
+                );
+
+                g.add(body, belly, dorsal, tailGroup);
+                let t = 0;
+                g.userData.animFn = (dt) => {
+                    t += dt * 4.2;
+                    tailGroup.rotation.y = Math.sin(t) * 0.35;
+                };
+                return g;
+            },
+
+            // 22. Ikan Pari Manta
+            pari_manta: (primary = '#1e293b', accent = '#e2e8f0') => {
+                const g = new THREE.Group();
+                const topMat = createMat(primary);
+                const bellyMat = createMat(accent);
+
+                const center = makeMesh(new THREE.SphereGeometry(0.75, 14, 10), topMat, [0, 1.65, 0]);
+                center.scale.set(1.2, 0.35, 1.4);
+                const tail = makeMesh(new THREE.CylinderGeometry(0.02, 0.06, 1.5, 6), topMat, [0, 1.62, -1.55], [Math.PI / 2, 0, 0]);
+
+                const wings = [];
+                [-1, 1].forEach(s => {
+                    const wg = new THREE.Group();
+                    wg.position.set(s * 0.65, 1.65, 0);
+                    const wing = makeMesh(new THREE.ConeGeometry(0.85, 1.75, 4), topMat, [s * 0.85, 0, -0.1], [0, 0, -s * Math.PI / 2]);
+                    wing.scale.set(0.15, 1, 1);
+                    wg.add(wing);
+                    wings.push({ group: wg, side: s });
+                    g.add(wg);
+                    g.add(makeMesh(new THREE.BoxGeometry(0.12, 0.1, 0.45), bellyMat, [s * 0.42, 1.6, 1.05]));
+                });
+
+                g.add(center, tail);
+                let t = 0;
+                g.userData.animFn = (dt) => {
+                    t += dt * 3.2;
+                    wings.forEach(w => w.group.rotation.z = Math.sin(t) * 0.32 * w.side);
+                };
+                return g;
+            },
+
+            // 23. Gurita Raksasa
+            gurita: (primary = '#dc2626', accent = '#fca5a5') => {
+                const g = new THREE.Group();
+                const skin = createMat(primary);
+                const sucker = createMat(accent);
+
+                const mantle = makeMesh(new THREE.SphereGeometry(0.78, 16, 14), skin, [0, 1.65, -0.1]);
+                mantle.scale.set(0.95, 1.25, 1.05);
+                addEyes(g, 0.42, 1.22, 0.55, 0.09, '#facc15');
+
+                const tentacles = [];
+                for (let i = 0; i < 8; i++) {
+                    const ang = (i / 8) * Math.PI * 2;
+                    const tg = new THREE.Group();
+                    tg.position.set(Math.cos(ang) * 0.48, 0.95, Math.sin(ang) * 0.48);
+                    tg.rotation.y = -ang;
+                    tg.add(
+                        makeMesh(new THREE.CylinderGeometry(0.12, 0.04, 1.45, 8), skin, [0.55, -0.45, 0], [0, 0, 1.15]),
+                        makeMesh(new THREE.SphereGeometry(0.06, 6, 6), sucker, [0.45, -0.42, 0])
+                    );
+                    tentacles.push({ group: tg, phase: i * 0.7 });
+                    g.add(tg);
+                }
+
+                g.add(mantle);
+                let t = 0;
+                g.userData.animFn = (dt) => {
+                    t += dt * 3.5;
+                    tentacles.forEach(tc => tc.group.rotation.z = Math.sin(t + tc.phase) * 0.25);
+                    g.position.y = Math.sin(t * 0.8) * 0.16;
+                };
+                return g;
+            },
+
+            // 24. Ubur-ubur Bulan
+            ubur_ubur: (primary = '#a855f7', accent = '#f472b6') => {
+                const g = new THREE.Group();
+                const bellMat = createMat(primary, { transparent: true, opacity: 0.82 });
+                const tentMat = createMat(accent);
+
+                const bell = makeMesh(new THREE.SphereGeometry(0.95, 18, 12, 0, Math.PI * 2, 0, Math.PI / 2), bellMat, [0, 1.85, 0]);
+                g.add(bell);
+
+                const strands = [];
+                for (let s = 0; s < 10; s++) {
+                    const a = (s / 10) * Math.PI * 2;
+                    const r = 0.25 + (s % 2) * 0.28;
+                    const st = makeMesh(new THREE.CylinderGeometry(0.025, 0.015, 1.45, 6), tentMat, [Math.cos(a) * r, 1.15, Math.sin(a) * r]);
+                    strands.push({ mesh: st, phase: s * 0.6 });
+                    g.add(st);
+                }
+
+                let t = 0;
+                g.userData.animFn = (dt) => {
+                    t += dt * 3.0;
+                    const pulse = 1 + Math.sin(t) * 0.14;
+                    bell.scale.set(pulse, 1 / pulse, pulse);
+                    g.position.y = Math.sin(t) * 0.22;
+                };
+                return g;
+            },
+
+            // 25. Kuda Laut
+            kuda_laut: (primary = '#eab308', accent = '#f97316') => {
+                const g = new THREE.Group();
+                const bodyMat = createMat(primary);
+                const finMat = createMat(accent);
+
+                for (let s = 0; s < 7; s++) {
+                    const r = 0.26 - Math.abs(s - 3) * 0.03;
+                    g.add(makeMesh(new THREE.CylinderGeometry(r, r, 0.22, 10), bodyMat, [0, 0.85 + s * 0.22, Math.sin(s * 0.4) * 0.12]));
+                }
+                const head = makeMesh(new THREE.BoxGeometry(0.32, 0.34, 0.55), bodyMat, [0, 2.48, 0.22]);
+                const snout = makeMesh(new THREE.CylinderGeometry(0.06, 0.09, 0.42, 8), bodyMat, [0, 2.42, 0.62], [Math.PI / 2, 0, 0]);
+                const tailCoil = makeMesh(new THREE.TorusGeometry(0.24, 0.06, 8, 16, Math.PI * 1.5), bodyMat, [0, 0.58, 0.12], [0, Math.PI / 2, 0]);
+                const fin = makeMesh(new THREE.BoxGeometry(0.04, 0.45, 0.32), finMat, [0, 1.55, -0.35]);
+                addEyes(g, 0.16, 2.52, 0.32, 0.05);
+
+                g.add(head, snout, tailCoil, fin);
+                let t = 0;
+                g.userData.animFn = (dt) => {
+                    t += dt * 8.0;
+                    fin.rotation.y = Math.sin(t) * 0.45;
+                    g.position.y = Math.sin(t * 0.25) * 0.15;
+                };
+                return g;
+            },
+
+            // 26. Kepiting Raja
+            kepiting: (primary = '#ef4444', accent = '#fdba74') => {
+                const g = new THREE.Group();
+                const shellMat = createMat(primary);
+                const clawMat = createMat(accent);
+
+                const shell = makeMesh(new THREE.CylinderGeometry(0.85, 0.72, 0.38, 12), shellMat, [0, 0.45, 0]);
+                shell.scale.set(1.25, 1, 0.88);
+                addEyes(g, 0.25, 0.72, 0.58, 0.065);
+
+                [-1, 1].forEach(s => {
+                    // Capit Besar
+                    g.add(
+                        makeMesh(new THREE.BoxGeometry(0.45, 0.26, 0.32), clawMat, [s * 0.95, 0.48, 0.65], [0, -s * 0.45, 0]),
+                        makeMesh(new THREE.BoxGeometry(0.38, 0.14, 0.22), shellMat, [s * 1.15, 0.56, 0.85], [0, -s * 0.3, 0.2])
+                    );
+                    // 4 Kaki per sisi
+                    for (let l = 0; l < 4; l++) {
+                        g.add(makeMesh(new THREE.CylinderGeometry(0.04, 0.03, 0.72, 6), shellMat, [s * 1.05, 0.28, 0.25 - l * 0.24], [0, 0, -s * 0.85]));
+                    }
+                });
+
+                g.add(shell);
+                let t = 0;
+                g.userData.animFn = (dt) => {
+                    t += dt * 4.5;
+                    g.position.x = Math.sin(t) * 0.35;
+                };
+                return g;
+            },
+
+            // 27. Kupu-kupu Monarch
+            kupu_kupu: (primary = '#f97316', accent = '#18181b') => {
+                const g = new THREE.Group();
+                const wingMat = createMat(primary, { doubleSide: true });
+                const trimMat = createMat(accent);
+
+                const thorax = makeMesh(new THREE.CylinderGeometry(0.08, 0.08, 0.95, 8), trimMat, [0, 1.65, 0], [Math.PI / 2, 0, 0]);
+                const wings = [];
+                [-1, 1].forEach(s => {
+                    const wg = new THREE.Group();
+                    wg.position.set(s * 0.08, 1.68, 0);
+                    wg.add(
+                        makeMesh(new THREE.BoxGeometry(1.15, 0.03, 0.72), wingMat, [s * 0.6, 0, 0.22]),
+                        makeMesh(new THREE.BoxGeometry(0.85, 0.03, 0.58), wingMat, [s * 0.45, 0, -0.38]),
+                        makeMesh(new THREE.BoxGeometry(1.18, 0.035, 0.08), trimMat, [s * 0.6, 0, 0.56])
+                    );
+                    wings.push({ group: wg, side: s });
+                    g.add(wg);
+                });
+
+                g.add(thorax);
+                let t = 0;
+                g.userData.animFn = (dt) => {
+                    t += dt * 7.5;
+                    wings.forEach(w => w.group.rotation.z = Math.sin(t) * 0.68 * w.side);
+                    g.position.y = Math.sin(t) * 0.16;
+                };
+                return g;
+            },
+
+            // 28. Kumbang Tanduk
+            kumbang_tanduk: (primary = '#1e1b4b', accent = '#4338ca') => {
+                const g = new THREE.Group();
+                const shell = createMat(primary);
+                const hornMat = createMat(accent);
+
+                const abdomen = makeMesh(new THREE.SphereGeometry(0.68, 14, 12), shell, [0, 0.58, -0.25]);
+                abdomen.scale.set(0.95, 0.75, 1.35);
+                const head = makeMesh(new THREE.SphereGeometry(0.42, 12, 12), shell, [0, 0.55, 0.65]);
+                const horn1 = makeMesh(new THREE.ConeGeometry(0.09, 0.85, 8), hornMat, [0, 0.88, 1.05], [0.85, 0, 0]);
+                const horn2 = makeMesh(new THREE.ConeGeometry(0.08, 0.65, 8), hornMat, [0, 1.05, 0.78], [1.15, 0, 0]);
+
+                [-1, 1].forEach(s => {
+                    for (let l = 0; l < 3; l++) {
+                        g.add(makeMesh(new THREE.CylinderGeometry(0.04, 0.03, 0.65, 6), hornMat, [s * 0.65, 0.28, 0.35 - l * 0.42], [0, 0, -s * 0.75]));
+                    }
+                });
+
+                g.add(abdomen, head, horn1, horn2);
+                let t = 0;
+                g.userData.animFn = (dt) => {
+                    t += dt * 3.5;
+                    horn1.rotation.x = 0.85 + Math.sin(t) * 0.14;
+                };
+                return g;
+            },
+
+            // 29. Lebah Madu
+            lebah: (primary = '#facc15', accent = '#18181b') => {
+                const g = new THREE.Group();
+                const yellow = createMat(primary);
+                const black = createMat(accent);
+                const wingMat = createMat('#e0f2fe', { transparent: true, opacity: 0.75, doubleSide: true });
+
+                const body = makeMesh(new THREE.SphereGeometry(0.55, 14, 12), yellow, [0, 1.65, 0]);
+                body.scale.set(0.95, 0.95, 1.45);
+                [-0.25, 0.15].forEach(z => {
+                    g.add(makeMesh(new THREE.CylinderGeometry(0.54, 0.54, 0.14, 14), black, [0, 1.65, z], [Math.PI / 2, 0, 0]));
+                });
+                const stinger = makeMesh(new THREE.ConeGeometry(0.08, 0.32, 6), black, [0, 1.65, -0.88], [-Math.PI / 2, 0, 0]);
+                addEyes(g, 0.24, 1.72, 0.68, 0.08);
+
+                const wings = [];
+                [-1, 1].forEach(s => {
+                    const wg = new THREE.Group();
+                    wg.position.set(s * 0.25, 2.05, 0.1);
+                    wg.add(makeMesh(new THREE.BoxGeometry(0.95, 0.02, 0.45), wingMat, [s * 0.48, 0, 0]));
+                    wings.push({ group: wg, side: s });
+                    g.add(wg);
+                });
+
+                g.add(body, stinger);
+                let t = 0;
+                g.userData.animFn = (dt) => {
+                    t += dt * 16.0;
+                    wings.forEach(w => w.group.rotation.z = Math.sin(t) * 0.55 * w.side);
+                    g.position.y = Math.sin(t * 0.2) * 0.15;
+                };
+                return g;
+            },
+
+            // 30. Laba-laba Tarantula
+            laba_laba: (primary = '#292524', accent = '#ea580c') => {
+                const g = new THREE.Group();
+                const fur = createMat(primary);
+                const stripe = createMat(accent);
+
+                const abdomen = makeMesh(new THREE.SphereGeometry(0.65, 14, 12), fur, [0, 0.58, -0.45]);
+                abdomen.scale.set(1, 0.85, 1.25);
+                const cephalothorax = makeMesh(new THREE.SphereGeometry(0.42, 12, 12), fur, [0, 0.52, 0.38]);
+                addEyes(g, 0.14, 0.62, 0.72, 0.045, '#ef4444');
+
+                const legs = [];
+                [-1, 1].forEach(s => {
+                    for (let l = 0; l < 4; l++) {
+                        const lg = new THREE.Group();
+                        lg.position.set(s * 0.35, 0.52, 0.35 - l * 0.22);
+                        lg.add(
+                            makeMesh(new THREE.CylinderGeometry(0.05, 0.04, 0.75, 6), fur, [s * 0.35, 0.2, 0], [0, 0, -s * 0.9]),
+                            makeMesh(new THREE.CylinderGeometry(0.04, 0.02, 0.82, 6), stripe, [s * 0.78, -0.18, 0], [0, 0, s * 0.28])
+                        );
+                        legs.push({ group: lg, phase: (l + (s > 0 ? 1 : 0)) * Math.PI * 0.5 });
+                        g.add(lg);
+                    }
+                });
+
+                g.add(abdomen, cephalothorax);
+                let t = 0;
+                g.userData.animFn = (dt) => {
+                    t += dt * 5.5;
+                    legs.forEach(l => l.group.rotation.y = Math.sin(t + l.phase) * 0.22);
+                };
+                return g;
+            },
+
+            // 31. Kalajengking Kaisar
+            kalajengking: (primary = '#18181b', accent = '#b91c1c') => {
+                const g = new THREE.Group();
+                const armor = createMat(primary);
+                const stingerMat = createMat(accent);
+
+                const body = makeMesh(new THREE.BoxGeometry(0.68, 0.28, 1.25), armor, [0, 0.35, 0]);
+                [-1, 1].forEach(s => {
+                    g.add(
+                        makeMesh(new THREE.BoxGeometry(0.32, 0.22, 0.55), armor, [s * 0.55, 0.38, 0.82], [0, -s * 0.35, 0]),
+                        makeMesh(new THREE.ConeGeometry(0.14, 0.42, 6), stingerMat, [s * 0.68, 0.38, 1.15], [Math.PI / 2, 0, 0])
+                    );
+                });
+
+                // Ekor Beruas Melengkung ke Atas
+                const tailGroup = new THREE.Group();
+                tailGroup.position.set(0, 0.42, -0.65);
+                for (let seg = 0; seg < 5; seg++) {
+                    const ang = seg * 0.45;
+                    tailGroup.add(makeMesh(new THREE.SphereGeometry(0.14 - seg * 0.012, 8, 8), armor, [0, Math.sin(ang) * 0.75 + 0.15, -Math.cos(ang) * 0.45 + 0.25]));
+                }
+                tailGroup.add(makeMesh(new THREE.ConeGeometry(0.1, 0.35, 6), stingerMat, [0, 0.92, 0.32], [2.2, 0, 0]));
+
+                g.add(body, tailGroup);
+                let t = 0;
+                g.userData.animFn = (dt) => {
+                    t += dt * 3.5;
+                    tailGroup.rotation.x = Math.sin(t) * 0.18;
+                };
+                return g;
+            },
+
+            // 32. T-Rex (Punah)
+            trex: (primary = '#4d7c0f', accent = '#bef264') => {
+                const g = new THREE.Group();
+                const skin = createMat(primary);
+                const belly = createMat(accent);
+
+                const torso = makeMesh(new THREE.BoxGeometry(0.95, 1.05, 1.75), skin, [0, 1.75, 0], [-0.25, 0, 0]);
+                const bellyMesh = makeMesh(new THREE.BoxGeometry(0.88, 0.85, 1.55), belly, [0, 1.58, 0.05], [-0.25, 0, 0]);
+
+                const headGroup = new THREE.Group();
+                headGroup.position.set(0, 2.55, 1.05);
+                headGroup.add(
+                    makeMesh(new THREE.BoxGeometry(0.72, 0.52, 1.05), skin, [0, 0.15, 0.35]),
+                    makeMesh(new THREE.BoxGeometry(0.58, 0.24, 0.92), belly, [0, -0.22, 0.32])
+                );
+                addEyes(headGroup, 0.35, 0.22, 0.35, 0.075, '#facc15');
+
+                // Lengan mungil khas T-Rex
+                [-0.48, 0.48].forEach(ax => {
+                    g.add(makeMesh(new THREE.BoxGeometry(0.12, 0.12, 0.42), belly, [ax, 1.75, 0.88], [0.4, 0, 0]));
+                });
+
+                const tail = makeMesh(new THREE.ConeGeometry(0.45, 2.25, 8), skin, [0, 1.65, -1.75], [-1.45, 0, 0]);
+                const legs = [];
+                [-0.44, 0.44].forEach((lx, i) => {
+                    const leg = makeMesh(new THREE.CylinderGeometry(0.26, 0.18, 1.35, 10), skin, [lx, 0.68, -0.05]);
+                    legs.push({ mesh: leg, phase: i * Math.PI });
+                    g.add(leg);
+                });
+
+                g.add(torso, bellyMesh, headGroup, tail);
+                let t = 0;
+                g.userData.animFn = (dt) => {
+                    t += dt * 3.8;
+                    legs.forEach(l => l.mesh.rotation.x = Math.sin(t + l.phase) * 0.42);
+                    headGroup.rotation.x = Math.sin(t * 0.8) * 0.12;
+                };
+                return g;
+            },
+
+            // 33. Triceratops (Punah)
+            triceratops: (primary = '#b45309', accent = '#fef3c7') => {
+                const g = new THREE.Group();
+                const skin = createMat(primary);
+                const hornMat = createMat(accent);
+
+                const body = makeMesh(new THREE.DodecahedronGeometry(1.15, 1), skin, [0, 1.35, 0]);
+                body.scale.set(0.95, 0.85, 1.45);
+
+                const headGroup = new THREE.Group();
+                headGroup.position.set(0, 1.35, 1.35);
+                const frill = makeMesh(new THREE.CylinderGeometry(0.85, 0.72, 0.14, 14), skin, [0, 0.45, -0.05], [1.1, 0, 0]);
+                const skull = makeMesh(new THREE.BoxGeometry(0.65, 0.55, 0.88), skin, [0, 0, 0.35]);
+                // 3 Tanduk
+                headGroup.add(
+                    frill, skull,
+                    makeMesh(new THREE.ConeGeometry(0.08, 0.92, 8), hornMat, [-0.25, 0.32, 0.85], [1.25, 0, 0]),
+                    makeMesh(new THREE.ConeGeometry(0.08, 0.92, 8), hornMat, [0.25, 0.32, 0.85], [1.25, 0, 0]),
+                    makeMesh(new THREE.ConeGeometry(0.06, 0.35, 8), hornMat, [0, 0.12, 0.82], [0.4, 0, 0])
+                );
+                addEyes(headGroup, 0.32, 0.12, 0.42, 0.065);
+
+                const tail = makeMesh(new THREE.ConeGeometry(0.32, 1.35, 8), skin, [0, 1.25, -1.65], [-1.7, 0, 0]);
+                const legs = [];
+                [[-0.52, 0.78], [0.52, 0.78], [-0.52, -0.78], [0.52, -0.78]].forEach(([lx, lz], i) => {
+                    const leg = makeMesh(new THREE.CylinderGeometry(0.2, 0.18, 0.9, 10), skin, [lx, 0.45, lz]);
+                    legs.push({ mesh: leg, phase: i * Math.PI * 0.5 });
+                    g.add(leg);
+                });
+
+                g.add(body, headGroup, tail);
+                let t = 0;
+                g.userData.animFn = (dt) => {
+                    t += dt * 3.2;
+                    legs.forEach(l => l.mesh.rotation.x = Math.sin(t + l.phase) * 0.28);
+                };
+                return g;
+            },
+
+            // 34. Brachiosaurus (Punah)
+            brachiosaurus: (primary = '#0d9488', accent = '#99f6e4') => {
+                const g = new THREE.Group();
+                const skin = createMat(primary);
+                const belly = createMat(accent);
+
+                const body = makeMesh(new THREE.DodecahedronGeometry(1.35, 1), skin, [0, 1.85, 0], [-0.2, 0, 0]);
+                body.scale.set(0.95, 1.0, 1.5);
+
+                const neckGroup = new THREE.Group();
+                neckGroup.position.set(0, 2.35, 0.95);
+                neckGroup.add(
+                    makeMesh(new THREE.CylinderGeometry(0.26, 0.52, 3.4, 12), skin, [0, 1.55, 0.35], [0.22, 0, 0]),
+                    makeMesh(new THREE.SphereGeometry(0.36, 12, 12), belly, [0, 3.25, 0.78])
+                );
+                addEyes(neckGroup, 0.24, 3.3, 0.95, 0.065);
+
+                const tail = makeMesh(new THREE.ConeGeometry(0.45, 2.5, 10), skin, [0, 1.45, -2.15], [-1.75, 0, 0]);
+                const legs = [];
+                [[-0.6, 0.85], [0.6, 0.85], [-0.6, -0.85], [0.6, -0.85]].forEach(([lx, lz], i) => {
+                    const h = lz > 0 ? 1.55 : 1.25;
+                    const leg = makeMesh(new THREE.CylinderGeometry(0.24, 0.22, h, 10), skin, [lx, h / 2, lz]);
+                    legs.push({ mesh: leg, phase: i * Math.PI * 0.5 });
+                    g.add(leg);
+                });
+
+                g.add(body, neckGroup, tail);
+                let t = 0;
+                g.userData.animFn = (dt) => {
+                    t += dt * 2.5;
+                    legs.forEach(l => l.mesh.rotation.x = Math.sin(t + l.phase) * 0.22);
+                    neckGroup.rotation.x = Math.sin(t * 0.7) * 0.08;
+                };
+                return g;
+            },
+
+            // 35. Stegosaurus (Punah)
+            stegosaurus: (primary = '#65a30d', accent = '#dc2626') => {
+                const g = new THREE.Group();
+                const skin = createMat(primary);
+                const plateMat = createMat(accent);
+
+                const body = makeMesh(new THREE.DodecahedronGeometry(1.15, 1), skin, [0, 1.35, 0]);
+                body.scale.set(0.88, 1.0, 1.45);
+                const head = makeMesh(new THREE.BoxGeometry(0.32, 0.28, 0.55), skin, [0, 0.95, 1.55]);
+                const tail = makeMesh(new THREE.ConeGeometry(0.34, 1.75, 8), skin, [0, 1.15, -1.75], [-1.65, 0, 0]);
+
+                // Lempeng Tulang Punggung Ganda
+                for (let p = -3; p <= 3; p++) {
+                    const sz = 0.45 - Math.abs(p) * 0.05;
+                    [-0.18, 0.18].forEach(side => {
+                        const plate = makeMesh(new THREE.BoxGeometry(0.06, sz, sz), plateMat, [side, 2.25 - Math.abs(p) * 0.12, p * 0.38], [0, 0, Math.PI / 4]);
+                        g.add(plate);
+                    });
+                }
+
+                // Duri Ekor (Thagomizer)
+                [-1, 1].forEach(s => {
+                    g.add(makeMesh(new THREE.ConeGeometry(0.05, 0.48, 6), plateMat, [s * 0.22, 1.18, -2.35], [-1.2, 0, -s * 0.65]));
+                });
+
+                const legs = [];
+                [[-0.48, 0.72], [0.48, 0.72], [-0.48, -0.72], [0.48, -0.72]].forEach(([lx, lz], i) => {
+                    const leg = makeMesh(new THREE.CylinderGeometry(0.18, 0.16, 0.92, 10), skin, [lx, 0.46, lz]);
+                    legs.push({ mesh: leg, phase: i * Math.PI * 0.5 });
+                    g.add(leg);
+                });
+
+                g.add(body, head, tail);
+                let t = 0;
+                g.userData.animFn = (dt) => {
+                    t += dt * 3.0;
+                    legs.forEach(l => l.mesh.rotation.x = Math.sin(t + l.phase) * 0.26);
+                };
+                return g;
+            },
+
+            // 36. Pteranodon (Punah)
+            pteranodon: (primary = '#7c2d12', accent = '#fdba74') => {
+                const g = new THREE.Group();
+                const skin = createMat(primary);
+                const wingMat = createMat(accent, { doubleSide: true });
+
+                const body = makeMesh(new THREE.CylinderGeometry(0.24, 0.18, 0.95, 10), skin, [0, 1.85, 0], [Math.PI / 2, 0, 0]);
+                const beak = makeMesh(new THREE.ConeGeometry(0.12, 0.95, 6), wingMat, [0, 1.92, 0.88], [Math.PI / 2, 0, 0]);
+                const crest = makeMesh(new THREE.ConeGeometry(0.14, 1.05, 5), skin, [0, 2.08, -0.05], [-1.15, 0, 0]);
+                addEyes(g, 0.14, 1.96, 0.42, 0.05);
+
+                const wings = [];
+                [-1, 1].forEach(s => {
+                    const wg = new THREE.Group();
+                    wg.position.set(s * 0.18, 1.9, 0.15);
+                    wg.add(makeMesh(new THREE.ConeGeometry(0.55, 2.1, 4), wingMat, [s * 1.05, 0, -0.15], [0, 0, -s * Math.PI / 2]));
+                    wings.push({ group: wg, side: s });
+                    g.add(wg);
+                });
+
+                g.add(body, beak, crest);
+                let t = 0;
+                g.userData.animFn = (dt) => {
+                    t += dt * 4.8;
+                    wings.forEach(w => w.group.rotation.z = Math.sin(t) * 0.45 * w.side);
+                    g.position.y = Math.sin(t) * 0.18;
+                };
+                return g;
+            },
+
+            // 37. Woolly Mammoth (Punah)
+            mammoth: (primary = '#78350f', accent = '#fef08a') => {
+                const g = new THREE.Group();
+                const wool = createMat(primary);
+                const tuskMat = createMat(accent);
+
+                const body = makeMesh(new THREE.DodecahedronGeometry(1.38, 1), wool, [0, 1.85, -0.1]);
+                body.scale.set(0.95, 1.05, 1.3);
+                const headGroup = new THREE.Group();
+                headGroup.position.set(0, 2.15, 1.25);
+                headGroup.add(
+                    makeMesh(new THREE.DodecahedronGeometry(0.75, 1), wool, [0, 0.15, 0]),
+                    makeMesh(new THREE.CylinderGeometry(0.14, 0.08, 1.55, 10), wool, [0, -0.65, 0.55], [0.2, 0, 0])
+                );
+                addEyes(headGroup, 0.34, 0.18, 0.52, 0.07);
+
+                // Sepasang Gading Raksasa Melingkar
+                [-1, 1].forEach(s => {
+                    const tusk = makeMesh(new THREE.TorusGeometry(0.78, 0.085, 8, 18, Math.PI * 1.15), tuskMat, [s * 0.42, -0.25, 0.72], [0.35, Math.PI / 2, -0.4]);
+                    headGroup.add(tusk);
+                });
+
+                const legs = [];
+                [[-0.6, 0.85], [0.6, 0.85], [-0.6, -0.85], [0.6, -0.85]].forEach(([lx, lz], i) => {
+                    const leg = makeMesh(new THREE.CylinderGeometry(0.28, 0.3, 1.25, 10), wool, [lx, 0.62, lz]);
+                    legs.push({ mesh: leg, phase: i * Math.PI * 0.5 });
+                    g.add(leg);
+                });
+
+                g.add(body, headGroup);
+                let t = 0;
+                g.userData.animFn = (dt) => {
+                    t += dt * 3.0;
+                    legs.forEach(l => l.mesh.rotation.x = Math.sin(t + l.phase) * 0.25);
+                };
+                return g;
+            },
+
+            // 38. Smilodon / Harimau Bertaring Pedang (Punah)
+            smilodon: (primary = '#d97706', accent = '#f8fafc') => {
+                const g = new THREE.Group();
+                const fur = createMat(primary);
+                const fangMat = createMat(accent);
+
+                const body = makeMesh(new THREE.BoxGeometry(1.05, 0.92, 1.85), fur, [0, 1.32, 0]);
+                const headGroup = new THREE.Group();
+                headGroup.position.set(0, 1.65, 1.12);
+                headGroup.add(makeMesh(new THREE.BoxGeometry(0.68, 0.62, 0.75), fur, [0, 0, 0]));
+                addEyes(headGroup, 0.2, 0.1, 0.38, 0.07);
+
+                // Sepasang Taring Pedang Panjang
+                [-0.16, 0.16].forEach(fx => {
+                    headGroup.add(makeMesh(new THREE.ConeGeometry(0.055, 0.55, 6), fangMat, [fx, -0.35, 0.32], [Math.PI, 0, 0]));
+                });
+
+                const legs = [];
+                [[-0.38, 0.65], [0.38, 0.65], [-0.38, -0.65], [0.38, -0.65]].forEach(([lx, lz], i) => {
+                    const leg = makeMesh(new THREE.CylinderGeometry(0.18, 0.15, 0.9, 10), fur, [lx, 0.45, lz]);
+                    legs.push({ mesh: leg, phase: i * Math.PI * 0.5 });
+                    g.add(leg);
+                });
+
+                g.add(body, headGroup);
+                let t = 0;
+                g.userData.animFn = (dt) => {
+                    t += dt * 4.2;
+                    legs.forEach(l => l.mesh.rotation.x = Math.sin(t + l.phase) * 0.36);
+                };
+                return g;
+            },
+
+            // 39. Megalodon (Punah)
+            megalodon: (primary = '#334155', accent = '#cbd5e1') => {
+                const g = new THREE.Group();
+                const topMat = createMat(primary);
+                const bellyMat = createMat(accent);
+
+                const body = makeMesh(new THREE.SphereGeometry(1.05, 16, 14), topMat, [0, 1.8, 0.25]);
+                body.scale.set(0.95, 1.0, 2.45);
+                const belly = makeMesh(new THREE.SphereGeometry(0.98, 14, 12), bellyMat, [0, 1.58, 0.3]);
+                belly.scale.set(0.9, 0.72, 2.25);
+                const dorsal = makeMesh(new THREE.ConeGeometry(0.42, 1.15, 5), topMat, [0, 2.85, 0.1], [-0.25, 0, 0]);
+                addEyes(g, 0.75, 1.92, 1.65, 0.085);
+
+                [-1, 1].forEach(s => {
+                    g.add(makeMesh(new THREE.BoxGeometry(1.55, 0.1, 0.58), topMat, [s * 1.25, 1.48, 0.55], [0, -s * 0.35, -s * 0.25]));
+                });
+
+                const tailGroup = new THREE.Group();
+                tailGroup.position.set(0, 1.8, -1.75);
+                tailGroup.add(
+                    makeMesh(new THREE.ConeGeometry(0.52, 1.55, 10), topMat, [0, 0, -0.75], [-Math.PI / 2, 0, 0]),
+                    makeMesh(new THREE.BoxGeometry(0.12, 1.75, 0.62), topMat, [0, 0.15, -1.45], [0.35, 0, 0])
+                );
+
+                g.add(body, belly, dorsal, tailGroup);
+                let t = 0;
+                g.userData.animFn = (dt) => {
+                    t += dt * 3.6;
+                    tailGroup.rotation.y = Math.sin(t) * 0.32;
+                };
+                return g;
+            },
+
+            // 40. Burung Dodo (Punah)
+            dodo: (primary = '#64748b', accent = '#facc15') => {
+                const g = new THREE.Group();
+                const feather = createMat(primary);
+                const beakMat = createMat(accent);
+
+                const body = makeMesh(new THREE.SphereGeometry(0.68, 14, 12), feather, [0, 0.95, -0.05]);
+                body.scale.set(0.95, 0.95, 1.25);
+                const neck = makeMesh(new THREE.CylinderGeometry(0.18, 0.26, 0.65, 10), feather, [0, 1.55, 0.42], [0.25, 0, 0]);
+                const head = makeMesh(new THREE.SphereGeometry(0.28, 12, 12), feather, [0, 1.88, 0.52]);
+                const bigBeak = makeMesh(new THREE.BoxGeometry(0.22, 0.24, 0.58), beakMat, [0, 1.82, 0.88]);
+                const tailPlume = makeMesh(new THREE.DodecahedronGeometry(0.25, 0), createMat('#f8fafc'), [0, 1.25, -0.85]);
+                addEyes(g, 0.16, 1.92, 0.68, 0.055);
+
+                [-0.25, 0.25].forEach(lx => {
+                    g.add(makeMesh(new THREE.CylinderGeometry(0.06, 0.06, 0.52, 8), beakMat, [lx, 0.26, 0]));
+                });
+
+                g.add(body, neck, head, bigBeak, tailPlume);
+                let t = 0;
+                g.userData.animFn = (dt) => {
+                    t += dt * 4.5;
+                    g.rotation.z = Math.sin(t) * 0.12;
+                };
+                return g;
+            },
+
+            // 41. Trilobita Purba (Punah)
+            trilobita: (primary = '#78716c', accent = '#d6d3d1') => {
+                const g = new THREE.Group();
+                const shell = createMat(primary);
+                const ridge = createMat(accent);
+
+                const headShield = makeMesh(new THREE.CylinderGeometry(0.85, 0.95, 0.28, 14, 1, false, -Math.PI / 2, Math.PI), shell, [0, 0.22, 0.55]);
+                addEyes(g, 0.42, 0.36, 0.72, 0.075);
+
+                for (let s = 0; s < 7; s++) {
+                    const w = 0.85 - s * 0.07;
+                    g.add(
+                        makeMesh(new THREE.BoxGeometry(w * 2, 0.2, 0.2), shell, [0, 0.18, 0.35 - s * 0.22]),
+                        makeMesh(new THREE.BoxGeometry(w * 0.65, 0.26, 0.18), ridge, [0, 0.22, 0.35 - s * 0.22])
+                    );
+                }
+
+                let t = 0;
+                g.userData.animFn = (dt) => {
+                    t += dt * 3.0;
+                    g.position.z = Math.sin(t) * 0.22;
+                };
+                return g;
+            }
+        };
+
+// Pilih factory berdasarkan sumber: 'studio' (default, termasuk 7 id tumpang-tindih),
+// 'fauna' (versi pustaka_templet_hewan), atau tanpa sumber = studio dulu lalu fauna.
+export function resolveFactory(assetId, source) {
+  if (source === 'fauna') return AnimalFactories[assetId];
+  if (source === 'studio') return AssetFactories[assetId];
+  return AssetFactories[assetId] || AnimalFactories[assetId];
+}

@@ -23,7 +23,7 @@ export function evaluateTrack(keyframes, t) {
         const a = k0[key], b = k1[key];
         out[key] = Array.isArray(a) && Array.isArray(b)
           ? a.map((v, idx) => v + (b[idx] - v) * alpha)
-          : a;
+          : (typeof a === 'number' && typeof b === 'number' ? a + (b - a) * alpha : a);
       }
       return out;
     }

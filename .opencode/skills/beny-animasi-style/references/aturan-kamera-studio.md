@@ -54,6 +54,27 @@ Karena file sumber tidak punya preset sudut, skill ini menetapkan preset berikut
 
 Aturan gerak kamera: satu shot = minimal satu keyframe awal & akhir dengan `smoothStep`; gerakan default pelan (perpindahan ≤ ~0.3H per shot kecuali truck mengikuti objek berjalan); target tidak melompat antar keyframe berurutan (perubahan target = pan, harus disadari). Animasi kamera **tidak** boleh mengandalkan damping OrbitControls saat render — pose kamera final per frame hanya dari `evaluateTrack(t)`.
 
+### 2.1 Sistem kamera dinamis multi-shot (implementasi skill ini, di template renderer)
+
+Satu track kamera pelan untuk seluruh adegan terasa monoton dan membuat animasi tidak menarik. Template renderer (`renderer/src/main.js`) karena itu mendukung dua bentuk, dengan bentuk kedua sebagai default untuk adegan baru:
+
+1. **Track tunggal** (`cameraKeyframes`) — perilaku lama studio, dipertahankan untuk adegan pendek/uji.
+2. **Multi-shot** (`shots[]`) — tiap shot: `{ time, end, preset, transition?: 'cut'|'whip', params?, fov?, shake?, cameraKeyframes: [{time, pos, target, fov?, shake?}] }`. Pada waktu `t`, shot aktif adalah shot terakhir dengan `time <= t`; kamera dievaluasi dari track shot itu (di luar rentang keyframe-nya di-clamp). Field numerik pada keyframe kini ikut di-lerp oleh `evaluateTrack` (sebelumnya hanya array), sehingga **`fov` per keyframe** bisa dipakai untuk dolly-zoom murni dari keyframe.
+
+Preset gerakan shot (`preset` + `params`, semuanya fungsi dari `t` lokal shot — deterministik, tanpa damping OrbitControls):
+
+| Preset | Efek | Parameter |
+|---|---|---|
+| `push_in` / `track_side` | tidak ada modifier — gerakan murni dari keyframe pos/target (mendekat / menyamping) | — |
+| `orbit_arc` | posisi kamera diputar mengelilingi target pada sumbu Y sebesar `degrees × (ease(u) − 0.5)` (mulai −½ sudut, berakhir +½ sudut) | `degrees` (default 30) |
+| `crane` | kamera naik mengikuti `ease(u)` | `rise` (default 1.2), `targetRise` (default 0) |
+| `dolly_zoom` | FOV diinterpolasi `fovStart→fovEnd` dengan ease; gabungkan dengan posisi yang bergerak berlawanan agar ukuran subjek tetap (efek vertigo) | `fovStart` (60), `fovEnd` (28) — atau isi `fov` di keyframe |
+| `handheld` | shake deterministik: offset posisi oleh jumlah sinus dari `t` (bukan `Math.random`), amplitudo `shake` | `shake` (default 0.04 bila 0) |
+
+Transisi antar-shot: `cut` (default — lompatan kamera penuh di batas shot) atau `whip` (selama 0,22 detik pertama shot baru: yaw sisa membusuk `(1−p)² × 1.15 rad` di sekitar target + roll kamera `(1−p) × 0.22 rad`). Shake dari `shot.shake`/keyframe `shake` yang sama dipakai di kedua bentuk: offset x oleh `noise(t)`, y ×0.7, target x ×0.5 — noise adalah jumlah sinus berfrekuensi tetap dari `t`, jadi frame yang sama selalu sama.
+
+Contoh terpasang: `scenes/sample.json` memakai establishing `push_in` (0–2s) → cut-whip ke close-up `handheld` Dito (2–4,2s) → whip ke `orbit_arc` 32° two-shot saat Maya melambai (4,2–6s); `sample-fauna.json` memakai wide push-in → orbit 40° mengelilingi singa. Aturan pakai: adegan >3 detik wajib terdiri dari ≥2 shot dengan minimal satu preset gerakan dinamis; satu track pelan hanya untuk establishing yang disengaja.
+
 ## 3. Timeline objek & panggung studio
 
 - Keyframe objek: `{ time, pos:[x,y,z], rot:[x,y,z] (Euler radian), scale:[x,y,z] }` per instance; `evaluateTrack` yang sama menginterpolasinya. Instance studio dibuat lewat `createStudioInstance(assetId, color, accent, pos, rot, scale, keyframes)` — keyframe bawaan satu titik di t=0 bila tidak diberikan.

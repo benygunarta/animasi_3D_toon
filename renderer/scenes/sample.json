@@ -17,47 +17,6 @@
     "exposure": 1.08,
     "outlineThickness": 0.032
   },
-  "cameraKeyframes": [
-    {
-      "time": 0,
-      "pos": [
-        0.25,
-        1.75,
-        6.9
-      ],
-      "target": [
-        0.1,
-        1.2,
-        -1.1
-      ]
-    },
-    {
-      "time": 3,
-      "pos": [
-        0.5,
-        1.65,
-        6.1
-      ],
-      "target": [
-        0.15,
-        1.2,
-        -1.1
-      ]
-    },
-    {
-      "time": 6,
-      "pos": [
-        0.2,
-        1.75,
-        6.6
-      ],
-      "target": [
-        0.05,
-        1.22,
-        -1.05
-      ]
-    }
-  ],
   "objects": [
     {
       "assetId": "set_ruang_kelas",
@@ -254,6 +213,116 @@
           "time": 4.5,
           "animation": "idle",
           "expression": "happy"
+        }
+      ]
+    }
+  ],
+  "shots": [
+    {
+      "time": 0,
+      "end": 2,
+      "preset": "push_in",
+      "transition": "cut",
+      "cameraKeyframes": [
+        {
+          "time": 0,
+          "pos": [
+            0.25,
+            1.75,
+            6.9
+          ],
+          "target": [
+            0.1,
+            1.2,
+            -1.1
+          ]
+        },
+        {
+          "time": 2,
+          "pos": [
+            0.45,
+            1.7,
+            6.2
+          ],
+          "target": [
+            0.15,
+            1.2,
+            -1.1
+          ]
+        }
+      ]
+    },
+    {
+      "time": 2,
+      "end": 4.2,
+      "preset": "handheld",
+      "transition": "whip",
+      "params": {
+        "shake": 0.012
+      },
+      "cameraKeyframes": [
+        {
+          "time": 2,
+          "pos": [
+            1.85,
+            2,
+            2.6
+          ],
+          "target": [
+            0.92,
+            1.72,
+            -0.68
+          ]
+        },
+        {
+          "time": 4.2,
+          "pos": [
+            1.6,
+            1.95,
+            2.2
+          ],
+          "target": [
+            0.92,
+            1.7,
+            -0.7
+          ]
+        }
+      ]
+    },
+    {
+      "time": 4.2,
+      "end": 6,
+      "preset": "orbit_arc",
+      "transition": "whip",
+      "params": {
+        "degrees": 32
+      },
+      "cameraKeyframes": [
+        {
+          "time": 4.2,
+          "pos": [
+            0.1,
+            1.85,
+            5.6
+          ],
+          "target": [
+            0,
+            1.35,
+            -1.1
+          ]
+        },
+        {
+          "time": 6,
+          "pos": [
+            0.1,
+            1.85,
+            5.6
+          ],
+          "target": [
+            0,
+            1.35,
+            -1.1
+          ]
         }
       ]
     }
