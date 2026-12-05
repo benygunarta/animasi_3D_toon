@@ -4,101 +4,12 @@
   "height": 1920,
   "fps": 30,
   "duration": 15,
-  "background": {
-    "preset": "#090412",
-    "fogDensity": 0.02
-  },
-  "ground": {
-    "color": "#1c1917",
-    "radius": 30
-  },
+  "location": "kuburan",
   "renderer": {
     "toneMapping": "aces",
     "exposure": 0.9,
     "outlineThickness": 0.032
   },
-  "objects": [
-    {
-      "assetId": "pohon_beringin",
-      "color": "#14532d",
-      "accentColor": "#166534",
-      "pos": [
-        -6.5,
-        0,
-        -9
-      ],
-      "rot": [
-        0,
-        0.4,
-        0
-      ],
-      "scale": [
-        1.1,
-        1.1,
-        1.1
-      ],
-      "keyframes": [
-        {
-          "time": 0,
-          "pos": [
-            -6.5,
-            0,
-            -9
-          ],
-          "rot": [
-            0,
-            0.4,
-            0
-          ],
-          "scale": [
-            1.1,
-            1.1,
-            1.1
-          ]
-        }
-      ]
-    },
-    {
-      "assetId": "pohon_beringin",
-      "color": "#14532d",
-      "accentColor": "#166534",
-      "pos": [
-        7,
-        0,
-        -10
-      ],
-      "rot": [
-        0,
-        -0.6,
-        0
-      ],
-      "scale": [
-        0.9,
-        0.9,
-        0.9
-      ],
-      "keyframes": [
-        {
-          "time": 0,
-          "pos": [
-            7,
-            0,
-            -10
-          ],
-          "rot": [
-            0,
-            -0.6,
-            0
-          ],
-          "scale": [
-            0.9,
-            0.9,
-            0.9
-          ]
-        }
-      ]
-    }
-  ],
   "characters": [
     {
       "castId": "dito",
@@ -348,43 +259,5 @@
     "pesugihan-wide",
     "pesugihan-kuntilanak",
     "pesugihan-orbit-kneel"
-  ],
-  "lighting": {
-    "preset": "horror",
-    "ambient": {
-      "color": "#64748b",
-      "intensity": 0.28
-    },
-    "hemi": {
-      "sky": "#334155",
-      "ground": "#090412",
-      "intensity": 0.3
-    },
-    "key": {
-      "color": "#e2e8f0",
-      "intensity": 0.95,
-      "pos": [
-        6,
-        7,
-        5
-      ]
-    },
-    "rim": {
-      "color": "#dc2626",
-      "intensity": 0.9,
-      "pos": [
-        -8,
-        5,
-        -10
-      ]
-    },
-    "exposure": 0.9,
-    "flicker": 0.15
-  },
-  "atmosphere": {
-    "sun": false,
-    "motes": 60,
-    "groundMist": true,
-    "seed": 42
-  }
+  ]
 }

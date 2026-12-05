@@ -94,3 +94,24 @@ Prinsip pakai:
 - [ ] Satu rig lighting bernama per adegan; arah key konsisten antar-shot; rim memisahkan subjek dari latar
 - [ ] Tidak ada highlight pecah di kulit/putih mata pada still wajah terdekat
 - [ ] Fog/atmosfer hanya untuk wide luar ruang; interior bersih dari partikel/kabut
+
+## 8. Tempat latar (location) — menyusun set pertunjukan
+
+Setiap tempat adalah **satu file lokasi** di template renderer (`renderer/src/locations/<nama>.js`, terdaftar di `locations/index.js`): berisi `background`, `ground`, `lighting`, `atmosphere`, daftar `objects` (assetId/source/pos/rot/scale/keyframes), dan `marks` (titik berdiri karakter yang dinamai). Scene menyebutnya lewat `"location": "<nama>"` (atau `{ "ref": "<nama>", ... }`); field scene selalu menang atas lokasi, dan objek scene **ditambahkan** di atas objek lokasi — jangan menduplikasi penempatan yang sudah ada di file lokasi.
+
+Aturan menyusun set:
+- **Tiga lapis kedalaman selalu ada:** foreground (bingkai/occluder dekat kamera), midground (area aksi karakter), background (dinding/pohon/langit). Set kosong satu lapis terlihat datar di stills.
+- **Interior cutaway:** set ruangan hanya berdinding belakang + samping, sisi kamera terbuka — jangan menambah dinding depan; posisi kamera default harus dari sisi terbuka itu.
+- **Kaki menapak lantai set, bukan tanah global:** lantai set ruangan di pustaka ini bagian atasnya di `y≈0.2` (kotak lantai), jadi `marks` interior memakai y itu; eksterior y=0. Selalu verifikasi kontak kaki dari still medium sebelum render penuh (karakter melayang/menembus adalah cacat paling terlihat).
+- **Skala terhadap karakter:** furniture studio diskalakan terhadap rig kita — meja guru (±0,85 tinggi) setara pinggang dewasa, meja siswa (±0,82) setara dada anak duduk. Bila prop terasa salah skala di still, ubah `scale` penempatannya di file lokasi, jangan memperbesar karakter.
+- **Zona fungsi:** tempatkan titik kepentingan (papan, meja guru, altar) dan jalur gerak karakter saling terlihat dari kamera default; hindari menaruh properti besar di antara kamera dan marks utama.
+- **Validasi:** render still wide (dari kamera default lokasi) + medium (dari marks utama) per lokasi baru; periksa lapis kedalaman, kontak kaki, occlusion wajah, dan apakah suasana lighting sesuai maksud lokasi. Lokasi baru yang lolos validasi didaftarkan permanen.
+
+**Yang perlu disiapkan untuk lokasi baru** (sebilamana diminta dibuatkan):
+1. Nama lokasi dan suasana/waktu (siang, senja, malam, horor) — menentukan backdrop, fog, dan rig lighting default.
+2. Referensi gambar/foto lokasi contoh bila ada (satu gambar cukup) — menjadi patokan komposisi dan warna.
+3. Elemen wajib yang harus ada di frame (mis. "papan tulis besar + 6 meja siswa") dan yang harus dihindari.
+4. Titik-titik karakter penting: siapa berdiri/duduk di mana, menghadap ke mana (marks), dan jalur geraknya bila ada.
+5. Ukuran/kesan ruang: interior sempit seperti kamar, atau lapangan terbuka; set cutaway boleh.
+6. Prop khusus di luar pustaka yang diinginkan (di luar 34 aset + 57 studio + 41 fauna) — sebutkan daftarnya, akan dibuatkan factory-nya mengikuti pola yang sama.
+7. (Opsional) ambience suara khas lokasi untuk tahap audio.

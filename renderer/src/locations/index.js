@@ -1,0 +1,15 @@
+// Registry tempat latar — satu file per lokasi di folder ini.
+// Scene menyebutnya lewat field "location": "<nama>" (atau { "ref": "<nama>", ...override }).
+// Isi lokasi: background, ground, lighting, atmosphere, objects[] (penempatan aset),
+// dan marks (dokumentasi titik berdiri karakter; koordinat keyframe karakter tetap ditulis di scene).
+import kelas from './kelas.js';
+import sabana from './sabana.js';
+import kuburan from './kuburan.js';
+import ruangTamu from './ruang-tamu.js';
+
+export const LOCATION_LIBRARY = {
+  'kelas': kelas,
+  'sabana': sabana,
+  'kuburan': kuburan,
+  'ruang-tamu': ruangTamu,
+};

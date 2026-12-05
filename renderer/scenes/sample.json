@@ -4,61 +4,12 @@
   "height": 1920,
   "fps": 30,
   "duration": 6,
-  "background": {
-    "preset": "#d7dee8",
-    "fogDensity": 0.006
-  },
-  "ground": {
-    "color": "#16a34a",
-    "radius": 30
-  },
+  "location": "kelas",
   "renderer": {
     "toneMapping": "aces",
     "exposure": 1.08,
     "outlineThickness": 0.032
   },
-  "objects": [
-    {
-      "assetId": "set_ruang_kelas",
-      "color": "#e2e8f0",
-      "accentColor": "#15803d",
-      "pos": [
-        0,
-        0,
-        0
-      ],
-      "rot": [
-        0,
-        0,
-        0
-      ],
-      "scale": [
-        1,
-        1,
-        1
-      ],
-      "keyframes": [
-        {
-          "time": 0,
-          "pos": [
-            0,
-            0,
-            0
-          ],
-          "rot": [
-            0,
-            0,
-            0
-          ],
-          "scale": [
-            1,
-            1,
-            1
-          ]
-        }
-      ]
-    }
-  ],
   "characters": [
     {
       "castId": "maya",
@@ -239,6 +190,5 @@
     "sample-wide",
     "sample-closeup-dito",
     "sample-orbit-duo"
-  ],
-  "lighting": "day_soft"
+  ]
 }

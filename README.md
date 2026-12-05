@@ -44,6 +44,7 @@ renderer/
     ├── assets.js                # GENERATED: 57 factory studio + createMat/makeMesh toon bersama
     ├── cast.js                  # 6 config cast terkunci (salinan cast-bible.md)
     ├── cameras/                 # satu file per sudut kamera (10 sudut) + index.js registry; scene menyebut namanya di "shots"
+    ├── locations/               # satu file per tempat latar (kelas, sabana, kuburan, ruang-tamu) + registry; scene menyebutnya lewat "location"
     ├── pose.js                  # mesin pose 14 mode (simulasi langkah tetap 1/60s)
     └── timeline.js              # evaluateTrack smoothStep + track langkah animasi/ekspresi
 ```

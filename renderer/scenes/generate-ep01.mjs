@@ -124,18 +124,18 @@ const s02 = scene('Rumah Tua', LIGHT,
   [shot(0, 7, [0.5, 2.4, 9], [0.2, 2.2, 7.6], [0, 1.2, -2.4]),
    shot(7, 15, [0.9, 2.0, 4.8], [0.6, 1.9, 4.2], [0.4, 1.35, -2])]);
 
-// S03 — the debt notes
+// S03 — the debt notes (two-person dialogue, diagonal staging, facing each other)
 const s03 = scene('Catatan Hutang', LIGHT,
   [obj('set_ruang_guru', [0, 0, -6], 1.15, '#f1f5f9', '#0284c7')],
-  [ch('dito', YUDA('suspicious'), 'normal',
-      [{ time: 0, pos: [1.1, 0.2, 0.8], rot: [0, -0.2, 0], scale: [1, 1, 1] }],
+  [ch('maya', IBU('sad'), 'normal',
+      [{ time: 0, pos: [-1.5, 0.2, -2.6], rot: [0, 1.15, 0], scale: [1, 1, 1] }],
+      [{ time: 0, animation: 'idle', expression: 'sad' }]),
+   ch('dito', YUDA('suspicious'), 'normal',
+      [{ time: 0, pos: [1.3, 0.2, 0.4], rot: [0, -1.15, 0], scale: [1, 1, 1] }],
       [{ time: 0, animation: 'idle', expression: 'suspicious' },
-       { time: 7, animation: 'talk', expression: 'sad' }]),
-   ch('maya', IBU('sad'), 'normal',
-      [{ time: 0, pos: [-1.9, 0.2, -2.8], rot: [0, 0.3, 0], scale: [1, 1, 1] }],
-      [{ time: 0, animation: 'idle', expression: 'sad' }])],
-  [shot(0, 7, [0.6, 2.2, 7.8], [0.3, 2.1, 6.8], [0, 1.2, -3]),
-   shot(7, 15, [1.1, 1.9, 4.2], [0.9, 1.85, 3.6], [0.8, 1.4, 0.6])]);
+       { time: 7, animation: 'talk', expression: 'sad' }])],
+  [shot(0, 7, [0.4, 2.3, 8.6], [0.1, 2.2, 7.4], [-0.1, 1.25, -1.1]),
+   shot(7, 15, [0.5, 2.0, 5.4], [0.3, 1.95, 4.7], [-0.1, 1.4, -1.1])]);
 
 // S04 — grandmother's memory
 const s04 = scene('Nenek Rukiyah', LIGHT,
@@ -160,18 +160,18 @@ const s05 = scene('Pesugihan Babi', LIGHT,
   [shot(0, 7, [0.4, 2.5, 9.4], [0, 2.3, 8], [0, 1.3, -2.6]),
    shot(7, 15, [0.6, 2.1, 5.2], [0.3, 2.0, 4.6], [0, 1.4, -2.6])]);
 
-// S06 — Bayu is tempted, Yuda refuses
+// S06 — Bayu is tempted, Yuda refuses (two-person dialogue, facing each other)
 const s06 = scene('Janji Cepat', LIGHT,
   [obj('set_ruang_tamu', [0, 0, -5.5], 1.1, '#fef3c7', '#3b82f6')],
   [ch('rudi', BAYU('scared'), 'normal',
-      [{ time: 0, pos: [-0.9, 0.2, 0.6], rot: [0, 0.25, 0], scale: [1, 1, 1] }],
+      [{ time: 0, pos: [-1.2, 0.2, -1.0], rot: [0, 1.15, 0], scale: [1, 1, 1] }],
       [{ time: 0, animation: 'idle', expression: 'suspicious' },
        { time: 7, animation: 'talk', expression: 'scared' }]),
    ch('dito', YUDA('angry'), 'normal',
-      [{ time: 0, pos: [1.7, 0.2, -2], rot: [0, -0.4, 0], scale: [1, 1, 1] }],
+      [{ time: 0, pos: [1.5, 0.2, -2.4], rot: [0, -1.15, 0], scale: [1, 1, 1] }],
       [{ time: 0, animation: 'idle', expression: 'angry' }])],
-  [shot(0, 7, [0.4, 2.1, 6.2], [0.1, 2.0, 5.4], [0.2, 1.4, -1]),
-   shot(7, 15, [-0.7, 1.95, 3.8], [-0.5, 1.9, 3.3], [-0.9, 1.5, 0.6])]);
+  [shot(0, 7, [0.4, 2.2, 7.4], [0.1, 2.1, 6.4], [0.15, 1.35, -1.65]),
+   shot(7, 15, [0.5, 1.95, 5.0], [0.3, 1.9, 4.4], [0.15, 1.4, -1.65])]);
 
 // S07 — night walk toward the well
 const s07 = scene('Malam Mendekat', LIGHT,

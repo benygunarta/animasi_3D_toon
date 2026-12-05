@@ -12,6 +12,23 @@ import { CASTS } from './cast.js';
 import { CharacterPose } from './pose.js';
 import { evaluateTrack, activeStepTrack } from './timeline.js';
 import { CAMERA_LIBRARY } from './cameras/index.js';
+import { LOCATION_LIBRARY } from './locations/index.js';
+
+// Tempat latar per file: scene menyebut "location": "<nama>" (atau {ref, ...override}).
+// Field scene selalu menang atas lokasi; objek scene ditambahkan di atas objek lokasi.
+function resolveLocation(sceneJson) {
+  const locRef = typeof sceneJson.location === 'string' ? sceneJson.location : sceneJson.location?.ref;
+  if (!locRef) return sceneJson;
+  const base = LOCATION_LIBRARY[locRef];
+  if (!base) throw new Error('Tempat latar tidak ditemukan di registry: ' + locRef);
+  const overrides = (sceneJson.location && typeof sceneJson.location === 'object') ? sceneJson.location : {};
+  const { ref, ...rest } = overrides;
+  const merged = { ...base, ...rest, ...sceneJson };
+  merged.objects = [...(base.objects || []), ...(sceneJson.objects || [])];
+  if (sceneJson.shots === undefined && base.shots) merged.shots = base.shots;
+  delete merged.location;
+  return merged;
+}
 
 // Sudut kamera per file: scene menyebut nama (string) atau { ref, ...override };
 // shot inline lama tetap diterima apa adanya.
@@ -72,7 +89,8 @@ function mulberry32(seed) {
   };
 }
 
-export function createSceneController(sceneJson, canvas) {
+export function createSceneController(sceneJsonIn, canvas) {
+  const sceneJson = resolveLocation(sceneJsonIn);
   const width = sceneJson.width || 1080;
   const height = sceneJson.height || 1920;
   const fps = sceneJson.fps || 30;

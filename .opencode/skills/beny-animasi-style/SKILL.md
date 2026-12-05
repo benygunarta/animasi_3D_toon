@@ -107,6 +107,10 @@ Pustaka prosedural **34 aset** (versi `(1)` — versi lama 28 aset sudah diganti
 - **Diorama & cahaya:** komposisi desa/kota bawaan (pulau 44×44, jalan menyilang, kuadran budaya/olahraga/perumahan, 14 penempatan pohon, kendaraan berjalan, orbit hewan terbang) dan preset cahaya `day/sunset/night` ada di `references/pustaka-aset.md` §4–5 — pakai sebagai preset, kalibrasi skala dan pijakan kaki karakter (tanah `y=0`) lewat stills. Cacat kecil tercatat di §4 spesifikasinya (ruko bawaan tidak pernah ditambahkan ke diorama; `toggleDioramaOutlines` terdefinisi ganda).
 - Satu project memakai **satu versi Three.js modern ESM** (pustaka aslinya r128 global, kode karakter ESM modern); generator salinan kode di dalam HTML kini ikut menyertakan helper toon-nya.
 
+## Tempat latar (location)
+
+Set pertunjukan disimpan **satu file per tempat** di template renderer (`renderer/src/locations/<nama>.js`, terdaftar di `locations/index.js`): backdrop/fog, ground, rig lighting, atmosfer, penempatan objek, dan `marks` (titik berdiri karakter). Scene menyebutnya lewat `"location": "<nama>"` — field scene selalu menang, objek scene ditambahkan di atas objek lokasi. Lokasi siap pakai saat ini: `kelas`, `sabana`, `kuburan`, `ruang-tamu` (detail + aturan menyusun set dan daftar yang perlu disiapkan untuk lokasi baru ada di `sinematografi.md` §8). Jangan menanam penempatan set yang panjang inline di scene baru — buat/daftarkan file lokasi atau pakai yang sudah ada.
+
 ## Sinematografi & lighting
 
 Detail lengkap di `references/sinematografi.md` — WAJIB dibaca sebelum menyusun shot/lighting adegan apa pun. Ringkasan yang mengikat:
