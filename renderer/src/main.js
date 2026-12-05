@@ -41,6 +41,17 @@ async function loadScene() {
   const data = await res.json();
   const lightingOverride = params.get('lighting');
   if (lightingOverride) data.lighting = lightingOverride;
+  const backdropOverride = params.get('backdrop');
+  if (backdropOverride) data.background = { ...(typeof data.background === 'object' ? data.background : {}), preset: backdropOverride };
+  const fogOverride = params.get('fog');
+  if (fogOverride !== null) {
+    const d = parseFloat(fogOverride);
+    if (!Number.isNaN(d)) {
+      if (typeof data.background !== 'object' || !data.background) data.background = {};
+      data.background.fogDensity = d;
+    }
+  }
+  if (params.get('mist') === '1') data.atmosphere = { ...(data.atmosphere || {}), groundMist: true };
   return data;
 }
 
@@ -83,11 +94,12 @@ function applyBackdrop(spec) {
     day:    { bg: '#38bdf8', fog: '#bae6fd', fogMul: 1,    hemi: ['#e0f2fe', 0.85], dir: ['#ffffff', 1.3],  rim: '#7dd3fc' },
     sunset: { bg: '#3b1742', fog: '#fb923c', fogMul: 1.25, hemi: ['#fdba74', 0.72], dir: ['#fb923c', 1.6],  rim: '#f472b6' },
     night:  { bg: '#050918', fog: '#0f172a', fogMul: 1.15, hemi: ['#1e3a8a', 0.48], dir: ['#93c5fd', 0.72], rim: '#38bdf8' },
+    mist:   { bg: '#cbd5e1', fog: '#e2e8f0', fogMul: 1, density: 0.026, hemi: ['#e2e8f0', 0.8], dir: ['#f8fafc', 1.1], rim: '#cbd5e1' },
   };
   const p = presets[preset];
   if (!p) throw new Error('Preset backdrop tidak dikenal: ' + preset);
   threeScene.background = new THREE.Color(p.bg);
-  setFog(p.fog, fogDensity * p.fogMul);
+  setFog(p.fog, (spec?.fogDensity ?? p.density ?? fogDensity) * p.fogMul);
   lights.hemi.color.set(p.hemi[0]); lights.hemi.intensity = p.hemi[1];
   lights.dir.color.set(p.dir[0]); lights.dir.intensity = p.dir[1];
   lights.rim.color.set(p.rim);

@@ -82,8 +82,15 @@ if (framesArg) {
 }
 
 try {
+  const query = new URLSearchParams({ scene: sceneUrlPath });
   const lightingArg = opt('--lighting', null);
-  const sceneQuery = `scene=${encodeURIComponent(sceneUrlPath)}` + (lightingArg ? `&lighting=${encodeURIComponent(lightingArg)}` : '');
+  if (lightingArg) query.set('lighting', lightingArg);
+  const backdropArg = opt('--backdrop', null);
+  if (backdropArg) query.set('backdrop', backdropArg);
+  const fogArg = opt('--fog', null);
+  if (fogArg !== null) query.set('fog', fogArg);
+  if (hasFlag('--mist')) query.set('mist', '1');
+  const sceneQuery = query.toString();
   await page.goto(`http://127.0.0.1:${port}/index.html?${sceneQuery}`, { waitUntil: 'load', timeout: 60000 });
   await page.waitForFunction(() => window.__ready === true || window.__error, { timeout: 60000 });
   const pageError = await page.evaluate(() => window.__error || null);
