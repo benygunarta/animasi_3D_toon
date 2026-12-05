@@ -21,7 +21,7 @@ export const location = {
       keyframes: [{ time: 0, pos: [3.6, 0, -2.6], rot: [0, -0.5, 0], scale: [1.1, 1.1, 1.1] }],
     },
     {
-      assetId: 'singa', source: 'fauna', color: '#eab308', accentColor: '#78350f',
+      assetId: 'singa', source: 'fauna', color: '#eab308', accentColor: '#78350f', expression: 'angry', particleMode: 'anger',
       keyframes: [
         { time: 0, pos: [-1.6, 0, 0.9], rot: [0, 0.5, 0], scale: [1, 1, 1] },
         { time: 5, pos: [-0.7, 0, 1.1], rot: [0, 0.42, 0], scale: [1, 1, 1] },
@@ -32,7 +32,7 @@ export const location = {
       keyframes: [{ time: 0, pos: [1.9, 0, -1.4], rot: [0, -0.35, 0], scale: [1, 1, 1] }],
     },
     {
-      assetId: 'merak', source: 'fauna', color: '#1d4ed8', accentColor: '#10b981',
+      assetId: 'merak', source: 'fauna', color: '#1d4ed8', accentColor: '#10b981', expression: 'love', particleMode: 'hearts',
       keyframes: [{ time: 0, pos: [0.9, 0, 1.5], rot: [0, -0.45, 0], scale: [1, 1, 1] }],
     },
     {

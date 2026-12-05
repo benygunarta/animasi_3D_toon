@@ -130,14 +130,94 @@ export function makeMesh(geo, mat, pos = [0, 0, 0], rot = [0, 0, 0], cast = true
   return m;
 }
 // Helper mata dari pustaka fauna (dipakai banyak factory hewan).
+// Mata dinamis fauna (dari dynamic_expression_motion_export_code_sync.html):
+// ekspresi aktif di-set controller per objek lewat setFaunaExpression sebelum factory dipanggil.
+let faunaExpression = 'happy';
+export function setFaunaExpression(expr) {
+  faunaExpression = expr || 'happy';
+}
 export function addEyes(parent, xOff, y, z, size = 0.08, pupilColor = '#09090f') {
   const whiteMat = createMat('#ffffff');
   const pupilMat = createMat(pupilColor);
-  [-1, 1].forEach((side) => {
-    const eye = makeMesh(new THREE.SphereGeometry(size, 10, 10), whiteMat, [side * xOff, y, z]);
-    const pupil = makeMesh(new THREE.SphereGeometry(size * 0.55, 8, 8), pupilMat, [side * xOff, y, z + size * 0.65]);
-    parent.add(eye, pupil);
+  const browMat = createMat('#09090f');
+  const expr = faunaExpression;
+  const isAngry = expr === 'angry';
+  const isSad = expr === 'sad';
+  const isScaredOrScream = expr === 'scared' || expr === 'scream' || expr === 'surprised';
+  const isLove = expr === 'love';
+  const isDizzy = expr === 'dizzy';
+  const isLaugh = expr === 'laugh';
+  const isPlayful = expr === 'playful';
+  [-1, 1].forEach((side, idx) => {
+    const eyeGroup = new THREE.Group();
+    eyeGroup.position.set(side * xOff, y, z);
+    if (isLove) {
+      const heartMat = createMat('#f43f5e');
+      const h1 = makeMesh(new THREE.SphereGeometry(size * 0.65, 10, 10), heartMat, [-size * 0.35, size * 0.2, size * 0.5]);
+      const h2 = makeMesh(new THREE.SphereGeometry(size * 0.65, 10, 10), heartMat, [size * 0.35, size * 0.2, size * 0.5]);
+      const tip = makeMesh(new THREE.ConeGeometry(size * 0.95, size * 1.25, 8), heartMat, [0, -size * 0.35, size * 0.5], [Math.PI, 0, 0]);
+      eyeGroup.add(h1, h2, tip);
+    } else if (isDizzy) {
+      const xMat = createMat('#ef4444');
+      const b1 = makeMesh(new THREE.BoxGeometry(size * 1.8, size * 0.35, size * 0.35), xMat, [0, 0, size * 0.5], [0, 0, Math.PI / 4]);
+      const b2 = makeMesh(new THREE.BoxGeometry(size * 1.8, size * 0.35, size * 0.35), xMat, [0, 0, size * 0.5], [0, 0, -Math.PI / 4]);
+      eyeGroup.add(b1, b2);
+    } else if (isLaugh || (isPlayful && idx === 1)) {
+      const arch = makeMesh(new THREE.TorusGeometry(size * 0.85, size * 0.26, 8, 16, Math.PI), pupilMat, [0, -size * 0.1, size * 0.45]);
+      eyeGroup.add(arch);
+    } else {
+      const sVal = isScaredOrScream ? size * 1.28 : size;
+      const eye = makeMesh(new THREE.SphereGeometry(sVal, 10, 10), whiteMat, [0, 0, 0]);
+      const pScale = isScaredOrScream ? 0.38 : 0.56;
+      const pColor = isAngry ? '#dc2626' : pupilColor;
+      const pupil = makeMesh(new THREE.SphereGeometry(sVal * pScale, 8, 8), createMat(pColor), [0, 0, sVal * 0.65]);
+      const glint = makeMesh(new THREE.SphereGeometry(sVal * 0.22, 6, 6), whiteMat, [sVal * 0.25, sVal * 0.25, sVal * 0.95]);
+      eyeGroup.add(eye, pupil, glint);
+    }
+    const browTilt = isAngry ? -side * 0.42 : isSad ? side * 0.36 : isScaredOrScream ? side * 0.25 : 0;
+    const browY = y + size * 1.45 + (isScaredOrScream || isSad ? size * 0.25 : 0);
+    const brow = makeMesh(
+      new THREE.BoxGeometry(size * 1.75, size * 0.28, size * 0.28),
+      browMat,
+      [side * xOff, browY, z + size * 0.25],
+      [0, 0, browTilt]
+    );
+    parent.add(eyeGroup, brow);
   });
+}
+// Mulut ekspresi fauna (dari fragmen yang sama): smile default, laugh/scream terbuka + lidah,
+// angry frown, sad/scared wavy, surprised O, playful smile + lidah menjulur.
+export function addExpressionMouth(parent, x, y, z, width = 0.24) {
+  const mouthMat = createMat('#881337');
+  const tongueMat = createMat('#fb7185');
+  const mGroup = new THREE.Group();
+  mGroup.position.set(x, y, z);
+  if (faunaExpression === 'laugh' || faunaExpression === 'scream') {
+    const openH = faunaExpression === 'scream' ? width * 0.95 : width * 0.65;
+    const cavity = makeMesh(new THREE.SphereGeometry(width * 0.55, 12, 10), mouthMat, [0, 0, 0]);
+    cavity.scale.set(1.15, openH / width, 0.55);
+    const tongue = makeMesh(new THREE.SphereGeometry(width * 0.35, 10, 8), tongueMat, [0, -openH * 0.28, width * 0.14]);
+    tongue.scale.set(1.0, 0.55, 0.45);
+    mGroup.add(cavity, tongue);
+  } else if (faunaExpression === 'angry') {
+    const frown = makeMesh(new THREE.TorusGeometry(width * 0.5, width * 0.14, 8, 16, Math.PI), mouthMat, [0, -width * 0.22, 0], [Math.PI, 0, 0]);
+    mGroup.add(frown);
+  } else if (faunaExpression === 'sad' || faunaExpression === 'scared') {
+    const wavy = makeMesh(new THREE.TorusGeometry(width * 0.48, width * 0.12, 8, 16, Math.PI), mouthMat, [0, -width * 0.25, 0], [Math.PI, 0, 0]);
+    mGroup.add(wavy);
+  } else if (faunaExpression === 'surprised') {
+    const oMouth = makeMesh(new THREE.SphereGeometry(width * 0.28, 12, 12), mouthMat, [0, 0, 0]);
+    oMouth.scale.set(0.95, 1.3, 0.5);
+    mGroup.add(oMouth);
+  } else if (faunaExpression === 'playful') {
+    const smile = makeMesh(new THREE.TorusGeometry(width * 0.5, width * 0.13, 8, 16, Math.PI), mouthMat, [0, 0, 0], [0, 0, Math.PI]);
+    const tongue = makeMesh(new THREE.CapsuleGeometry(width * 0.16, width * 0.22, 6, 8), tongueMat, [width * 0.1, -width * 0.22, width * 0.08], [0.3, 0, -0.2]);
+    mGroup.add(smile, tongue);
+  } else {
+    const smile = makeMesh(new THREE.TorusGeometry(width * 0.5, width * 0.12, 8, 16, Math.PI), mouthMat, [0, 0, 0], [0, 0, Math.PI]);
+    mGroup.add(smile);
+  }
+  parent.add(mGroup);
 }
 // Inverted-hull outline bersama karakter; mesh transparan tipis dikecualikan (seperti studio).
 export function applyInvertedOutlines(group, outlineMat) {

@@ -20,6 +20,9 @@ const files = args.length > 0 ? args : [
 ];
 
 const BACKDROPS = new Set(['day', 'sunset', 'night', 'mist', 'greenscreen']);
+const FAUNA_EXPRESSIONS = new Set(['happy', 'laugh', 'scream', 'angry', 'sad', 'scared', 'surprised', 'playful', 'love', 'dizzy', 'suspicious', 'sleepy', 'disgusted']);
+const PARTICLE_MODES = new Set(['auto', 'sparkles', 'confetti', 'anger', 'tears', 'sweat', 'shock', 'hearts', 'stars']);
+const CHAR_EXPRESSIONS = new Set(['happy', 'surprised', 'angry', 'sad', 'creepy', 'laugh', 'love', 'playful', 'scared', 'suspicious', 'sleepy', 'dizzy', 'disgusted']);
 const RIGS = new Set(['studio_clean', 'day_soft', 'golden_hour', 'night_moody', 'horror', 'noir', 'neon', 'greenscreen_even']);
 const normAngle = (a) => Math.atan2(Math.sin(a), Math.cos(a));
 
@@ -47,6 +50,8 @@ for (const file of files) {
   // Objek
   for (const o of merged.objects) {
     if (!resolveFactory(o.assetId, o.source)) errors.push(`aset tidak ditemukan: ${o.assetId}${o.source ? ' (source: ' + o.source + ')' : ''}`);
+    if (o.expression !== undefined && !FAUNA_EXPRESSIONS.has(o.expression)) errors.push(`ekspresi fauna tidak dikenal pada ${o.assetId}: ${o.expression}`);
+    if (o.particleMode !== undefined && !PARTICLE_MODES.has(o.particleMode)) errors.push(`particleMode tidak dikenal pada ${o.assetId}: ${o.particleMode}`);
   }
 
   // Kamera / shots
@@ -83,6 +88,10 @@ for (const file of files) {
   for (const c of chars) {
     const label = c.castId || c.config?.gender || 'karakter';
     if (c.castId && !CASTS[c.castId]) errors.push(`castId tidak dikenal: ${c.castId}`);
+    if (c.config?.expression !== undefined && !CHAR_EXPRESSIONS.has(c.config.expression)) errors.push(`${label}: ekspresi karakter tidak dikenal: ${c.config.expression}`);
+    for (const tr of c.tracks || []) {
+      if (tr.expression !== undefined && !CHAR_EXPRESSIONS.has(tr.expression)) errors.push(`${label}: ekspresi track tidak dikenal: ${tr.expression}`);
+    }
     if (!c.castId && !c.config) warnings.push(`${label}: tanpa castId/config`);
     for (const k of c.keyframes || []) {
       if (k.pos && k.pos[1] > 0.35) warnings.push(`${label}: keyframe t=${k.time} melayang (y=${k.pos[1]}) — abaikan bila memang melayang (haunt/fly)`);

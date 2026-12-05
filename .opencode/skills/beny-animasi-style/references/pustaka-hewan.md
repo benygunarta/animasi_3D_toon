@@ -40,3 +40,37 @@ Aturan sumber kebenaran untuk skill ini:
 1. 34 `id` fauna yang baru **kanonis dari file ini** (singa s.d. trilobita di luar 7 tumpang-tindih).
 2. Untuk 7 `id` tumpang-tindih: **jangan mencampur dua implementasi dalam satu project**. Default renderer/pre-existing scenes tetap studio; versi fauna dipilih eksplisit lewat field `"source": "fauna"` pada entri objek project JSON (di luar itu `id` selalu dicari di studio dulu, lalu fauna). Dokumentasikan sumber yang dipilih bila adegan memakai versi fauna dari `id` tumpang-tindih.
 3. Nilai `camDist`, warna bawaan, dan `era` di atas adalah milik factory fauna — jangan dipakai untuk factory studio dengan `id` sama (dan sebaliknya).
+
+## 5. Dynamic expression, motion & particles (fragmen `dynamic_expression_motion_export_code_sync.html`)
+
+File ini adalah **fragmen patch, bukan HTML utuh** (diawali/diakhiri penanda `<!-- ... existing code ... -->` dan banyak bagiannya ter-elide) — disimpan verbatim sebagai referensi. Isinya mendefinisikan lapisan ekspresi dinamis untuk hewan di atas factory §1–4:
+
+- **Ekspresi fauna** (`currentExpression` global): `happy` (default), `laugh`, `scream`, `angry`, `sad`, `scared`, `surprised`, `playful`, `love`, `dizzy` — digambar lewat `addEyes(parent, xOff, y, z, size, pupilColor)` dan `addExpressionMouth(parent, x, y, z, width)` yang kini bergantung ekspresi aktif:
+  - Mata: `love` = hati merah muda (2 sphere + cone); `dizzy` = X merah (`#ef4444`, box bersilang); `laugh` dan `playful` (mata kanan sosok itu, `idx===1`) = busur torus tertutup; `scared/scream/surprised` = bola mata lebih besar (×1.28) dengan pupil kecil (×0.38); `angry` = pupil merah `#dc2626`.
+  - Alis (selalu digambar bersama mata di versi dinamis): box di atas mata, kemiringan mengikuti ekspresi — `angry −side×0.42`, `sad +side×0.36`, `scared/scream/surprised +side×0.25` (naik untuk sad/scared).
+  - Mulut: default senyum torus setengah; `laugh`/`scream` = rongga terbuka sphere `#881337` + lidah `#fb7185` (scream lebih tinggi); `angry` = frown; `sad/scared` = frown melengkung; `surprised` = O sphere lonjong; `playful` = senyum + lidah capsule menjulur.
+  - Factory hewan baru (yang diperbarui di fragmen: antara lain `babi`, `kepiting`, `kumbang_tanduk`, `lebah`, `kalajengking`, `stegosaurus`) memanggil `addExpressionMouth` di posisi mulut yang spesifik setelah `addEyes`.
+- **Gerakan tubuh reaktif per ekspresi** (di loop mode single): `scared/scream` = gemetar (`position.x = sin(t×42)×0.035`, `rotation.z = cos(t×36)×0.03`); `laugh` = pantulan `y = |sin(t×9)|×0.08`; `dizzy` = goyang `rotation.z = sin(t×4.5)×0.12`; ekspresi lain meluruhkan posisi kembali ke 0.
+- **Partikel ekspresi** (`buildParticleSystem`/`updateParticleVisuals`): 90 titik `PointsMaterial` (default `#facc15`, ukuran 0,14) mengambang di sekitar hewan, mode dari `currentParticleMode` ('auto' mengikuti ekspresi atau override manual). Palet persisnya:
+
+  | mode | warna | size | speedY | spread |
+  |---|---|---|---|---|
+  | sparkles | `#fde047` | 0.14 | 0.55 | 0.35 |
+  | confetti | `#38bdf8` | 0.17 | 0.85 | 0.75 |
+  | anger | `#ef4444` | 0.18 | 1.15 | 0.55 |
+  | tears | `#60a5fa` | 0.13 | −0.95 | 0.25 |
+  | sweat | `#bae6fd` | 0.13 | −0.75 | 0.35 |
+  | shock | `#fb923c` | 0.19 | 1.35 | 0.95 |
+  | hearts | `#f472b6` | 0.17 | 0.75 | 0.45 |
+  | stars | `#c084fc` | 0.16 | 0.45 | 0.65 (mengorbit, bukan terbang naik) |
+
+  Partikel hanya aktif di mode inspeksi single (bukan arboretum), posisinya terakumulasi dari `dt` dengan wrap ketinggian 0,25–3,8.
+
+- **Export-code sync**: `generateTemplateCode` versi fragmen ini menyertakan metadata ekspresi/partikel di header salinan, TETAPI helper yang diekspor versi ringkas/statis (`addEyes` hanya mata+pupil+alis box tetap, `addExpressionMouth` hanya senyum) — perilaku dinamis tidak ikut terbawa ke kode hasil ekspor. Jangan mengandalkan salinan ekspor itu untuk ekspresi dinamis.
+
+**Implementasi di skill/renderer ini** (bukan menyalin fragmen mentah):
+- `addEyes` dinamis + `addExpressionMouth` disediakan `assets.js` hasil ekstraksi; controller menetapkan `setFaunaExpression(entry.expression)` sebelum memanggil factory objek, jadi ekspresi berlaku per objek di scene (`"expression": "angry"` pada entri objek fauna). Factory fauna `(1)` yang belum memanggil `addExpressionMouth` hanya mendapat mata/alis dinamis — mulutnya tetap bawaan factory-nya.
+- Partikel diimplementasikan deterministik per objek (`"particleMode"` eksplisit, atau otomatis dari ekspresi): posisi adalah fungsi murni `t` dari posisi dasar seeded (bukan akumulasi `dt` + `Math.random` dari loop asal), palet dan rumus orbit `stars` sama seperti tabel di atas, dan hanya objek yang menyebut ekspresi/partikel yang berpartikel.
+- Gerakan reaktif (gemetar/pantulan/goyang) diterapkan pada holder objek di `poseObject` dengan rumus yang sama persis.
+- **Hewan baru `babi` (Babi Ternak/Celeng, `Sus scrofa`) hanya muncul sebagai fragmen factory di file ini** (badan, kepala, moncong, mata, mulut — sisanya ter-elide), jadi **belum bisa didaftarkan/dipakai** sampai factory lengkapnya diberikan; jangan mengarang sisa factory-nya dari tebakan.
+- Validator scene (`scripts/validate-scene.mjs`) memeriksa `expression` fauna dan `particleMode` pada entri objek, serta daftar ekspresi karakter (13 ekspresi v4 — `scream` **tidak** valid untuk karakter manusia, hanya fauna).

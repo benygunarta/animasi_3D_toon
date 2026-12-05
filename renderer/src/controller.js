@@ -7,7 +7,7 @@ import {
   createToonGradientTexture, createCartoonOutlineMaterial,
   buildCharacterRig, createSharedGeometries,
 } from './character.js';
-import { resolveFactory, setSharedToonMaterials, applyInvertedOutlines } from './assets.js';
+import { resolveFactory, setSharedToonMaterials, applyInvertedOutlines, setFaunaExpression } from './assets.js';
 import { CASTS } from './cast.js';
 import { CharacterPose } from './pose.js';
 import { evaluateTrack, activeStepTrack } from './timeline.js';
@@ -51,6 +51,71 @@ function resolveSceneShots(shots) {
 }
 
 const LENS_FOV = { wide: 62, normal: 42, tele: 26 };
+
+// Palet partikel fauna (dari dynamic_expression_motion_export_code_sync.html):
+// mode -> warna/ukuran/kecepatan vertikal/sebaran. `auto` memetakan dari ekspresi objek.
+const PARTICLE_PALETTES = {
+  sparkles: { color: '#fde047', size: 0.14, speedY: 0.55, spread: 0.35 },
+  confetti: { color: '#38bdf8', size: 0.17, speedY: 0.85, spread: 0.75 },
+  anger:    { color: '#ef4444', size: 0.18, speedY: 1.15, spread: 0.55 },
+  tears:    { color: '#60a5fa', size: 0.13, speedY: -0.95, spread: 0.25 },
+  sweat:    { color: '#bae6fd', size: 0.13, speedY: -0.75, spread: 0.35 },
+  shock:    { color: '#fb923c', size: 0.19, speedY: 1.35, spread: 0.95 },
+  hearts:   { color: '#f472b6', size: 0.17, speedY: 0.75, spread: 0.45 },
+  stars:    { color: '#c084fc', size: 0.16, speedY: 0.45, spread: 0.65 },
+};
+const EXPRESSION_PARTICLE = {
+  happy: 'sparkles', laugh: 'confetti', playful: 'confetti', love: 'hearts',
+  angry: 'anger', disgusted: 'anger', sad: 'tears', scared: 'shock',
+  scream: 'shock', surprised: 'shock', dizzy: 'stars', sleepy: 'stars', suspicious: 'sparkles',
+};
+
+// Partikel fauna deterministik: posisi adalah fungsi murni t (posisi dasar seeded),
+// bukan akumulasi dt seperti loop studio asalnya.
+function createParticles(mode, seed) {
+  const cfg = PARTICLE_PALETTES[mode];
+  const count = 90;
+  const rng = mulberry32(seed);
+  const base = new Float32Array(count * 3);
+  for (let n = 0; n < count; n++) {
+    const angle = rng() * Math.PI * 2;
+    const radius = 0.6 + rng() * 2.4;
+    base[n * 3] = Math.cos(angle) * radius;
+    base[n * 3 + 1] = 0.4 + rng() * 3.2;
+    base[n * 3 + 2] = Math.sin(angle) * radius;
+  }
+  const geo = new THREE.BufferGeometry();
+  geo.setAttribute('position', new THREE.BufferAttribute(base.slice(), 3));
+  const mat = new THREE.PointsMaterial({ color: cfg.color, size: cfg.size, transparent: true, opacity: 0.9, depthWrite: false });
+  const points = new THREE.Points(geo, mat);
+  points.userData = { cfg, base, mode };
+  points.frustumCulled = false;
+  return points;
+}
+
+function updateParticles(points, t) {
+  const { cfg, base, mode } = points.userData;
+  const posAttr = points.geometry.attributes.position;
+  const arr = posAttr.array;
+  const count = arr.length / 3;
+  for (let n = 0; n < count; n++) {
+    const idx = n * 3;
+    const phase = n * 0.73;
+    if (mode === 'stars') {
+      const ang = t * 1.4 + phase;
+      const rad = 1.15 + (n % 4) * 0.28;
+      arr[idx] = Math.cos(ang) * rad;
+      arr[idx + 1] = 2.1 + Math.sin(t * 2.2 + phase) * 0.35;
+      arr[idx + 2] = Math.sin(ang) * rad;
+    } else {
+      arr[idx] = base[idx] + Math.sin(t * 2.1 + phase) * cfg.spread * 0.35;
+      const yRaw = base[idx + 1] + cfg.speedY * t;
+      arr[idx + 1] = 0.25 + (((yRaw - 0.25) % 3.55) + 3.55) % 3.55;
+      arr[idx + 2] = base[idx + 2] + Math.cos(t * 1.9 + phase) * cfg.spread * 0.35;
+    }
+  }
+  posAttr.needsUpdate = true;
+}
 const clamp01 = (v) => Math.min(1, Math.max(0, v));
 const easeInOut = (u) => { u = clamp01(u); return u < 0.5 ? 4 * u * u * u : 1 - Math.pow(-2 * u + 2, 3) / 2; };
 // Noise deterministik halus untuk handheld (fungsi t murni, tanpa Math.random).
@@ -117,6 +182,10 @@ export function createSceneController(sceneJsonIn, canvas) {
 
   function disposeGroup(group, { disposeGeometry }) {
     group.traverse((child) => {
+      if (child.isPoints) {
+        child.geometry.dispose();
+        child.material.dispose();
+      }
       if (child.isMesh) {
         if (disposeGeometry) child.geometry.dispose();
         const mats = Array.isArray(child.material) ? child.material : [child.material];
@@ -282,10 +351,13 @@ export function createSceneController(sceneJsonIn, canvas) {
     }
   }
 
+  let particleSeedTick = 0;
+
   function buildObjectState(entry) {
     const factory = resolveFactory(entry.assetId, entry.source);
     if (!factory) throw new Error('Asset tidak ditemukan: ' + entry.assetId + (entry.source ? ' (source: ' + entry.source + ')' : ''));
     const holder = new THREE.Group();
+    setFaunaExpression(entry.expression || 'happy');
     const group = factory(entry.color, entry.accentColor);
     applyInvertedOutlines(group, sharedOutlineMat);
     group.traverse((child) => {
@@ -296,8 +368,16 @@ export function createSceneController(sceneJsonIn, canvas) {
     });
     holder.add(group);
     threeScene.add(holder);
+    let particles = null;
+    const particleMode = entry.particleMode && entry.particleMode !== 'auto'
+      ? entry.particleMode
+      : (entry.expression ? EXPRESSION_PARTICLE[entry.expression] : null);
+    if (particleMode && PARTICLE_PALETTES[particleMode]) {
+      particles = createParticles(particleMode, 1337 + (particleSeedTick++) * 131);
+      holder.add(particles);
+    }
     return {
-      entry, holder, group,
+      entry, holder, group, particles,
       animFn: group.userData.animFn || null,
       lastAnimT: 0,
       keyframes: entry.keyframes || [{ time: 0, pos: entry.pos || [0, 0, 0], rot: entry.rot || [0, 0, 0], scale: entry.scale || [1, 1, 1] }],
@@ -317,6 +397,17 @@ export function createSceneController(sceneJsonIn, canvas) {
     if (st.pos) state.holder.position.set(...st.pos);
     if (st.rot) state.holder.rotation.set(...st.rot);
     if (st.scale) state.holder.scale.set(...st.scale);
+    // Reaksi tubuh per ekspresi (dari loop single-mode fauna asalnya, kini fungsi t murni)
+    const expr = state.entry.expression;
+    if (expr === 'scared' || expr === 'scream') {
+      state.holder.position.x += Math.sin(t * 42) * 0.035;
+      state.holder.rotation.z += Math.cos(t * 36) * 0.03;
+    } else if (expr === 'laugh') {
+      state.holder.position.y += Math.abs(Math.sin(t * 9)) * 0.08;
+    } else if (expr === 'dizzy') {
+      state.holder.rotation.z += Math.sin(t * 4.5) * 0.12;
+    }
+    if (state.particles) updateParticles(state.particles, t);
     if (state.animFn) {
       if (t < state.lastAnimT - 1e-9) { rebuildObject(state); poseObject(state, t); return; }
       while (state.lastAnimT < t - 1e-9) {

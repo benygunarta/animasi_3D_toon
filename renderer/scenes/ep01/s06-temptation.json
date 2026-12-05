@@ -4,61 +4,13 @@
   "height": 1920,
   "fps": 30,
   "duration": 15,
-  "background": {
-    "preset": "#090412",
-    "fogDensity": 0.018
-  },
-  "ground": {
-    "color": "#1c1917",
-    "radius": 30
-  },
+  "location": "rumah-senja",
   "renderer": {
     "toneMapping": "aces",
     "exposure": 0.9,
     "outlineThickness": 0.032
   },
-  "objects": [
-    {
-      "assetId": "set_ruang_tamu",
-      "color": "#fef3c7",
-      "accentColor": "#3b82f6",
-      "pos": [
-        0,
-        0,
-        -5.5
-      ],
-      "rot": [
-        0,
-        0,
-        0
-      ],
-      "scale": [
-        1.1,
-        1.1,
-        1.1
-      ],
-      "keyframes": [
-        {
-          "time": 0,
-          "pos": [
-            0,
-            0,
-            -5.5
-          ],
-          "rot": [
-            0,
-            0,
-            0
-          ],
-          "scale": [
-            1.1,
-            1.1,
-            1.1
-          ]
-        }
-      ]
-    }
-  ],
+  "objects": [],
   "characters": [
     {
       "castId": "rudi",
@@ -89,7 +41,7 @@
           ],
           "rot": [
             0,
-            1.15,
+            1.332,
             0
           ],
           "scale": [
@@ -106,8 +58,13 @@
           "expression": "suspicious"
         },
         {
-          "time": 7,
+          "time": 3,
           "animation": "talk",
+          "expression": "scared"
+        },
+        {
+          "time": 8,
+          "animation": "idle",
           "expression": "scared"
         }
       ]
@@ -141,7 +98,7 @@
           ],
           "rot": [
             0,
-            -1.15,
+            -0.71,
             0
           ],
           "scale": [
@@ -156,116 +113,17 @@
           "time": 0,
           "animation": "idle",
           "expression": "angry"
+        },
+        {
+          "time": 8.5,
+          "animation": "talk",
+          "expression": "angry"
         }
       ]
     }
   ],
   "shots": [
-    {
-      "time": 0,
-      "end": 7,
-      "preset": "push_in",
-      "transition": "cut",
-      "cameraKeyframes": [
-        {
-          "time": 0,
-          "pos": [
-            0.4,
-            2.2,
-            7.4
-          ],
-          "target": [
-            0.15,
-            1.35,
-            -1.65
-          ]
-        },
-        {
-          "time": 7,
-          "pos": [
-            0.1,
-            2.1,
-            6.4
-          ],
-          "target": [
-            0.15,
-            1.35,
-            -1.65
-          ]
-        }
-      ]
-    },
-    {
-      "time": 7,
-      "end": 15,
-      "preset": "push_in",
-      "transition": "cut",
-      "cameraKeyframes": [
-        {
-          "time": 7,
-          "pos": [
-            0.5,
-            1.95,
-            5
-          ],
-          "target": [
-            0.15,
-            1.4,
-            -1.65
-          ]
-        },
-        {
-          "time": 15,
-          "pos": [
-            0.3,
-            1.9,
-            4.4
-          ],
-          "target": [
-            0.15,
-            1.4,
-            -1.65
-          ]
-        }
-      ]
-    }
-  ],
-  "lighting": {
-    "preset": "horror",
-    "ambient": {
-      "color": "#64748b",
-      "intensity": 0.28
-    },
-    "hemi": {
-      "sky": "#334155",
-      "ground": "#090412",
-      "intensity": 0.3
-    },
-    "key": {
-      "color": "#e2e8f0",
-      "intensity": 0.95,
-      "pos": [
-        6,
-        7,
-        5
-      ]
-    },
-    "rim": {
-      "color": "#dc2626",
-      "intensity": 0.9,
-      "pos": [
-        -8,
-        5,
-        -10
-      ]
-    },
-    "exposure": 0.9,
-    "flicker": 0.15
-  },
-  "atmosphere": {
-    "sun": false,
-    "motes": 40,
-    "groundMist": true,
-    "seed": 42
-  }
+    "ep01-s06-wide",
+    "ep01-s06-medium"
+  ]
 }

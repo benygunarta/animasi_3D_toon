@@ -4,101 +4,13 @@
   "height": 1920,
   "fps": 30,
   "duration": 15,
-  "background": {
-    "preset": "#090412",
-    "fogDensity": 0.018
-  },
-  "ground": {
-    "color": "#1c1917",
-    "radius": 30
-  },
+  "location": "kuburan",
   "renderer": {
     "toneMapping": "aces",
     "exposure": 0.9,
     "outlineThickness": 0.032
   },
-  "objects": [
-    {
-      "assetId": "pohon_beringin",
-      "color": "#14532d",
-      "accentColor": "#166534",
-      "pos": [
-        -6,
-        0,
-        -9
-      ],
-      "rot": [
-        0,
-        0,
-        0
-      ],
-      "scale": [
-        1,
-        1,
-        1
-      ],
-      "keyframes": [
-        {
-          "time": 0,
-          "pos": [
-            -6,
-            0,
-            -9
-          ],
-          "rot": [
-            0,
-            0,
-            0
-          ],
-          "scale": [
-            1,
-            1,
-            1
-          ]
-        }
-      ]
-    },
-    {
-      "assetId": "pohon_beringin",
-      "color": "#14532d",
-      "accentColor": "#166534",
-      "pos": [
-        6.5,
-        0,
-        -10
-      ],
-      "rot": [
-        0,
-        0,
-        0
-      ],
-      "scale": [
-        0.9,
-        0.9,
-        0.9
-      ],
-      "keyframes": [
-        {
-          "time": 0,
-          "pos": [
-            6.5,
-            0,
-            -10
-          ],
-          "rot": [
-            0,
-            0,
-            0
-          ],
-          "scale": [
-            0.9,
-            0.9,
-            0.9
-          ]
-        }
-      ]
-    }
-  ],
+  "objects": [],
   "characters": [
     {
       "castId": "dito",
@@ -129,7 +41,7 @@
           ],
           "rot": [
             0,
-            0.5,
+            -2.678,
             0
           ],
           "scale": [
@@ -147,7 +59,7 @@
           ],
           "rot": [
             0,
-            0.2,
+            -1.741,
             0
           ],
           "scale": [
@@ -198,7 +110,7 @@
           ],
           "rot": [
             0,
-            0.2,
+            0.301,
             0
           ],
           "scale": [
@@ -218,111 +130,7 @@
     }
   ],
   "shots": [
-    {
-      "time": 0,
-      "end": 7,
-      "preset": "push_in",
-      "transition": "cut",
-      "cameraKeyframes": [
-        {
-          "time": 0,
-          "pos": [
-            1.6,
-            2.5,
-            10
-          ],
-          "target": [
-            0.6,
-            1.3,
-            -2
-          ]
-        },
-        {
-          "time": 7,
-          "pos": [
-            1,
-            2.3,
-            8.4
-          ],
-          "target": [
-            0.6,
-            1.3,
-            -2
-          ]
-        }
-      ]
-    },
-    {
-      "time": 7,
-      "end": 15,
-      "preset": "push_in",
-      "transition": "cut",
-      "cameraKeyframes": [
-        {
-          "time": 7,
-          "pos": [
-            1.6,
-            2,
-            5.2
-          ],
-          "target": [
-            0.5,
-            1.4,
-            0.2
-          ]
-        },
-        {
-          "time": 15,
-          "pos": [
-            1.2,
-            1.9,
-            4.4
-          ],
-          "target": [
-            0.5,
-            1.4,
-            0.2
-          ]
-        }
-      ]
-    }
-  ],
-  "lighting": {
-    "preset": "horror",
-    "ambient": {
-      "color": "#64748b",
-      "intensity": 0.28
-    },
-    "hemi": {
-      "sky": "#334155",
-      "ground": "#090412",
-      "intensity": 0.3
-    },
-    "key": {
-      "color": "#e2e8f0",
-      "intensity": 0.95,
-      "pos": [
-        6,
-        7,
-        5
-      ]
-    },
-    "rim": {
-      "color": "#dc2626",
-      "intensity": 0.9,
-      "pos": [
-        -8,
-        5,
-        -10
-      ]
-    },
-    "exposure": 0.9,
-    "flicker": 0.15
-  },
-  "atmosphere": {
-    "sun": false,
-    "motes": 40,
-    "groundMist": true,
-    "seed": 42
-  }
+    "ep01-s07-wide",
+    "ep01-s07-medium"
+  ]
 }

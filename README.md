@@ -16,7 +16,8 @@ Skill OpenCode untuk membuat animasi/video dengan karakter 3D kartun cel-shaded 
     ├── studio_animasi_3d_video_renderer.html  # studio (1): 57 aset, timeline kamera/objek, project JSON
     ├── aturan-kamera-studio.md     # bedahan kamera, timeline, panggung studio, preset shot 9:16
     ├── sinematografi.md            # teknik sinematografi, komposisi vertikal, rig lighting, atmosfer
-    └── pustaka-hewan.md            # bedahan pustaka fauna 41 spesies + pustaka_templet_hewan_fauna_dunia_3d.html
+    ├── pustaka-hewan.md            # bedahan pustaka fauna 41 spesies + pustaka_templet_hewan_fauna_dunia_3d.html
+    └── dynamic_expression_motion_export_code_sync.html  # fragmen patch: ekspresi dinamis fauna + partikel (lihat pustaka-hewan.md §5)
 ```
 
 ## Cara memakai

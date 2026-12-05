@@ -4,61 +4,13 @@
   "height": 1920,
   "fps": 30,
   "duration": 15,
-  "background": {
-    "preset": "#090412",
-    "fogDensity": 0.018
-  },
-  "ground": {
-    "color": "#1c1917",
-    "radius": 30
-  },
+  "location": "rumah-senja",
   "renderer": {
     "toneMapping": "aces",
     "exposure": 0.9,
     "outlineThickness": 0.032
   },
-  "objects": [
-    {
-      "assetId": "set_ruang_guru",
-      "color": "#f1f5f9",
-      "accentColor": "#0284c7",
-      "pos": [
-        0,
-        0,
-        -6
-      ],
-      "rot": [
-        0,
-        0,
-        0
-      ],
-      "scale": [
-        1.15,
-        1.15,
-        1.15
-      ],
-      "keyframes": [
-        {
-          "time": 0,
-          "pos": [
-            0,
-            0,
-            -6
-          ],
-          "rot": [
-            0,
-            0,
-            0
-          ],
-          "scale": [
-            1.15,
-            1.15,
-            1.15
-          ]
-        }
-      ]
-    }
-  ],
+  "objects": [],
   "characters": [
     {
       "castId": "maya",
@@ -70,7 +22,7 @@
         "hairColor": "#1e1b18",
         "hairStyle": "long",
         "expression": "sad",
-        "shirtStyle": "dress",
+        "shirtStyle": "shirt",
         "shirtColor": "#0d9488",
         "pantsColor": "#115e59",
         "shoeColor": "#1e293b",
@@ -89,7 +41,7 @@
           ],
           "rot": [
             0,
-            1.15,
+            0.488,
             0
           ],
           "scale": [
@@ -102,6 +54,16 @@
       "tracks": [
         {
           "time": 0,
+          "animation": "idle",
+          "expression": "sad"
+        },
+        {
+          "time": 7,
+          "animation": "talk",
+          "expression": "sad"
+        },
+        {
+          "time": 12,
           "animation": "idle",
           "expression": "sad"
         }
@@ -136,7 +98,7 @@
           ],
           "rot": [
             0,
-            -1.15,
+            -1.554,
             0
           ],
           "scale": [
@@ -153,119 +115,20 @@
           "expression": "suspicious"
         },
         {
-          "time": 7,
+          "time": 3,
           "animation": "talk",
+          "expression": "sad"
+        },
+        {
+          "time": 7,
+          "animation": "idle",
           "expression": "sad"
         }
       ]
     }
   ],
   "shots": [
-    {
-      "time": 0,
-      "end": 7,
-      "preset": "push_in",
-      "transition": "cut",
-      "cameraKeyframes": [
-        {
-          "time": 0,
-          "pos": [
-            0.4,
-            2.3,
-            8.6
-          ],
-          "target": [
-            -0.1,
-            1.25,
-            -1.1
-          ]
-        },
-        {
-          "time": 7,
-          "pos": [
-            0.1,
-            2.2,
-            7.4
-          ],
-          "target": [
-            -0.1,
-            1.25,
-            -1.1
-          ]
-        }
-      ]
-    },
-    {
-      "time": 7,
-      "end": 15,
-      "preset": "push_in",
-      "transition": "cut",
-      "cameraKeyframes": [
-        {
-          "time": 7,
-          "pos": [
-            0.5,
-            2,
-            5.4
-          ],
-          "target": [
-            -0.1,
-            1.4,
-            -1.1
-          ]
-        },
-        {
-          "time": 15,
-          "pos": [
-            0.3,
-            1.95,
-            4.7
-          ],
-          "target": [
-            -0.1,
-            1.4,
-            -1.1
-          ]
-        }
-      ]
-    }
-  ],
-  "lighting": {
-    "preset": "horror",
-    "ambient": {
-      "color": "#64748b",
-      "intensity": 0.28
-    },
-    "hemi": {
-      "sky": "#334155",
-      "ground": "#090412",
-      "intensity": 0.3
-    },
-    "key": {
-      "color": "#e2e8f0",
-      "intensity": 0.95,
-      "pos": [
-        6,
-        7,
-        5
-      ]
-    },
-    "rim": {
-      "color": "#dc2626",
-      "intensity": 0.9,
-      "pos": [
-        -8,
-        5,
-        -10
-      ]
-    },
-    "exposure": 0.9,
-    "flicker": 0.15
-  },
-  "atmosphere": {
-    "sun": false,
-    "motes": 40,
-    "groundMist": true,
-    "seed": 42
-  }
+    "ep01-s03-wide",
+    "ep01-s03-medium"
+  ]
 }
