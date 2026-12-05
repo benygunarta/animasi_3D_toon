@@ -1,11 +1,11 @@
 ---
 name: Beny Animasi Style
-description: Membuat animasi/video dengan karakter 3D kartun cel-shaded Three.js dari 3d_cartoon_character_studio.tsx — 6 preset manusia + 7 preset horor (Boneka Terkutuk, Hantu Kakek Gentayangan, Pocong, Kuntilanak, Genderuwo, Tuyul, Sundel Bolong), rig pivot (idle/talk/walk/wave/jump/pocong_hop/haunt), 6 gaya baju, ekspresi termasuk creepy, rambut otomatis, outline toon — ditambah pustaka aset pendukung prosedural 34 aset dan studio animasi (kendaraan, hewan/dino, pohon, bangunan, set ruangan, perabot, lapangan, diorama desa/kota, timeline keyframe kamera). Gunakan saat user meminta animasi yang menampilkan karakter kartun 3D ini, menyebut skill/karakter ini, meminta props/lingkungan/diorama pendukung 3D, atau meminta karakter anak/dewasa/lansia bergaya toon Three.js ini, kecuali user menyebut style lain secara eksplisit.
+description: Membuat animasi/video dengan karakter 3D kartun cel-shaded Three.js dari 3d_cartoon_character_studio.tsx — 15 preset (6 manusia, 6 horor, 3 jamet/punk), rig pivot 14 mode animasi (idle/talk/walk/wave/jump/pocong_hop/haunt/sit/eat/fight/hug/cry/kneel/jamet_dance), 8 gaya baju, ekspresi termasuk creepy, outline toon — ditambah pustaka aset pendukung prosedural 34 aset dan studio animasi (kendaraan, hewan/dino, pohon, bangunan, set ruangan, perabot, lapangan, diorama desa/kota, timeline keyframe kamera). Gunakan saat user meminta animasi yang menampilkan karakter kartun 3D ini, menyebut skill/karakter ini, meminta props/lingkungan/diorama pendukung 3D, atau meminta karakter anak/dewasa/lansia bergaya toon Three.js ini, kecuali user menyebut style lain secara eksplisit.
 ---
 
 # Beny Animasi Style — Karakter 3D Kartun (Cel-Shaded Three.js)
 
-Skill ini membekukan karakter dari `3d_cartoon_character_studio.tsx` **versi `(2)`** agar konsisten di setiap video.
+Skill ini membekukan karakter dari `3d_cartoon_character_studio.tsx` **versi `(3)`** agar konsisten di setiap video.
 
 **Sumber kebenaran:** `references/kode-asal.tsx` (kode asli, disimpan utuh).
 **Bedahan lengkap:** `references/spesifikasi.md` — WAJIB dibaca sebelum membuat animasi dengan skill ini.
@@ -20,7 +20,7 @@ Jangan mengarang ulang proporsi, palette, atau gaya dari ingatan: salin/pakai ul
 - Outline: inverted hull, `MeshBasicMaterial` warna `#09090f` sisi `BackSide`, digeser sepanjang normal dengan kompensasi skala (`uOutlineThickness / safeScale`, batas bawah skala `0.05`).
 - Ketebalan outline default **`0.032` ("Tegas")**. Pilihan lain hanya yang ada di kode asal: `0.018` Tipis, `0.05` Tebal Komik.
 - Geometri shared persis dari kode asal: sphere `(1, 32, 32)`, sphereSmall `(1, 16, 16)`, sphereTiny `(1, 12, 12)`, capsule `(0.5, 1, 16, 24)`, cylinder `(0.5, 0.5, 1, 24)`, torus `(0.5, 0.14, 16, 32)`, cone `(0.6, 1, 24)`.
-- Semua bagian tubuh melewati `createToonPart` (grup + mesh utama + outline di grup yang sama), kecuali yang di kode asal ditandai `noOutline: true` (alis, mulut, talkingMouth, kacamata, detail pakaian tipis, luka sundel bolong) atau material dasar mata (`MeshBasicMaterial` — sklera putih/`#fef08a`, pupil `#1e1b2e`/`#dc2626`).
+- Semua bagian tubuh melewati `createToonPart` (grup + mesh utama + outline di grup yang sama), kecuali yang di kode asal ditandai `noOutline: true` (alis, bulu mata, air mata, jerawat, mulut, talkingMouth, kacamata, detail pakaian tipis, luka sundel bolong) atau material dasar mata (`MeshBasicMaterial` — sklera putih/`#fef08a`, pupil `#1e1b2e`/`#dc2626`).
 - Proporsi selalu dari `computeProportions(config)` — jangan menimpa angka proporsi secara manual per video.
 - Animasi hanya menggerakkan pivot yang dikembalikan rig: `root`, `bodyPivot`, `headPivot`, `leftArmPivot`, `rightArmPivot`, `leftLegPivot`, `rightLegPivot`, `leftEye`, `rightEye`, `mouthPivot`, `talkingMouth`. Jangan menggerakkan mesh individual kecuali menambah prop baru lewat `createToonPart` + outline.
 - Bungkuk lansia selalu diterapkan: `bodyPitch` dasar = `hunchAngle`, `headPitch` dasar = `-hunchAngle * 0.6`; dalam `vibe='horror'`, `bodyPitch` dasar ditambah `0.12`.
@@ -36,17 +36,21 @@ Objek `config` di `buildCharacterRig` — hanya field ini yang diganti antar vid
 | `bodyType` | `kurus` \| `normal` \| `gemuk` |
 | `skinColor` | dari `SKIN_TONES`: `#ffdbac` `#f1c27d` `#e0ac69` `#c68642` `#8d5524` `#cbd5e1` `#86efac` |
 | `hairColor` | dari `HAIR_COLORS`: `#1e1b18` `#3b2f2f` `#7c2d12` `#d97706` `#e2e8f0` `#ec4899` `#3b82f6` |
-| `hairStyle` | `auto` \| `neat` \| `messy` \| `spiky` \| `mohawk` \| `bob` \| `ponytail` \| `pigtails` \| `long` \| `bun` \| `afro` \| `bald` |
+| `hairStyle` | `auto` \| `punk` \| `mullet` \| `neat` \| `messy` \| `spiky` \| `mohawk` \| `bob` \| `ponytail` \| `pigtails` \| `long` \| `bun` \| `afro` \| `bald` |
 | `expression` | `happy` \| `surprised` \| `angry` \| `sad` \| `creepy` |
 | `ghostType` | `none` (default) \| `pocong` \| `kuntilanak` \| `genderuwo` \| `tuyul` \| `sundel_bolong` |
-| `shirtStyle` | `tshirt` (default bila field absen) \| `shirt` \| `hoodie` \| `jacket` \| `overall` \| `dress` — hanya dibangun untuk manusia (`ghostType='none'`) |
+| `shirtStyle` | `tshirt` (default bila field absen) \| `oversize` \| `vest_ugal` \| `shirt` \| `hoodie` \| `jacket` \| `overall` \| `dress` — hanya dibangun untuk manusia (`ghostType='none'`) |
 | `shirtColor` / `pantsColor` / `shoeColor` | dari `OUTFIT_COLORS` atau warna preset; celana+sepatu kontras wajar |
-| `hasGlasses` | boolean |
+| `hasGlasses` | boolean (kacamata bulat) |
+| `hasJametGlasses` / `hasBandana` / `hasStandardCap` / `hasJametCap` | boolean aksesori kepala v3, hanya bila aktif |
+| `hasEyelashes` | boolean; default `gender==='perempuan'` bila field absen |
+| `hasMustache` | boolean; default `age==='tua' && gender==='laki'` bila absen (nilai eksplisit menimpa default) |
+| `hasBeard` / `hasAcne` | boolean jenggot / jerawat wajah, hanya bila aktif |
 | `hasCane` | boolean, hanya tampil bila `age === 'tua'` |
 | `customHairOverride` | boolean, lihat aturan rambut di bawah |
 | `vibe` *(parameter fungsi, bukan field config)* | `'normal' \| 'horror'` diteruskan ke `buildCharacterRig(..., vibe)` dan viewport; preset horor membawanya di level preset |
 
-Preset siap pakai (nilai lengkap di `references/spesifikasi.md` §1): 6 manusia — **Anak Laki-laki Kurus** (default kode asal), **Anak Perempuan Gemuk**, **Pria Dewasa Normal**, **Wanita Dewasa Kurus** (kacamata), **Kakek Tua Kurus** (kacamata + tongkat), **Nenek Tua Gemuk** (kacamata); dan 7 horor — **Boneka Terkutuk**, **Hantu Kakek Gentayangan**, **Pocong** (`defaultAnim: pocong_hop`), **Kuntilanak**, **Genderuwo**, **Tuyul** (`defaultAnim: walk`), **Sundel Bolong**. Pilih preset yang cocok dengan deskripsi user; jangan mencampur preset tanpa alasan. Preset horor **bukan** bagian cast bible manusia kecuali user menyetujuinya sebagai entri cast baru.
+Preset siap pakai (nilai lengkap di `references/spesifikasi.md` §1): 6 manusia — **Anak Laki-laki Kurus** (default kode asal), **Anak Perempuan Gemuk**, **Pria Dewasa Normal**, **Wanita Dewasa Kurus** (kacamata), **Kakek Tua Kurus** (kacamata + tongkat), **Nenek Tua Gemuk** (kacamata); 6 horor — **Boneka Terkutuk**, **Hantu Kakek Gentayangan**, **Pocong** (`defaultAnim: pocong_hop`), **Kuntilanak**, **Genderuwo**, **Tuyul** (`defaultAnim: walk`); dan 3 jamet/punk — **Jamet Laki-laki**, **Jamet Perempuan** (keduanya `jamet_dance`), **Anak Punk Pirang** (`fight`). Preset Sundel Bolong dihapus di v3 (tipenya tetap bisa dipakai manual). Pilih preset yang cocok dengan deskripsi user; jangan mencampur preset tanpa alasan. Preset horor & jamet/punk **bukan** bagian cast bible manusia kecuali user menyetujuinya sebagai entri cast baru.
 
 ## Cast tetap — nama dipetakan ke config terkunci
 
@@ -62,15 +66,15 @@ Cast bible (`references/cast-bible.md`, disahkan 5 Desember 2026) mengunci 6 kar
 1. **Rambut lansia memutih:** bila `age === 'tua'` dan `customHairOverride === false`, warna rambut efektif selalu `#e2e8f0`. Mengubah `hairColor` secara manual = `customHairOverride: true`.
 2. **Rambut `auto`:** tua+laki → `bald` (samping/belakang saja); tua+perempuan → `bun`; anak+perempuan → `pigtails`; dewasa+perempuan → `long`; lainnya → `neat` (v2 — di v1 `spiky`). Pocong & tuyul selalu tanpa rambut (`none`) apa pun `hairStyle`-nya.
 3. **Transisi usia (perilaku UI kode asal):** set `age = 'tua'` → `hasGlasses = true`, `hasCane = (gender === 'laki')`, `customHairOverride = false`.
-4. **Rok hanya untuk `shirtStyle='dress'`** — di v2 tidak ada rok otomatis untuk perempuan (perubahan dari v1), dan **blush dihapus total**: jangan menambahkan pipi merona.
-5. **Kumis** hanya laki-laki tua (`#f1f5f9`). **Tongkat** hanya bila `age === 'tua' && hasCane`, menempel di `rightArmPivot`.
+4. **Rok hanya untuk `shirtStyle='dress'`** — tidak ada rok otomatis untuk perempuan. **Blush kembali di v3:** sphere `#fb7185` `noOutline` hanya bila `!isHorror && (anak || perempuan)` (posisi/skala persis di `spesifikasi.md` §3) — jangan menambahkan blush di luar syarat itu.
+5. **Kumis** default hanya laki-laki tua, warna rambut efektif (`hasMustache` eksplisit menimpa default); **jenggot** (`hasBeard`) & **jerawat** (`hasAcne`) hanya bila field aktif. **Tongkat** hanya bila `age === 'tua' && hasCane`, menempel di `rightArmPivot`.
 6. Catatan arah: di kode asal `leftArmPivot` berada di **+X** dan `rightArmPivot` di **−X** (sudut pandang karakter, bukan penonton). Pertahankan pemetaan ini persis seperti kode asal.
-7. **Gaya baju:** `shirtStyle` hanya dibangun untuk `ghostType='none'` (pocong hanya mendapat kerah kafan); field absen = `tshirt`. Lengan pendek hanya untuk manusia ber-`tshirt`/`overall`/`dress`; gaya lain dan semua hantu non-pocong berlengan panjang.
-8. **Mode horor:** `isHorror = vibe==='horror' || ghostType!=='none'` — berlaku untuk Boneka Terkutuk & Hantu Kakek walau `ghostType`-nya `none`. Kulit hangat (`#ffdbac/#f1c27d/#e0ac69`) otomatis menjadi `#cbd5e1`, kecuali genderuwo (`#1c1917`); mata horor (sklera `#fef08a`, pupil `#dc2626`, cincin gelap) dan ekspresi default `creepy` mengikuti `isHorror`. Override hantu: pocong berkain kafan tanpa lengan/kaki/telinga/rambut yang bisa digerakkan (pivotnya grup kosong — jangan beri gestur lengan untuk pocong); kuntilanak & sundel bolong bergaun panjang menutupi kaki (sundel bolong + luka di punggung, hanya terlihat dari belakang); tuyul bercelana pendek putih dan berkulit polos; genderuwo berbulu dengan kaki berkulit. Detail di `references/spesifikasi.md` §3.
+7. **Gaya baju:** `shirtStyle` hanya dibangun untuk `ghostType='none'` (pocong hanya mendapat kerah kafan); field absen = `tshirt`. Lengan pendek hanya untuk manusia ber-`tshirt`/`oversize`/`vest_ugal`/`overall`/`dress`; gaya lain dan semua hantu non-pocong berlengan panjang.
+8. **Mode horor:** `isHorror = vibe==='horror' || ghostType!=='none'` — berlaku untuk Boneka Terkutuk & Hantu Kakek walau `ghostType`-nya `none`. Kulit hangat (`#ffdbac/#f1c27d/#e0ac69`) otomatis menjadi `#cbd5e1`, kecuali genderuwo (`#1c1917`); mata horor (sklera `#fef08a`, pupil `#dc2626`, cincin gelap) dan ekspresi default `creepy` mengikuti `isHorror`. Override hantu: pocong berkain kafan tanpa lengan/kaki/telinga/rambut yang bisa digerakkan (pivotnya grup kosong — jangan beri gestur lengan untuk pocong); kuntilanak & sundel bolong bergaun panjang menutupi kaki (sundel bolong + luka di punggung, hanya terlihat dari belakang); tuyul bercelana pendek putih dan berkulit polos; genderuwo berbulu dengan kaki berkulit. Detail di `references/spesifikasi.md` §3. Bulu mata mengikuti `hasEyelashes` (default perempuan); **air mata hanya terlihat pada animasi `cry`** — semua mode lain menyembunyikannya.
 
 ## Animasi bawaan (semua dari kode asal)
 
-Hanya 7 mode + kedip + bicara; jangan mengarang mode baru di luar daftar ini tanpa diminta user:
+Hanya 14 mode + kedip + bicara; jangan mengarang mode baru di luar daftar ini tanpa diminta user:
 
 - `idle` — napas halus `sin(t*2.4)`, goyang kepala kecil.
 - `talk` — lip-sync `talkingMouth` (`|sin(t*13.5)*cos(t*5.2)|`), anggukan kepala, gestur kedua lengan. Mulut ekspresi disembunyikan secara visual oleh `talkingMouth` yang aktif.
@@ -79,6 +83,13 @@ Hanya 7 mode + kedip + bicara; jangan mengarang mode baru di luar daftar ini tan
 - `jump` — pantulan `max(0, sin(t*4.2 % 2π)) * 0.55`, lengan melebar di udara.
 - `pocong_hop` — lompat kaku khas pocong: `\|sin(t*4.8)\| * 0.42`, badan bergoyang mengikuti hop (hanya masuk akal untuk pocong, yang memang tanpa lengan/kaki terpisah).
 - `haunt` — melayang menghantui: badan melayang + miring, kepala miring patah (`headRoll = 0.28 + sin(t*3.1)*0.06`), kedua lengan terangkat ke depan, mulut menggeram lewat `talkingMouth`. Dalam `vibe='horror'` semua mode lain juga mendapat `bodyPitch + 0.12`.
+- `sit` — duduk: badan diturunkan sebatas lutut, kedua kaki tertekuk ke depan (`legX=-1.48`), tangan di lutut; mulut/air mata tersembunyi.
+- `eat` — makan: tangan kanan menyuap berulang ke mulut, tangan kiri menahan di depan dada (tanpa mesh mangkuk di rig), mulut mengunyah ritmis.
+- `fight` — bertengkar: kuda-kuda tinju, pukulan kedua lengan bergantian cepat (`sin(t*9.5)`), badan berputar mengikuti pukulan.
+- `hug` — pelukan: kedua lengan terangkat merangkul ke depan dengan napas pelan, kepala miring lembut.
+- `cry` — menangis: tersedu (`|sin(t*8)|`), tangan ke mata, mulut terbuka tersedu, **air mata mengalir** turun dari kedua mata bergantian fase.
+- `kneel` — berlutut: badan diturunkan, kedua kaki tertekuk (`legX=1.35`), tangan memohon ke depan, kepala mendongak.
+- `jamet_dance` — joget jamet: beat cepat `t*8.5`, pinggul/badan bergoyang, kepala angguk-miring, tangan memompa bergantian, kaki melangkah bergoyang.
 - Kedip otomatis: siklus `3.6` detik, `scaleY 0.12` saat `t % 3.6 > 3.45`.
 - Interpolasi pose memakai lerp `0.15` (badan/kepala) dan `0.18` (tangan/kaki/root) seperti kode asal.
 
@@ -129,10 +140,10 @@ Keterbatasan yang diketahui (jangan ditambal diam-diam dengan gaya baru): lengan
 - [ ] Outline tegas merata di semua bagian (`0.032`), tidak putus pada skala tidak seragam
 - [ ] Toon 3 langkah: bayangan gelap tegas, sisi terang bersih — bukan gradasi halus
 - [ ] Proporsi cocok usia/bentuk badan (kepala besar anak `1.32`, bungkuk lansia, perut `gemuk`)
-- [ ] Aturan rambut/usia/kacamata/tongkat/kumis sesuai §Aturan otomatis (v2: tanpa blush; rok hanya `dress`)
+- [ ] Aturan rambut/usia/kacamata/tongkat/kumis sesuai §Aturan otomatis (blush v3 hanya non-horor anak/perempuan; rok hanya `dress`; bulu mata default perempuan)
 - [ ] `ghostType`/`shirtStyle`/`vibe` cocok adegan: pocong tanpa lengan yang digerakkan, gaya baju hanya untuk manusia, kulit & mata horor hanya dalam mode horor
 - [ ] Mata: sklera putih basic (horor `#fef08a`), pupil `#1e1b2e` (horor `#dc2626`), catchlight kecil; alis mengikuti ekspresi (`creepy` = senyum berjahitan)
-- [ ] Gerakan hanya lewat pivot rig; kedip dan (bila bicara) lip-sync bekerja
+- [ ] Gerakan hanya lewat pivot rig; kedip, lip-sync saat bicara/makan/bertengkar, dan air mata (hanya `cry`) bekerja; mode duduk/berlutut tidak menembus lantai
 - [ ] Bayangan lantai mengecil saat melompat; tidak ada jitter antar frame
 - [ ] Aset pendukung berada di mode `'toon'` dengan `gradientMap`/`outlineMat` bersama karakter (bukan mode `'pbr'`) dalam frame yang sama
 - [ ] Skala/pijakan aset vs karakter wajar di still (kaki menapak tanah, tidak melayang/menembus)

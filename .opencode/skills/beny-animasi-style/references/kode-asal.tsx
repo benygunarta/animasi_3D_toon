@@ -255,23 +255,74 @@ const PRESET_CHARACTERS = [
     }
   },
   {
-    name: 'Sundel Bolong',
-    badge: 'Hantu Nusantara',
-    vibe: 'horror',
-    defaultAnim: 'haunt',
+    name: 'Jamet Laki-laki',
+    badge: 'Jamet • Dewasa',
+    defaultAnim: 'jamet_dance',
     config: {
-      ghostType: 'sundel_bolong',
+      gender: 'laki',
+      age: 'dewasa',
+      bodyType: 'kurus',
+      skinColor: '#e0ac69',
+      hairColor: '#facc15',
+      hairStyle: 'mullet',
+      shirtStyle: 'oversize',
+      expression: 'happy',
+      shirtColor: '#f43f5e',
+      pantsColor: '#0f172a',
+      shoeColor: '#facc15',
+      hasGlasses: false,
+      hasJametGlasses: true,
+      hasBandana: true,
+      hasCane: false,
+      customHairOverride: true,
+    }
+  },
+  {
+    name: 'Jamet Perempuan',
+    badge: 'Jamet • Dewasa',
+    defaultAnim: 'jamet_dance',
+    config: {
       gender: 'perempuan',
       age: 'dewasa',
       bodyType: 'kurus',
-      skinColor: '#cbd5e1',
-      hairColor: '#09090b',
-      hairStyle: 'long',
-      expression: 'creepy',
-      shirtColor: '#f8fafc',
-      pantsColor: '#f8fafc',
-      shoeColor: '#cbd5e1',
+      skinColor: '#ffdbac',
+      hairColor: '#ec4899',
+      hairStyle: 'mullet',
+      shirtStyle: 'oversize',
+      expression: 'happy',
+      shirtColor: '#a855f7',
+      pantsColor: '#1e1b4b',
+      shoeColor: '#ec4899',
       hasGlasses: false,
+      hasJametGlasses: true,
+      hasBandana: true,
+      hasCane: false,
+      customHairOverride: true,
+    }
+  },
+  {
+    name: 'Anak Punk Pirang',
+    badge: 'Punk • Ugal-ugalan',
+    defaultAnim: 'fight',
+    config: {
+      gender: 'laki',
+      age: 'dewasa',
+      bodyType: 'kurus',
+      skinColor: '#e0ac69',
+      hairColor: '#fde047',
+      hairStyle: 'punk',
+      shirtStyle: 'vest_ugal',
+      expression: 'angry',
+      shirtColor: '#ef4444',
+      pantsColor: '#09090b',
+      shoeColor: '#dc2626',
+      hasGlasses: false,
+      hasJametGlasses: false,
+      hasBandana: false,
+      hasJametCap: false,
+      hasAcne: true,
+      hasBeard: true,
+      hasMustache: true,
       hasCane: false,
       customHairOverride: true,
     }
@@ -289,10 +340,12 @@ const INDONESIAN_GHOSTS = [
 
 const SKIN_TONES = ['#ffdbac', '#f1c27d', '#e0ac69', '#c68642', '#8d5524', '#cbd5e1', '#86efac'];
 const OUTFIT_COLORS = ['#3b82f6', '#ec4899', '#10b981', '#f59e0b', '#8b5cf6', '#ef4444', '#0d9488', '#1e1b4b'];
-const HAIR_COLORS = ['#1e1b18', '#3b2f2f', '#7c2d12', '#d97706', '#e2e8f0', '#ec4899', '#3b82f6'];
+const HAIR_COLORS = ['#1e1b18', '#3b2f2f', '#7c2d12', '#d97706', '#facc15', '#e2e8f0', '#ec4899', '#38bdf8'];
 
 const HAIR_STYLES = [
   { id: 'auto', label: 'Otomatis' },
+  { id: 'punk', label: 'Punk Duri' },
+  { id: 'mullet', label: 'Mullet Jamet' },
   { id: 'neat', label: 'Pendek Rapi' },
   { id: 'messy', label: 'Berantakan' },
   { id: 'spiky', label: 'Jambul' },
@@ -308,6 +361,8 @@ const HAIR_STYLES = [
 
 const SHIRT_STYLES = [
   { id: 'tshirt', label: 'Kaos Oblong' },
+  { id: 'oversize', label: 'Kaos Jamet' },
+  { id: 'vest_ugal', label: 'Rompi Ugal' },
   { id: 'shirt', label: 'Kemeja' },
   { id: 'hoodie', label: 'Jaket Hoodie' },
   { id: 'jacket', label: 'Jaket' },
@@ -923,6 +978,79 @@ function buildCharacterRig(config, geometries, gradientMap, outlineMat, vibe = '
           scale: [proportions.torsoWidth * 2.02, proportions.torsoDepth * 2.02, 0.22],
         })
       );
+    } else if (shirtStyle === 'oversize') {
+      // Kaos Jamet Oversize: Potongan gombrong panjang ke bawah + motif kilat/api mencolok & kalung rantai
+      bodyPivot.add(
+        createToonPart({
+          geometry: geometries.capsule,
+          color: torsoColor,
+          gradientMap,
+          outlineMat,
+          position: [0, proportions.torsoHeight * 0.28, 0],
+          scale: [proportions.torsoWidth * 2.38, proportions.torsoHeight * 0.68, proportions.torsoDepth * 2.32],
+        }),
+        // Motif kilat/bintang mencolok di dada
+        createToonPart({
+          geometry: geometries.cone,
+          color: '#facc15',
+          gradientMap,
+          outlineMat,
+          position: [0.05, proportions.torsoHeight * 0.56, frontZ + 0.08],
+          rotation: [0, 0, -0.35],
+          scale: [0.16, 0.24, 0.04],
+          noOutline: true,
+        }),
+        createToonPart({
+          geometry: geometries.cone,
+          color: '#38bdf8',
+          gradientMap,
+          outlineMat,
+          position: [-0.04, proportions.torsoHeight * 0.44, frontZ + 0.08],
+          rotation: [0, 0, 2.8],
+          scale: [0.15, 0.22, 0.04],
+          noOutline: true,
+        }),
+        // Kalung rantai tebal
+        createToonPart({
+          geometry: geometries.torus,
+          color: '#facc15',
+          gradientMap,
+          outlineMat,
+          position: [0, proportions.torsoHeight * 0.86, 0.04],
+          rotation: [Math.PI / 2.2, 0, 0],
+          scale: [0.56, 0.52, 0.24],
+        })
+      );
+    } else if (shirtStyle === 'vest_ugal') {
+      // Rompi Ugal-ugalan tanpa lengan di atas kaos dalam kontras
+      bodyPivot.add(
+        createToonPart({
+          geometry: geometries.capsule,
+          color: '#18181b',
+          gradientMap,
+          outlineMat,
+          position: [proportions.torsoWidth * 0.54, proportions.torsoHeight * 0.48, 0.02],
+          scale: [proportions.torsoWidth * 0.92, proportions.torsoHeight * 0.56, proportions.torsoDepth * 2.16],
+        }),
+        createToonPart({
+          geometry: geometries.capsule,
+          color: '#18181b',
+          gradientMap,
+          outlineMat,
+          position: [-proportions.torsoWidth * 0.54, proportions.torsoHeight * 0.48, 0.02],
+          scale: [proportions.torsoWidth * 0.92, proportions.torsoHeight * 0.56, proportions.torsoDepth * 2.16],
+        }),
+        // Kalung rantai & gesper sabuk mencolok
+        createToonPart({
+          geometry: geometries.torus,
+          color: '#e2e8f0',
+          gradientMap,
+          outlineMat,
+          position: [0, proportions.torsoHeight * 0.85, 0.05],
+          rotation: [Math.PI / 2.2, 0, 0],
+          scale: [0.52, 0.48, 0.2],
+        })
+      );
     }
   }
 
@@ -932,7 +1060,13 @@ function buildCharacterRig(config, geometries, gradientMap, outlineMat, vibe = '
 
   // Pocong tangannya terikat di dalam kain kafan (tidak ada lengan terpisah)
   if (ghostType !== 'pocong') {
-    const isShortSleeve = ghostType === 'none' && (shirtStyle === 'tshirt' || shirtStyle === 'overall' || shirtStyle === 'dress');
+    const isShortSleeve =
+      ghostType === 'none' &&
+      (shirtStyle === 'tshirt' ||
+        shirtStyle === 'oversize' ||
+        shirtStyle === 'vest_ugal' ||
+        shirtStyle === 'overall' ||
+        shirtStyle === 'dress');
     const sleeveColor =
       ghostType === 'kuntilanak' || ghostType === 'sundel_bolong'
         ? '#f8fafc'
@@ -1168,6 +1302,53 @@ function buildCharacterRig(config, geometries, gradientMap, outlineMat, vibe = '
   const rightEye = createEye(-0.21);
   headPivot.add(leftEye, rightEye);
 
+  // Bulu Mata Lentik (Eyelashes)
+  const showEyelashes = config.hasEyelashes !== undefined ? config.hasEyelashes : config.gender === 'perempuan';
+  if (showEyelashes) {
+    [
+      [0.29, 0.65, 0.49, -0.45],
+      [0.25, 0.68, 0.49, -0.25],
+      [-0.29, 0.65, 0.49, 0.45],
+      [-0.25, 0.68, 0.49, 0.25],
+    ].forEach(([lx, ly, lz, lrot]) => {
+      headPivot.add(
+        createToonPart({
+          geometry: geometries.capsule,
+          color: '#09090b',
+          gradientMap,
+          outlineMat,
+          position: [lx, ly, lz],
+          rotation: [0, 0, lrot],
+          scale: [0.015, 0.055, 0.015],
+          noOutline: true,
+        })
+      );
+    });
+  }
+
+  // Air Mata Animasi (Muncul saat pose Menangis aktif)
+  const leftTear = createToonPart({
+    geometry: geometries.sphereSmall,
+    color: '#38bdf8',
+    gradientMap,
+    outlineMat,
+    position: [0.22, 0.46, 0.51],
+    scale: [0.028, 0.048, 0.025],
+    noOutline: true,
+  });
+  const rightTear = createToonPart({
+    geometry: geometries.sphereSmall,
+    color: '#38bdf8',
+    gradientMap,
+    outlineMat,
+    position: [-0.22, 0.46, 0.51],
+    scale: [0.028, 0.048, 0.025],
+    noOutline: true,
+  });
+  leftTear.visible = false;
+  rightTear.visible = false;
+  headPivot.add(leftTear, rightTear);
+
   // Alis Dinamis Berdasarkan Ekspresi
   let browY = 0.72;
   let leftBrowRotZ = config.age === 'tua' ? 0.12 : -0.08;
@@ -1279,7 +1460,7 @@ function buildCharacterRig(config, geometries, gradientMap, outlineMat, vibe = '
         color: '#881337',
         gradientMap,
         outlineMat,
-        position: [0, -0.01, 0.01],
+        position: [0, -0.01, 0],
         scale: [0.065, 0.085, 0.04],
         noOutline: true,
       })
@@ -1293,7 +1474,7 @@ function buildCharacterRig(config, geometries, gradientMap, outlineMat, vibe = '
         outlineMat,
         position: [0, -0.04, 0],
         rotation: [-0.2, 0, 0],
-        scale: [0.13, 0.09, 0.07],
+        scale: [0.14, 0.09, 0.08],
         noOutline: true,
       })
     );
@@ -1306,31 +1487,56 @@ function buildCharacterRig(config, geometries, gradientMap, outlineMat, vibe = '
         outlineMat,
         position: [0, -0.05, 0],
         rotation: [-0.2, 0, 0],
-        scale: [0.14, 0.11, 0.07],
+        scale: [0.13, 0.09, 0.08],
         noOutline: true,
       })
     );
   }
 
-  // Rongga Mulut Terbuka (Muncul saat Animasi Berbicara aktif)
+  // Mulut Berbicara (Oval merah gelap yang membesar-mengecil saat animasi 'talk')
   const talkingMouth = createToonPart({
     geometry: geometries.sphere,
     color: '#881337',
     gradientMap,
     outlineMat,
-    position: [0, -0.01, 0.012],
-    scale: [0.085, 0.01, 0.045],
+    position: [0, -0.015, 0.015],
+    scale: [0.08, 0.05, 0.045],
     noOutline: true,
   });
   talkingMouth.visible = false;
   mouthPivot.add(talkingMouth);
 
-  // Kumis Putih (Khusus Laki-laki Tua)
-  if (config.age === 'tua' && config.gender === 'laki') {
+  // Pipi Merona (Chubby Blush untuk Anak / Perempuan pada mode normal)
+  if (!isHorror && (config.age === 'anak' || config.gender === 'perempuan')) {
+    headPivot.add(
+      createToonPart({
+        geometry: geometries.sphere,
+        color: '#fb7185',
+        gradientMap,
+        outlineMat,
+        position: [0.32, 0.44, 0.45],
+        scale: [0.075, 0.045, 0.02],
+        noOutline: true,
+      }),
+      createToonPart({
+        geometry: geometries.sphere,
+        color: '#fb7185',
+        gradientMap,
+        outlineMat,
+        position: [-0.32, 0.44, 0.45],
+        scale: [0.075, 0.045, 0.02],
+        noOutline: true,
+      })
+    );
+  }
+
+  // Kumis (Khusus Laki-laki Tua atau jika diaktifkan manual)
+  const showMustache = config.hasMustache !== undefined ? config.hasMustache : (config.age === 'tua' && config.gender === 'laki');
+  if (showMustache) {
     headPivot.add(
       createToonPart({
         geometry: geometries.capsule,
-        color: '#f1f5f9',
+        color: effectiveHairColor,
         gradientMap,
         outlineMat,
         position: [0, 0.43, 0.53],
@@ -1338,6 +1544,57 @@ function buildCharacterRig(config, geometries, gradientMap, outlineMat, vibe = '
         scale: [0.075, 0.24, 0.07],
       })
     );
+  }
+
+  // Jenggot (Beard / Goatee)
+  if (config.hasBeard) {
+    headPivot.add(
+      createToonPart({
+        geometry: geometries.sphere,
+        color: effectiveHairColor,
+        gradientMap,
+        outlineMat,
+        position: [0, 0.22, 0.34],
+        scale: [proportions.faceWidth * 0.74, 0.24, 0.34],
+      }),
+      createToonPart({
+        geometry: geometries.cone,
+        color: effectiveHairColor,
+        gradientMap,
+        outlineMat,
+        position: [0, 0.07, 0.38],
+        rotation: [Math.PI, 0, 0],
+        scale: [0.18, 0.22, 0.16],
+      })
+    );
+  }
+
+  // Muka Jerawatan (Acne Spots di Pipi & Dahi)
+  if (config.hasAcne) {
+    const acneSpots = [
+      [0.34, 0.48, 0.43, 0.024],
+      [0.38, 0.42, 0.39, 0.02],
+      [0.29, 0.41, 0.46, 0.018],
+      [-0.34, 0.48, 0.43, 0.024],
+      [-0.37, 0.43, 0.4, 0.019],
+      [-0.28, 0.41, 0.46, 0.021],
+      [0.12, 0.82, 0.44, 0.02],
+      [-0.14, 0.84, 0.42, 0.022],
+      [0.02, 0.86, 0.43, 0.018],
+    ];
+    acneSpots.forEach(([ax, ay, az, ar]) => {
+      headPivot.add(
+        createToonPart({
+          geometry: geometries.sphereTiny,
+          color: '#ef4444',
+          gradientMap,
+          outlineMat,
+          position: [ax, ay, az],
+          scale: [ar, ar, ar * 0.65],
+          noOutline: true,
+        })
+      );
+    });
   }
 
   // Kacamata Bulat
@@ -1375,6 +1632,174 @@ function buildCharacterRig(config, geometries, gradientMap, outlineMat, vibe = '
       })
     );
     headPivot.add(glassesGroup);
+  }
+
+  // Kacamata Hitam / Warna Ugal-ugalan (Clout Goggles Jamet)
+  if (config.hasJametGlasses) {
+    const jametGlasses = new THREE.Group();
+    jametGlasses.position.set(0, 0.58, 0.53);
+    jametGlasses.rotation.set(0, 0, -0.06); // Sedikit miring biar ugal-ugalan
+    jametGlasses.add(
+      // Frame putih tebal
+      createToonPart({
+        geometry: geometries.torus,
+        color: '#ffffff',
+        gradientMap,
+        outlineMat,
+        position: [0.21, 0, 0],
+        scale: [0.29, 0.22, 0.16],
+        noOutline: true,
+      }),
+      createToonPart({
+        geometry: geometries.torus,
+        color: '#ffffff',
+        gradientMap,
+        outlineMat,
+        position: [-0.21, 0, 0],
+        scale: [0.29, 0.22, 0.16],
+        noOutline: true,
+      }),
+      // Lensa gelap
+      createToonPart({
+        geometry: geometries.sphere,
+        color: '#09090b',
+        gradientMap,
+        outlineMat,
+        position: [0.21, 0, 0.01],
+        scale: [0.115, 0.085, 0.025],
+        noOutline: true,
+      }),
+      createToonPart({
+        geometry: geometries.sphere,
+        color: '#09090b',
+        gradientMap,
+        outlineMat,
+        position: [-0.21, 0, 0.01],
+        scale: [0.115, 0.085, 0.025],
+        noOutline: true,
+      }),
+      createToonPart({
+        geometry: geometries.capsule,
+        color: '#ffffff',
+        gradientMap,
+        outlineMat,
+        position: [0, 0.02, 0.01],
+        rotation: [0, 0, Math.PI / 2],
+        scale: [0.035, 0.14, 0.035],
+        noOutline: true,
+      })
+    );
+    headPivot.add(jametGlasses);
+  }
+
+  // Ikat Kepala / Bandana Ugal-ugalan di Dahi
+  if (config.hasBandana) {
+    headPivot.add(
+      createToonPart({
+        geometry: geometries.torus,
+        color: '#ef4444',
+        gradientMap,
+        outlineMat,
+        position: [0, 0.78, -0.01],
+        rotation: [Math.PI / 2.15, 0.06, 0],
+        scale: [proportions.faceWidth * 1.98, 1.08, 0.42],
+      }),
+      // Simpul pita bandana di belakang kepala
+      createToonPart({
+        geometry: geometries.cone,
+        color: '#ef4444',
+        gradientMap,
+        outlineMat,
+        position: [0.08, 0.72, -0.58],
+        rotation: [-0.6, 0.2, -0.35],
+        scale: [0.12, 0.26, 0.08],
+      }),
+      createToonPart({
+        geometry: geometries.cone,
+        color: '#ef4444',
+        gradientMap,
+        outlineMat,
+        position: [-0.08, 0.72, -0.58],
+        rotation: [-0.6, -0.2, 0.35],
+        scale: [0.12, 0.26, 0.08],
+      })
+    );
+  }
+
+  // Topi Standar (Baseball Cap Depan)
+  if (config.hasStandardCap) {
+    const capGroup = new THREE.Group();
+    capGroup.position.set(0, 0.96, -0.02);
+    capGroup.add(
+      // Mahkota topi
+      createToonPart({
+        geometry: geometries.sphere,
+        color: '#1d4ed8',
+        gradientMap,
+        outlineMat,
+        position: [0, 0, 0],
+        scale: [proportions.faceWidth * 1.05, 0.34, 0.56],
+      }),
+      // Lidah topi ke depan
+      createToonPart({
+        geometry: geometries.cylinder,
+        color: '#1e3a8a',
+        gradientMap,
+        outlineMat,
+        position: [0, -0.06, 0.52],
+        rotation: [0.15, 0, 0],
+        scale: [0.46, 0.04, 0.44],
+      }),
+      // Kancing puncak topi
+      createToonPart({
+        geometry: geometries.sphereTiny,
+        color: '#facc15',
+        gradientMap,
+        outlineMat,
+        position: [0, 0.34, 0],
+        scale: [0.05, 0.03, 0.05],
+        noOutline: true,
+      })
+    );
+    headPivot.add(capGroup);
+  }
+
+  // Topi Jamet (Snapback Miring / Dibalik Ugal-ugalan)
+  if (config.hasJametCap) {
+    const jametCap = new THREE.Group();
+    jametCap.position.set(0.03, 0.97, -0.03);
+    jametCap.rotation.set(-0.18, 0.42, -0.18); // Miring ugal-ugalan
+    jametCap.add(
+      createToonPart({
+        geometry: geometries.sphere,
+        color: '#f43f5e',
+        gradientMap,
+        outlineMat,
+        position: [0, 0, 0],
+        scale: [proportions.faceWidth * 1.06, 0.35, 0.56],
+      }),
+      // Lidah topi rata (flat brim) mencolok
+      createToonPart({
+        geometry: geometries.cylinder,
+        color: '#facc15',
+        gradientMap,
+        outlineMat,
+        position: [0, -0.04, 0.56],
+        rotation: [-0.08, 0, 0],
+        scale: [0.52, 0.045, 0.48],
+      }),
+      // Emblem stiker kilat di depan topi
+      createToonPart({
+        geometry: geometries.cone,
+        color: '#38bdf8',
+        gradientMap,
+        outlineMat,
+        position: [0, 0.14, 0.53],
+        scale: [0.12, 0.16, 0.04],
+        noOutline: true,
+      })
+    );
+    headPivot.add(jametCap);
   }
 
   // ==================== VARIASI RAMBUT KARTUN ====================
@@ -1444,6 +1869,87 @@ function buildCharacterRig(config, geometries, gradientMap, outlineMat, vibe = '
         scale: [0.22, 0.16, 0.22],
       })
     );
+  }
+
+  // Model A2: Mullet Jamet (Jambul depan mencuat + ekor rambut belakang panjang & highlight kontras)
+  if (resolvedHairStyle === 'mullet') {
+    const highlightColor = effectiveHairColor === '#facc15' ? '#f43f5e' : '#facc15';
+    hairGroup.add(
+      // Jambul depan tinggi
+      createToonPart({
+        geometry: geometries.cone,
+        color: effectiveHairColor,
+        gradientMap,
+        outlineMat,
+        position: [0.04, 0.62, 0.24],
+        rotation: [0.55, 0, -0.22],
+        scale: [0.26, 0.42, 0.26],
+      }),
+      createToonPart({
+        geometry: geometries.cone,
+        color: highlightColor,
+        gradientMap,
+        outlineMat,
+        position: [-0.14, 0.56, 0.26],
+        rotation: [0.5, 0.2, 0.35],
+        scale: [0.18, 0.34, 0.18],
+      }),
+      // Ekor mullet panjang menjuntai ke tengkuk/punggung
+      createToonPart({
+        geometry: geometries.capsule,
+        color: effectiveHairColor,
+        gradientMap,
+        outlineMat,
+        position: [0, -0.22, -0.36],
+        rotation: [-0.12, 0, 0],
+        scale: [proportions.faceWidth * 0.92, 0.65, 0.28],
+      }),
+      createToonPart({
+        geometry: geometries.cone,
+        color: highlightColor,
+        gradientMap,
+        outlineMat,
+        position: [0.16, -0.45, -0.38],
+        rotation: [3.05, 0, -0.15],
+        scale: [0.18, 0.36, 0.18],
+      }),
+      createToonPart({
+        geometry: geometries.cone,
+        color: highlightColor,
+        gradientMap,
+        outlineMat,
+        position: [-0.16, -0.45, -0.38],
+        rotation: [3.05, 0, 0.15],
+        scale: [0.18, 0.36, 0.18],
+      })
+    );
+  }
+
+  // Model A3: Punk Duri (Liberty Spikes Tinggi Mencolok)
+  if (resolvedHairStyle === 'punk') {
+    const punkSpikes = [
+      [0, 0.72, 0.24, 0.48, 0, 0, 0.18, 0.56],
+      [0, 0.78, 0.04, 0.12, 0, 0, 0.2, 0.64],
+      [0, 0.72, -0.18, -0.28, 0, 0, 0.19, 0.58],
+      [0, 0.56, -0.38, -0.68, 0, 0, 0.18, 0.52],
+      [0.24, 0.62, 0.08, 0.2, 0, -0.52, 0.16, 0.48],
+      [-0.24, 0.62, 0.08, 0.2, 0, 0.52, 0.16, 0.48],
+      [0.22, 0.56, -0.16, -0.25, 0, -0.58, 0.16, 0.46],
+      [-0.22, 0.56, -0.16, -0.25, 0, 0.58, 0.16, 0.46],
+    ];
+    punkSpikes.forEach(([px, py, pz, rx, ry, rz, sx, sy]) => {
+      hairGroup.add(
+        createToonPart({
+          geometry: geometries.cone,
+          color: effectiveHairColor,
+          gradientMap,
+          outlineMat,
+          position: [px, py, pz],
+          rotation: [rx, ry, rz],
+          scale: [sx, sy, sx],
+        })
+      );
+    });
   }
 
   // Model B: Berantakan / Messy (Helai acak ke segala arah)
@@ -1690,6 +2196,8 @@ function buildCharacterRig(config, geometries, gradientMap, outlineMat, vibe = '
     rightLegPivot,
     leftEye,
     rightEye,
+    leftTear,
+    rightTear,
     mouthPivot,
     talkingMouth,
     proportions,
@@ -1908,6 +2416,8 @@ function ThreeCartoonViewport({ config, animation, outlineThickness, vibe }) {
           rightLegPivot,
           leftEye,
           rightEye,
+          leftTear,
+          rightTear,
           mouthPivot,
           talkingMouth,
           proportions,
@@ -1960,7 +2470,128 @@ function ThreeCartoonViewport({ config, animation, outlineThickness, vibe }) {
           talkingMouth.visible = true;
           talkingMouth.scale.set(0.095, 0.035 + snarl * 0.045, 0.045);
           mouthPivot.scale.y = 1.15 + snarl * 0.2;
+          leftTear.visible = false;
+          rightTear.visible = false;
+        } else if (curAnim === 'sit') {
+          // Pose Duduk Santai di Lantai / Bangku
+          rootY = -proportions.legLength * 0.46 * proportions.heightScale;
+          bodyPitch += 0.06;
+          lLegX = -1.48;
+          rLegX = -1.48;
+          lArmX = -0.45;
+          rArmX = -0.45;
+          lArmZ = 0.22;
+          rArmZ = -0.22;
+          headYaw = Math.sin(t * 1.4) * 0.12;
+          talkingMouth.visible = false;
+          leftTear.visible = false;
+          rightTear.visible = false;
+        } else if (curAnim === 'eat') {
+          // Pose Makan: Tangan kanan menyuap ke mulut + mulut mengunyah
+          const chew = Math.abs(Math.sin(t * 7.5));
+          const feedCycle = (Math.sin(t * 3.2) + 1) * 0.5;
+          rootY = Math.sin(t * 3.2) * 0.02;
+          bodyPitch += 0.1;
+          headPitch += 0.08 - feedCycle * 0.12;
+          // Tangan kiri memegang piring/mangkuk di depan dada
+          lArmX = -0.95;
+          lArmZ = 0.42;
+          // Tangan kanan menyuap bolak-balik ke arah mulut
+          rArmX = -0.85 - feedCycle * 1.05;
+          rArmZ = -0.35 - feedCycle * 0.25;
+          talkingMouth.visible = true;
+          talkingMouth.scale.set(0.075, 0.015 + chew * 0.055, 0.045);
+          mouthPivot.scale.y = 1 + chew * 0.18;
+          leftTear.visible = false;
+          rightTear.visible = false;
+        } else if (curAnim === 'fight') {
+          // Pose Bertengkar / Kuda-kuda Tinju & Melancarkan Pukulan Bergantian
+          const punch = Math.sin(t * 9.5);
+          rootY = Math.abs(Math.sin(t * 9.5)) * 0.06;
+          bodyPitch += 0.22;
+          bodyRoll = punch * 0.18;
+          headPitch = -0.14;
+          headYaw = -punch * 0.15;
+          lArmX = -1.45 - Math.max(0, punch) * 0.55;
+          rArmX = -1.45 - Math.max(0, -punch) * 0.55;
+          lArmZ = 0.25;
+          rArmZ = -0.25;
+          lLegX = -0.35;
+          rLegX = 0.42;
+          talkingMouth.visible = true;
+          talkingMouth.scale.set(0.09, 0.05, 0.045);
+          leftTear.visible = false;
+          rightTear.visible = false;
+        } else if (curAnim === 'hug') {
+          // Pose Pelukan Hangat: Kedua lengan terbuka & merangkul ke depan
+          const breathe = Math.sin(t * 2.8) * 0.05;
+          rootY = breathe * 0.3;
+          bodyPitch += 0.12;
+          headRoll = 0.14;
+          headPitch = 0.06;
+          lArmX = -1.28;
+          rArmX = -1.28;
+          lArmZ = -0.38 + breathe;
+          rArmZ = 0.38 - breathe;
+          talkingMouth.visible = false;
+          leftTear.visible = false;
+          rightTear.visible = false;
+        } else if (curAnim === 'cry') {
+          // Pose Menangis Tersedu-sedu dengan Tetesan Air Mata
+          const sob = Math.abs(Math.sin(t * 8.0));
+          rootY = -sob * 0.03;
+          bodyPitch += 0.24 + sob * 0.06;
+          headPitch = 0.22 + sob * 0.08;
+          headRoll = Math.sin(t * 4.0) * 0.08;
+          // Tangan mengusap mata
+          lArmX = -1.65 + sob * 0.12;
+          rArmX = -1.65 - sob * 0.12;
+          lArmZ = -0.18;
+          rArmZ = 0.18;
+          talkingMouth.visible = true;
+          talkingMouth.scale.set(0.085, 0.04 + sob * 0.04, 0.045);
+          // Animasi tetesan air mata mengalir
+          const tearDrop = (t * 1.8) % 1;
+          leftTear.visible = true;
+          rightTear.visible = true;
+          leftTear.position.y = 0.52 - tearDrop * 0.24;
+          rightTear.position.y = 0.52 - ((tearDrop + 0.4) % 1) * 0.24;
+        } else if (curAnim === 'kneel') {
+          // Pose Berlutut Memohon / Bersimpuh
+          rootY = -proportions.legLength * 0.36 * proportions.heightScale;
+          bodyPitch += 0.18;
+          headPitch = -0.16;
+          lLegX = 1.35;
+          rLegX = 1.35;
+          lArmX = -1.05;
+          rArmX = -1.05;
+          lArmZ = -0.25;
+          rArmZ = 0.25;
+          talkingMouth.visible = false;
+          leftTear.visible = false;
+          rightTear.visible = false;
+        } else if (curAnim === 'jamet_dance') {
+          // Joget Jamet / Pargoy Ugal-ugalan: goyang pinggul, angguk kepala cepat, tangan memompa
+          const beat = t * 8.5;
+          rootY = Math.abs(Math.sin(beat)) * 0.11;
+          bodyRoll = Math.sin(beat * 0.5) * 0.22;
+          bodyPitch += 0.14 + Math.sin(beat) * 0.08;
+          headPitch = Math.sin(beat) * 0.24;
+          headYaw = Math.cos(beat * 0.5) * 0.25;
+          headRoll = -Math.sin(beat * 0.5) * 0.18;
+          lArmX = -1.15 + Math.sin(beat) * 0.45;
+          rArmX = -1.15 - Math.sin(beat) * 0.45;
+          lArmZ = 0.45 + Math.cos(beat * 0.5) * 0.25;
+          rArmZ = -0.45 + Math.cos(beat * 0.5) * 0.25;
+          lLegX = Math.sin(beat * 0.5) * 0.38;
+          rLegX = -Math.sin(beat * 0.5) * 0.38;
+          talkingMouth.visible = false;
+          leftTear.visible = false;
+          rightTear.visible = false;
+          mouthPivot.scale.y = 1.05;
         } else if (curAnim === 'talk') {
+          leftTear.visible = false;
+          rightTear.visible = false;
           // Gerakan mulut membuka-menutup ritmis seperti berbicara (lip-sync)
           const syllable = Math.abs(Math.sin(t * 13.5) * Math.cos(t * 5.2));
           talkingMouth.visible = true;
@@ -1982,6 +2613,8 @@ function ThreeCartoonViewport({ config, animation, outlineThickness, vibe }) {
           rArmZ = -0.32 - Math.sin(t * 4.0) * 0.12;
         } else {
           talkingMouth.visible = false;
+          leftTear.visible = false;
+          rightTear.visible = false;
           mouthPivot.scale.y = THREE.MathUtils.lerp(mouthPivot.scale.y, 1, 0.25);
 
           if (curAnim === 'idle') {
@@ -2194,6 +2827,13 @@ export default function App() {
         <div className="absolute bottom-4 left-1/2 -translate-x-1/2 flex items-center gap-1 sm:gap-2 bg-slate-900/85 backdrop-blur-md border border-slate-700/80 p-1.5 rounded-2xl shadow-2xl max-w-[95vw] overflow-x-auto">
           {[
             { id: 'idle', label: 'Diam', icon: Smile },
+            { id: 'sit', label: 'Duduk', icon: Users },
+            { id: 'eat', label: 'Makan', icon: Smile },
+            { id: 'fight', label: 'Bertengkar', icon: Hand },
+            { id: 'hug', label: 'Pelukan', icon: Users },
+            { id: 'cry', label: 'Menangis', icon: Meh },
+            { id: 'kneel', label: 'Berlutut', icon: Footprints },
+            { id: 'jamet_dance', label: 'Joget Jamet', icon: SparklesIcon },
             { id: 'pocong_hop', label: 'Lompat Pocong', icon: Ghost },
             { id: 'haunt', label: 'Hantui', icon: Ghost },
             { id: 'talk', label: 'Bicara', icon: MessageCircle },
@@ -2208,14 +2848,20 @@ export default function App() {
                 key={anim.id}
                 onClick={() => {
                   setAnimation(anim.id);
-                  if (anim.id === 'haunt') {
+                  if (anim.id === 'haunt' || anim.id === 'fight') {
                     updateConfig('expression', 'angry');
+                  } else if (anim.id === 'cry') {
+                    updateConfig('expression', 'sad');
+                  } else if (anim.id === 'hug') {
+                    updateConfig('expression', 'happy');
                   }
                 }}
                 className={`flex items-center gap-1.5 px-2.5 sm:px-3 py-2 rounded-xl text-xs font-semibold transition-all cursor-pointer shrink-0 ${
                   active
                     ? anim.id === 'haunt' || anim.id === 'pocong_hop' || vibe === 'horror'
                       ? 'bg-rose-600 text-white shadow-lg shadow-rose-600/30'
+                      : anim.id === 'jamet_dance'
+                      ? 'bg-amber-400 text-slate-950 shadow-lg shadow-amber-400/30'
                       : 'bg-sky-500 text-slate-950 shadow-lg shadow-sky-500/30'
                     : 'text-slate-300 hover:bg-slate-800'
                 }`}
@@ -2236,7 +2882,7 @@ export default function App() {
           <div className="flex items-center justify-between mb-2.5">
             <span className="text-xs font-bold uppercase tracking-wider text-slate-400 flex items-center gap-1.5">
               <Users className="w-3.5 h-3.5 text-sky-400" />
-              Preset Karakter & Hantu Nusantara
+              Preset Karakter, Jamet & Hantu
             </span>
           </div>
           <div className="grid grid-cols-2 gap-2">
@@ -2254,7 +2900,11 @@ export default function App() {
                     }
                   } else {
                     setVibe('normal');
-                    if (animation === 'haunt' || animation === 'pocong_hop') setAnimation('idle');
+                    if (preset.defaultAnim) {
+                      setAnimation(preset.defaultAnim);
+                    } else if (animation === 'haunt' || animation === 'pocong_hop' || animation === 'jamet_dance') {
+                      setAnimation('idle');
+                    }
                   }
                 }}
                 className={`text-left p-2.5 rounded-xl border transition-all cursor-pointer group ${
@@ -2510,23 +3160,118 @@ export default function App() {
           <label className="block text-xs font-bold uppercase tracking-wider text-slate-400">
             7. Aksesori & Garis Tepi (Outline)
           </label>
-          <div className="flex gap-2">
+          <div className="grid grid-cols-2 gap-2">
             <button
               onClick={() => updateConfig('hasGlasses', !config.hasGlasses)}
-              className={`flex-1 flex items-center justify-center gap-2 py-2.5 px-3 rounded-xl text-xs font-semibold border transition-all cursor-pointer ${
+              className={`flex items-center justify-center gap-2 py-2.5 px-3 rounded-xl text-xs font-semibold border transition-all cursor-pointer ${
                 config.hasGlasses
                   ? 'bg-indigo-500/20 border-indigo-400 text-indigo-300'
                   : 'bg-slate-800/60 border-slate-700 text-slate-400'
               }`}
             >
               <Glasses className="w-4 h-4" />
-              Kacamata
+              Kacamata Bulat
+            </button>
+
+            <button
+              onClick={() => updateConfig('hasJametGlasses', !config.hasJametGlasses)}
+              className={`flex items-center justify-center gap-2 py-2.5 px-3 rounded-xl text-xs font-semibold border transition-all cursor-pointer ${
+                config.hasJametGlasses
+                  ? 'bg-amber-500/20 border-amber-400 text-amber-300'
+                  : 'bg-slate-800/60 border-slate-700 text-slate-400'
+              }`}
+            >
+              <Glasses className="w-4 h-4" />
+              Kacamata Jamet
+            </button>
+
+            <button
+              onClick={() => updateConfig('hasBandana', !config.hasBandana)}
+              className={`flex items-center justify-center gap-2 py-2.5 px-3 rounded-xl text-xs font-semibold border transition-all cursor-pointer ${
+                config.hasBandana
+                  ? 'bg-rose-500/20 border-rose-400 text-rose-300'
+                  : 'bg-slate-800/60 border-slate-700 text-slate-400'
+              }`}
+            >
+              Ikat Kepala Ugal
+            </button>
+
+            <button
+              onClick={() => updateConfig('hasStandardCap', !config.hasStandardCap)}
+              className={`flex items-center justify-center gap-2 py-2.5 px-3 rounded-xl text-xs font-semibold border transition-all cursor-pointer ${
+                config.hasStandardCap
+                  ? 'bg-blue-500/20 border-blue-400 text-blue-300'
+                  : 'bg-slate-800/60 border-slate-700 text-slate-400'
+              }`}
+            >
+              Topi Standar
+            </button>
+
+            <button
+              onClick={() => updateConfig('hasJametCap', !config.hasJametCap)}
+              className={`flex items-center justify-center gap-2 py-2.5 px-3 rounded-xl text-xs font-semibold border transition-all cursor-pointer ${
+                config.hasJametCap
+                  ? 'bg-rose-500/20 border-rose-400 text-rose-300'
+                  : 'bg-slate-800/60 border-slate-700 text-slate-400'
+              }`}
+            >
+              Topi Jamet
+            </button>
+
+            <button
+              onClick={() => updateConfig('hasAcne', !config.hasAcne)}
+              className={`flex items-center justify-center gap-2 py-2.5 px-3 rounded-xl text-xs font-semibold border transition-all cursor-pointer ${
+                config.hasAcne
+                  ? 'bg-red-500/20 border-red-400 text-red-300'
+                  : 'bg-slate-800/60 border-slate-700 text-slate-400'
+              }`}
+            >
+              Muka Jerawatan
+            </button>
+
+            <button
+              onClick={() => {
+                const cur = config.hasEyelashes !== undefined ? config.hasEyelashes : config.gender === 'perempuan';
+                updateConfig('hasEyelashes', !cur);
+              }}
+              className={`flex items-center justify-center gap-2 py-2.5 px-3 rounded-xl text-xs font-semibold border transition-all cursor-pointer ${
+                (config.hasEyelashes !== undefined ? config.hasEyelashes : config.gender === 'perempuan')
+                  ? 'bg-pink-500/20 border-pink-400 text-pink-300'
+                  : 'bg-slate-800/60 border-slate-700 text-slate-400'
+              }`}
+            >
+              Bulu Mata
+            </button>
+
+            <button
+              onClick={() => {
+                const cur = config.hasMustache !== undefined ? config.hasMustache : (config.age === 'tua' && config.gender === 'laki');
+                updateConfig('hasMustache', !cur);
+              }}
+              className={`flex items-center justify-center gap-2 py-2.5 px-3 rounded-xl text-xs font-semibold border transition-all cursor-pointer ${
+                (config.hasMustache !== undefined ? config.hasMustache : (config.age === 'tua' && config.gender === 'laki'))
+                  ? 'bg-amber-500/20 border-amber-400 text-amber-300'
+                  : 'bg-slate-800/60 border-slate-700 text-slate-400'
+              }`}
+            >
+              Kumis
+            </button>
+
+            <button
+              onClick={() => updateConfig('hasBeard', !config.hasBeard)}
+              className={`flex items-center justify-center gap-2 py-2.5 px-3 rounded-xl text-xs font-semibold border transition-all cursor-pointer ${
+                config.hasBeard
+                  ? 'bg-amber-500/20 border-amber-400 text-amber-300'
+                  : 'bg-slate-800/60 border-slate-700 text-slate-400'
+              }`}
+            >
+              Jenggot
             </button>
 
             {config.age === 'tua' && (
               <button
                 onClick={() => updateConfig('hasCane', !config.hasCane)}
-                className={`flex-1 flex items-center justify-center gap-2 py-2.5 px-3 rounded-xl text-xs font-semibold border transition-all cursor-pointer ${
+                className={`flex items-center justify-center gap-2 py-2.5 px-3 rounded-xl text-xs font-semibold border transition-all cursor-pointer ${
                   config.hasCane
                     ? 'bg-amber-500/20 border-amber-400 text-amber-300'
                     : 'bg-slate-800/60 border-slate-700 text-slate-400'

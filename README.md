@@ -8,7 +8,7 @@ Skill OpenCode untuk membuat animasi/video dengan karakter 3D kartun cel-shaded 
 .opencode/skills/beny-animasi-style/
 ├── SKILL.md                        # aturan wajib skill (pemicu otomatis OpenCode)
 └── references/
-    ├── kode-asal.tsx               # kode karakter kanonis (v2: 13 preset, mode horor, 6 gaya baju)
+    ├── kode-asal.tsx               # kode karakter kanonis (v3: 15 preset, mode horor, 8 gaya baju, 14 animasi)
     ├── spesifikasi.md              # bedahan lengkap karakter v2
     ├── cast-bible.md               # DISAHKAN 5 Des 2026: Dito, Sari, Pak Rudi, Bu Maya, Kakek Darma, Nenek Wati
     ├── pustaka_aset_3d_three_js_r3f.html  # pustaka 34 aset (versi (1), toon)
