@@ -89,7 +89,7 @@ Aturan gerak kamera: satu shot = minimal satu keyframe awal & akhir dengan `smoo
 }
 ```
 
-Catatan: v1.0 hanya mengenal objek aset — **belum ada entri karakter**. Ekstensi yang direncanakan skill ini (dibangun di tahap pipeline): entri `{"type": "character", "castId": "...", "keyframes": [...], "expressionTrack": [{"time":0,"expression":"happy"}], "animTrack": [{"time":0,"mode":"talk"}]}` sejajar `objects`, tanpa mengubah makna field v1.0.
+Catatan: v1.0 hanya mengenal objek aset. **Ekstensi karakter sudah diimplementasikan** di template renderer repo ini (`renderer/`): top-level `"characters": [{"castId": "dito", "config": { /* override opsional */ }, "vibe": "normal", "pos": [...], "rot": [...], "scale": [...], "keyframes": [{"time":0,"pos":[...],"rot":[...],"scale":[...]}], "tracks": [{"time":0,"animation":"talk","expression":"happy"}]}]` sejajar `objects`, tanpa mengubah makna field v1.0. `castId` mengambil config terkunci dari cast bible (`renderer/src/cast.js`); ganti ekspresi di tengah adegan berarti rig dibangun ulang pada titik itu (geometri wajah memang terikat ekspresi); contoh lengkap di `renderer/scenes/sample.json` dan `sample-sit.json`.
 
 ## 5. Renderer file ini vs pipeline kita (keputusan yang sudah diambil)
 

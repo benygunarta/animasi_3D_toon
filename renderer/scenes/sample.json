@@ -1,0 +1,261 @@
+{
+  "version": "1.0-ext",
+  "width": 1080,
+  "height": 1920,
+  "fps": 30,
+  "duration": 6,
+  "background": {
+    "preset": "#d7dee8",
+    "fogDensity": 0.006
+  },
+  "ground": {
+    "color": "#16a34a",
+    "radius": 30
+  },
+  "renderer": {
+    "toneMapping": "aces",
+    "exposure": 1.08,
+    "outlineThickness": 0.032
+  },
+  "cameraKeyframes": [
+    {
+      "time": 0,
+      "pos": [
+        0.25,
+        1.75,
+        6.9
+      ],
+      "target": [
+        0.1,
+        1.2,
+        -1.1
+      ]
+    },
+    {
+      "time": 3,
+      "pos": [
+        0.5,
+        1.65,
+        6.1
+      ],
+      "target": [
+        0.15,
+        1.2,
+        -1.1
+      ]
+    },
+    {
+      "time": 6,
+      "pos": [
+        0.2,
+        1.75,
+        6.6
+      ],
+      "target": [
+        0.05,
+        1.22,
+        -1.05
+      ]
+    }
+  ],
+  "objects": [
+    {
+      "assetId": "set_ruang_kelas",
+      "color": "#e2e8f0",
+      "accentColor": "#15803d",
+      "pos": [
+        0,
+        0,
+        0
+      ],
+      "rot": [
+        0,
+        0,
+        0
+      ],
+      "scale": [
+        1,
+        1,
+        1
+      ],
+      "keyframes": [
+        {
+          "time": 0,
+          "pos": [
+            0,
+            0,
+            0
+          ],
+          "rot": [
+            0,
+            0,
+            0
+          ],
+          "scale": [
+            1,
+            1,
+            1
+          ]
+        }
+      ]
+    }
+  ],
+  "characters": [
+    {
+      "castId": "maya",
+      "keyframes": [
+        {
+          "time": 0,
+          "pos": [
+            -1.5,
+            0.2,
+            -2.3
+          ],
+          "rot": [
+            0,
+            0.28,
+            0
+          ],
+          "scale": [
+            1,
+            1,
+            1
+          ]
+        },
+        {
+          "time": 6,
+          "pos": [
+            -1.2,
+            0.2,
+            -2.05
+          ],
+          "rot": [
+            0,
+            0.22,
+            0
+          ],
+          "scale": [
+            1,
+            1,
+            1
+          ]
+        }
+      ],
+      "tracks": [
+        {
+          "time": 0,
+          "animation": "idle",
+          "expression": "happy"
+        },
+        {
+          "time": 1,
+          "animation": "talk",
+          "expression": "happy"
+        },
+        {
+          "time": 4.2,
+          "animation": "wave",
+          "expression": "happy"
+        }
+      ]
+    },
+    {
+      "castId": "dito",
+      "keyframes": [
+        {
+          "time": 0,
+          "pos": [
+            0.95,
+            0.2,
+            -0.55
+          ],
+          "rot": [
+            0,
+            -0.55,
+            0
+          ],
+          "scale": [
+            1,
+            1,
+            1
+          ]
+        },
+        {
+          "time": 6,
+          "pos": [
+            0.8,
+            0.2,
+            -0.75
+          ],
+          "rot": [
+            0,
+            -0.45,
+            0
+          ],
+          "scale": [
+            1,
+            1,
+            1
+          ]
+        }
+      ],
+      "tracks": [
+        {
+          "time": 0,
+          "animation": "idle",
+          "expression": "happy"
+        },
+        {
+          "time": 0.8,
+          "animation": "talk",
+          "expression": "surprised"
+        },
+        {
+          "time": 2.6,
+          "animation": "talk",
+          "expression": "happy"
+        }
+      ]
+    },
+    {
+      "castId": "sari",
+      "keyframes": [
+        {
+          "time": 0,
+          "pos": [
+            1.8,
+            0.2,
+            -2.65
+          ],
+          "rot": [
+            0,
+            -0.25,
+            0
+          ],
+          "scale": [
+            1,
+            1,
+            1
+          ]
+        }
+      ],
+      "tracks": [
+        {
+          "time": 0,
+          "animation": "idle",
+          "expression": "happy"
+        },
+        {
+          "time": 3,
+          "animation": "talk",
+          "expression": "surprised"
+        },
+        {
+          "time": 4.5,
+          "animation": "idle",
+          "expression": "happy"
+        }
+      ]
+    }
+  ]
+}

@@ -9,7 +9,7 @@ Skill OpenCode untuk membuat animasi/video dengan karakter 3D kartun cel-shaded 
 ├── SKILL.md                        # aturan wajib skill (pemicu otomatis OpenCode)
 └── references/
     ├── kode-asal.tsx               # kode karakter kanonis (v3: 15 preset, mode horor, 8 gaya baju, 14 animasi)
-    ├── spesifikasi.md              # bedahan lengkap karakter v2
+    ├── spesifikasi.md              # bedahan lengkap karakter v3
     ├── cast-bible.md               # DISAHKAN 5 Des 2026: Dito, Sari, Pak Rudi, Bu Maya, Kakek Darma, Nenek Wati
     ├── pustaka_aset_3d_three_js_r3f.html  # pustaka 34 aset (versi (1), toon)
     ├── pustaka-aset.md             # bedahan pustaka aset
@@ -20,6 +20,42 @@ Skill OpenCode untuk membuat animasi/video dengan karakter 3D kartun cel-shaded 
 ## Cara memakai
 
 **Sebagai skill project (repo ini):** buka folder repo ini di OpenCode — skill langsung terdeteksi dari `.opencode/skills/beny-animasi-style/`. Sebutkan misalnya `@beny-animasi-style` atau langsung minta: *“Buatkan animasi Bu Maya menjelaskan di ruang kelas, Dito dan Sari mendengarkan.”*
+
+## Renderer template (`renderer/`)
+
+Project Three.js deterministik yang mengimplementasikan pipeline skill ini: membaca project JSON (format studio v1.0 + entri `characters[]` untuk cast), menempatkan kamera/objek/karakter pada `t` yang sama tiap frame, menangkap PNG per frame (Chrome/Edge headless), lalu menggabungkannya menjadi MP4 dengan ffmpeg.
+
+```text
+renderer/
+├── package.json                 # three + puppeteer-core (browser diambil dari Chrome/Edge terpasang)
+├── index.html                   # halaman render (importmap three)
+├── scenes/
+│   ├── sample.json              # contoh: kelas — Maya & Dito bicara, Sari di papan
+│   └── sample-sit.json          # contoh: Sari duduk di meja (pose sit)
+├── scripts/
+│   ├── extract-sources.mjs      # generate src/character.js & src/assets.js dari file kanonis skill
+│   └── render.mjs               # CLI render still/frame -> PNG -> ffmpeg MP4
+└── src/
+    ├── main.js                  # scene builder + window.__setTime(t) deterministik
+    ├── character.js             # GENERATED: rig v3 (helpers, proportions, buildCharacterRig)
+    ├── assets.js                # GENERATED: 57 factory studio + createMat/makeMesh toon bersama
+    ├── cast.js                  # 6 config cast terkunci (salinan cast-bible.md)
+    ├── pose.js                  # mesin pose 14 mode (simulasi langkah tetap 1/60s)
+    └── timeline.js              # evaluateTrack smoothStep + track langkah animasi/ekspresi
+```
+
+Jalankan (butuh Node ≥18, Chrome atau Edge terpasang, dan `ffmpeg` di PATH):
+
+```powershell
+cd renderer
+npm install
+npm run still                                   # still pada t=2s -> output/still-t2.png
+node scripts/render.mjs --frames 0-89           # 90 frame pertama -> output/sample.mp4
+node scripts/render.mjs                         # render penuh sesuai durasi scene
+node scripts/render.mjs --scene scenes/sample-sit.json --still 1
+```
+
+Setelah file kanonis skill berubah (kode karakter / studio), perbarui modulnya dengan `npm run extract` lalu commit hasilnya.
 
 **Sebagai skill global (semua project):** salin folder `beny-animasi-style` ke folder skills global OpenCode:
 
@@ -35,6 +71,6 @@ Skill OpenCode untuk membuat animasi/video dengan karakter 3D kartun cel-shaded 
 
 ## Langkah berikutnya
 
-1. Project template renderer (ekstrak rig + aset + timeline JSON → render frame-by-frame)
-2. Validasi preset shot `CUT_*` lewat stills casting
+1. ~~Project template renderer~~ — **selesai**: `renderer/` (Three.js frame-by-frame + ffmpeg; teruji render 1080×1920 @30fps)
+2. Validasi lanjutan preset shot `CUT_*` untuk semua ukuran shot (close-up s.d. wide) lewat stills
 3. Pipeline audio: voiceover per cast, lip-sync dari audio asli, caption
