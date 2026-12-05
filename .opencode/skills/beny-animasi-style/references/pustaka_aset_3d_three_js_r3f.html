@@ -1,0 +1,3172 @@
+<!DOCTYPE html>
+<html lang="id" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Pustaka Templet Objek 3D (Three.js & R3F)</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Inter & JetBrains Mono -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+    <!-- Three.js & OrbitControls (r128) -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        mono: ['JetBrains Mono', 'monospace'],
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body {
+            margin: 0;
+            overflow: hidden;
+            background-color: #090d16;
+            color: #f8fafc;
+            user-select: none;
+        }
+        #canvas-container {
+            width: 100%;
+            height: 100%;
+            position: relative;
+        }
+        canvas {
+            display: block;
+            width: 100%;
+            height: 100%;
+            outline: none;
+        }
+        /* Custom scrollbar */
+        ::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: rgba(15, 23, 42, 0.5);
+        }
+        ::-webkit-scrollbar-thumb {
+            background: rgba(71, 85, 105, 0.6);
+            border-radius: 9999px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: rgba(100, 116, 139, 0.9);
+        }
+    </style>
+</head>
+<body class="flex flex-col md:flex-row h-screen w-screen overflow-hidden bg-slate-950 text-slate-100">
+
+    <!-- SIDEBAR KONTROL (Kiri / Bawah pada Mobile) -->
+    <aside class="w-full md:w-80 lg:w-96 h-[48vh] md:h-full bg-slate-900/95 border-b md:border-b-0 md:border-r border-slate-800 flex flex-col z-20 shadow-2xl shrink-0">
+        <!-- Header -->
+        <div class="p-4 border-b border-slate-800 flex items-center justify-between bg-slate-900">
+            <div class="flex items-center gap-2.5">
+                <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-indigo-500 to-cyan-500 flex items-center justify-center shadow-lg shadow-indigo-500/20">
+                    <svg class="w-5 h-5 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4"/>
+                    </svg>
+                </div>
+                <div>
+                    <h1 class="font-bold text-sm md:text-base tracking-tight text-white">Pustaka Aset 3D</h1>
+                    <p class="text-[11px] text-slate-400">Templet Three.js &amp; React Three Fiber</p>
+                </div>
+            </div>
+            <span class="text-[10px] font-semibold uppercase tracking-wider px-2 py-1 rounded-md bg-indigo-500/15 text-indigo-400 border border-indigo-500/30">Prosedural</span>
+        </div>
+
+        <!-- Mode Switcher (Inspeksi vs Diorama) -->
+        <div class="p-3 bg-slate-950/50 border-b border-slate-800">
+            <div class="grid grid-cols-2 gap-1.5 p-1 bg-slate-900 rounded-xl border border-slate-800">
+                <button id="btn-mode-single" onclick="setViewMode('single')" class="py-2 px-3 rounded-lg text-xs font-semibold transition-all bg-indigo-600 text-white shadow-md">
+                    Inspeksi Objek
+                </button>
+                <button id="btn-mode-diorama" onclick="setViewMode('diorama')" class="py-2 px-3 rounded-lg text-xs font-semibold transition-all text-slate-400 hover:text-white">
+                    Mini Diorama
+                </button>
+            </div>
+        </div>
+
+        <!-- Konten Sidebar (Scrollable) -->
+        <div class="flex-1 overflow-y-auto p-4 space-y-5">
+            
+            <!-- PANEL MODE INSPEKSI OBJEK -->
+            <div id="panel-single" class="space-y-5">
+                <!-- Filter Kategori -->
+                <div>
+                    <label class="block text-[11px] font-semibold uppercase tracking-wider text-slate-400 mb-2">Kategori Aset</label>
+                    <div class="grid grid-cols-2 gap-1.5" id="category-tabs">
+                        <button onclick="selectCategory('kendaraan')" data-cat="kendaraan" class="cat-btn active py-2 px-2.5 rounded-lg text-xs font-medium border text-left flex items-center gap-2 transition-all bg-indigo-500/15 border-indigo-500/50 text-indigo-300">
+                            <span>🚗</span> Kendaraan
+                        </button>
+                        <button onclick="selectCategory('hewan')" data-cat="hewan" class="cat-btn py-2 px-2.5 rounded-lg text-xs font-medium border border-slate-800 bg-slate-800/40 text-slate-400 hover:bg-slate-800 hover:text-slate-200 text-left flex items-center gap-2 transition-all">
+                            <span>🦖</span> Hewan &amp; Dino
+                        </button>
+                        <button onclick="selectCategory('pohon')" data-cat="pohon" class="cat-btn py-2 px-2.5 rounded-lg text-xs font-medium border border-slate-800 bg-slate-800/40 text-slate-400 hover:bg-slate-800 hover:text-slate-200 text-left flex items-center gap-2 transition-all">
+                            <span>🌳</span> Pohon &amp; Alam
+                        </button>
+                        <button onclick="selectCategory('bangunan')" data-cat="bangunan" class="cat-btn py-2 px-2.5 rounded-lg text-xs font-medium border border-slate-800 bg-slate-800/40 text-slate-400 hover:bg-slate-800 hover:text-slate-200 text-left flex items-center gap-2 transition-all">
+                            <span>🏛️</span> Bangunan &amp; Balai
+                        </button>
+                        <button onclick="selectCategory('lapangan')" data-cat="lapangan" class="cat-btn col-span-2 py-2 px-2.5 rounded-lg text-xs font-medium border border-slate-800 bg-slate-800/40 text-slate-400 hover:bg-slate-800 hover:text-slate-200 text-left flex items-center gap-2 transition-all">
+                            <span>⚽</span> Lapangan &amp; Fasilitas Taman
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Daftar Item dalam Kategori -->
+                <div>
+                    <label class="block text-[11px] font-semibold uppercase tracking-wider text-slate-400 mb-2">Pilih Templet Objek</label>
+                    <div id="asset-list" class="grid grid-cols-1 gap-1.5 max-h-48 overflow-y-auto pr-1">
+                        <!-- Diisi oleh JS -->
+                    </div>
+                </div>
+
+                <!-- Kustomisasi Warna (Utama & Aksen) -->
+                <div id="color-customizer" class="p-3.5 rounded-xl bg-slate-800/50 border border-slate-700/60 space-y-3">
+                    <div class="flex items-center justify-between">
+                        <span class="text-xs font-semibold text-slate-200">Warna Utama (Bodi/Kulit)</span>
+                        <span id="color-hex-label" class="text-[11px] font-mono text-slate-400">#EF4444</span>
+                    </div>
+                    <div class="flex flex-wrap gap-2 items-center" id="color-swatches">
+                        <!-- Swatches diisi oleh JS -->
+                    </div>
+                    <div class="grid grid-cols-2 gap-2 pt-1 border-t border-slate-700/50">
+                        <div class="flex items-center justify-between bg-slate-900/60 px-2.5 py-1.5 rounded-lg border border-slate-700/50">
+                            <label for="custom-color-picker" class="text-[11px] text-slate-300">Utama:</label>
+                            <input type="color" id="custom-color-picker" value="#ef4444" class="w-6 h-6 rounded cursor-pointer bg-transparent border-0">
+                        </div>
+                        <div class="flex items-center justify-between bg-slate-900/60 px-2.5 py-1.5 rounded-lg border border-slate-700/50">
+                            <label for="accent-color-picker" class="text-[11px] text-slate-300">Aksen:</label>
+                            <input type="color" id="accent-color-picker" value="#facc15" class="w-6 h-6 rounded cursor-pointer bg-transparent border-0">
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Kontrol Animasi Prosedural -->
+                <div id="anim-controls-box" class="p-3.5 rounded-xl bg-slate-800/50 border border-slate-700/60 space-y-2.5">
+                    <div class="flex items-center justify-between">
+                        <span class="text-xs font-semibold text-slate-200">Animasi Objek</span>
+                        <button id="btn-toggle-anim" onclick="toggleAssetAnim()" class="px-2.5 py-1 rounded-lg bg-emerald-600/20 text-emerald-300 border border-emerald-500/40 text-[11px] font-semibold hover:bg-emerald-600/30 transition-all">
+                            ⏸ Jeda
+                        </button>
+                    </div>
+                    <div class="space-y-1">
+                        <div class="flex justify-between text-[11px] text-slate-400">
+                            <span>Kecepatan Gerak</span>
+                            <span id="anim-speed-label" class="font-mono text-indigo-300">1.0x</span>
+                        </div>
+                        <input type="range" id="anim-speed-slider" min="0.2" max="2.5" step="0.1" value="1.0" oninput="updateAnimSpeed(this.value)" class="w-full accent-indigo-500 cursor-pointer h-1.5 bg-slate-700 rounded-lg">
+                    </div>
+                </div>
+
+                <!-- Opsi Tampilan & Material -->
+                <div class="p-3.5 rounded-xl bg-slate-800/50 border border-slate-700/60 space-y-2.5">
+                    <span class="block text-xs font-semibold text-slate-200 mb-1">Gaya Render &amp; Toon Shader</span>
+                    <div class="grid grid-cols-2 gap-1.5 pb-1">
+                        <button id="btn-shader-toon" onclick="setShaderStyle('toon')" class="py-1.5 px-2 rounded-lg text-[11px] font-semibold border border-sky-400/60 bg-sky-500/20 text-sky-200 transition-all">
+                            🎨 Kartun (Toon)
+                        </button>
+                        <button id="btn-shader-pbr" onclick="setShaderStyle('pbr')" class="py-1.5 px-2 rounded-lg text-[11px] font-semibold border border-slate-700 bg-slate-900/60 text-slate-400 hover:text-white transition-all">
+                            🧊 Standar (PBR)
+                        </button>
+                    </div>
+                    <label class="flex items-center justify-between cursor-pointer text-xs text-slate-300">
+                        <span>Garis Tepi Kartun (Outline)</span>
+                        <input type="checkbox" id="toggle-outline" checked onchange="updateRenderOptions()" class="w-4 h-4 rounded accent-indigo-500">
+                    </label>
+                    <div id="outline-thickness-box" class="space-y-1 pt-0.5">
+                        <div class="flex justify-between text-[11px] text-slate-400">
+                            <span>Ketebalan Garis Kartun</span>
+                            <span id="outline-thickness-label" class="font-semibold text-sky-400">Tegas</span>
+                        </div>
+                        <div class="grid grid-cols-3 gap-1.5">
+                            <button onclick="setOutlineThickness(0.018, 'Tipis')" data-thick="0.018" class="thick-btn py-1 px-1.5 rounded-lg text-[11px] font-semibold border border-slate-700 bg-slate-900/60 text-slate-400 hover:text-white transition-all">Tipis</button>
+                            <button onclick="setOutlineThickness(0.032, 'Tegas')" data-thick="0.032" class="thick-btn py-1 px-1.5 rounded-lg text-[11px] font-semibold border border-sky-400/60 bg-sky-500/20 text-sky-200 transition-all">Tegas</button>
+                            <button onclick="setOutlineThickness(0.052, 'Tebal')" data-thick="0.052" class="thick-btn py-1 px-1.5 rounded-lg text-[11px] font-semibold border border-slate-700 bg-slate-900/60 text-slate-400 hover:text-white transition-all">Tebal</button>
+                        </div>
+                    </div>
+                    <label class="flex items-center justify-between cursor-pointer text-xs text-slate-300">
+                        <span>Mode Rangka (Wireframe)</span>
+                        <input type="checkbox" id="toggle-wireframe" onchange="updateRenderOptions()" class="w-4 h-4 rounded accent-indigo-500">
+                    </label>
+                    <label class="flex items-center justify-between cursor-pointer text-xs text-slate-300">
+                        <span>Putar Meja Otomatis</span>
+                        <input type="checkbox" id="toggle-autorotate" checked onchange="updateRenderOptions()" class="w-4 h-4 rounded accent-indigo-500">
+                    </label>
+                </div>
+
+                <!-- Tombol Lihat Kode -->
+                <button onclick="openCodeModal()" class="w-full py-3 px-4 rounded-xl bg-gradient-to-r from-indigo-600 to-cyan-600 hover:from-indigo-500 hover:to-cyan-500 text-white font-semibold text-xs shadow-lg shadow-indigo-500/25 flex items-center justify-center gap-2 transition-all active:scale-[0.98]">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 20l4-16m4 4l4 4-4 4M6 16l-4-4 4-4"/>
+                    </svg>
+                    Lihat &amp; Salin Kode (Three.js / R3F)
+                </button>
+            </div>
+
+            <!-- PANEL MODE DIORAMA -->
+            <div id="panel-diorama" class="hidden space-y-5">
+                <div class="p-3.5 rounded-xl bg-indigo-500/10 border border-indigo-500/30 text-xs text-indigo-200 leading-relaxed">
+                    <strong class="block text-indigo-300 mb-1">Mini Diorama Hidup (Desa, Kota &amp; Satwa)</strong>
+                    Menampilkan seluruh templet aset dalam satu ekosistem hidup: kendaraan melaju, pesawat &amp; helikopter mengudara, kupu-kupu &amp; burung mengepak, serta dinosaurus &amp; hewan berkeliaran di sekitar balai dan perumahan.
+                </div>
+
+                <!-- Preset Pencahayaan Waktu -->
+                <div>
+                    <label class="block text-[11px] font-semibold uppercase tracking-wider text-slate-400 mb-2">Suasana Waktu &amp; Cahaya</label>
+                    <div class="grid grid-cols-3 gap-2">
+                        <button onclick="setLightingPreset('day')" id="light-day" class="light-btn py-2.5 px-2 rounded-xl text-xs font-medium border border-amber-400/50 bg-amber-500/20 text-amber-200 flex flex-col items-center gap-1 transition-all">
+                            <span>☀️</span> Siang
+                        </button>
+                        <button onclick="setLightingPreset('sunset')" id="light-sunset" class="light-btn py-2.5 px-2 rounded-xl text-xs font-medium border border-slate-800 bg-slate-800/50 text-slate-400 hover:text-white flex flex-col items-center gap-1 transition-all">
+                            <span>🌅</span> Senja
+                        </button>
+                        <button onclick="setLightingPreset('night')" id="light-night" class="light-btn py-2.5 px-2 rounded-xl text-xs font-medium border border-slate-800 bg-slate-800/50 text-slate-400 hover:text-white flex flex-col items-center gap-1 transition-all">
+                            <span>🌙</span> Malam
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Kontrol Animasi Diorama -->
+                <div class="p-3.5 rounded-xl bg-slate-800/50 border border-slate-700/60 space-y-2.5">
+                    <span class="block text-xs font-semibold text-slate-200 mb-1">Simulasi &amp; Gaya Kartun</span>
+                    <label class="flex items-center justify-between cursor-pointer text-xs text-slate-300">
+                        <span>Animasi Kendaraan, Satwa &amp; Pesawat</span>
+                        <input type="checkbox" id="toggle-diorama-anim" checked class="w-4 h-4 rounded accent-indigo-500">
+                    </label>
+                    <label class="flex items-center justify-between cursor-pointer text-xs text-slate-300">
+                        <span>Gaya Kartun (Toon + Outline)</span>
+                        <input type="checkbox" id="toggle-diorama-outline" checked onchange="toggleDioramaOutlines(this.checked)" class="w-4 h-4 rounded accent-indigo-500">
+                    </label>
+                </div>
+
+                <!-- Ringkasan Isi Diorama -->
+                <div class="space-y-2">
+                    <span class="block text-[11px] font-semibold uppercase tracking-wider text-slate-400">Ekosistem dalam Adegan</span>
+                    <ul class="text-xs text-slate-400 space-y-1.5 bg-slate-900/80 p-3 rounded-xl border border-slate-800">
+                        <li>• 7 Kendaraan (Motor, Sedan, SUV, Bus, Truk, Helikopter, Pesawat)</li>
+                        <li>• Satwa &amp; Dinosaurus (T-Rex, Brachiosaurus, Gajah, Rusa, Burung, Kupu-kupu, Ikan Koi)</li>
+                        <li>• Balai / Pendopo Tradisional &amp; Gerbang Landmark</li>
+                        <li>• Rumah Minimalis &amp; Gedung Bertingkat</li>
+                        <li>• Lapangan Sepak Bola, Lapangan Basket &amp; Pepohonan</li>
+                    </ul>
+                </div>
+            </div>
+
+        </div>
+    </aside>
+
+    <!-- AREA VIEWPORT 3D UTAMA -->
+    <main class="flex-1 h-[52vh] md:h-full relative bg-slate-950" id="canvas-container">
+        <!-- Info Overlay Atas -->
+        <div class="absolute top-4 left-4 right-4 flex flex-wrap items-center justify-between gap-2 pointer-events-none z-10">
+            <div class="bg-slate-900/80 backdrop-blur-md border border-slate-800/80 px-3.5 py-2 rounded-xl shadow-lg pointer-events-auto">
+                <div class="flex items-center gap-2">
+                    <span id="hud-badge" class="w-2.5 h-2.5 rounded-full bg-emerald-400 animate-pulse"></span>
+                    <h2 id="hud-title" class="text-xs md:text-sm font-bold text-white">Motor Skuter / Sport</h2>
+                </div>
+                <p id="hud-desc" class="text-[11px] text-slate-400 mt-0.5">Kendaraan roda dua kompak dengan setang, lampu depan, dan roda berputar.</p>
+            </div>
+
+            <div class="flex items-center gap-2 pointer-events-auto">
+                <button onclick="resetCamera()" class="bg-slate-900/80 hover:bg-slate-800 backdrop-blur-md border border-slate-700/80 px-3 py-2 rounded-xl text-xs font-medium text-slate-200 shadow-lg flex items-center gap-1.5 transition-all">
+                    <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/>
+                    </svg>
+                    Reset Kamera
+                </button>
+            </div>
+        </div>
+
+        <!-- Petunjuk Kontrol Bawah -->
+        <div class="absolute bottom-3 left-4 pointer-events-none z-10 hidden sm:flex items-center gap-3 bg-slate-900/70 backdrop-blur-sm border border-slate-800/70 px-3 py-1.5 rounded-lg text-[11px] text-slate-400">
+            <span>🖱️ Kiri / Sentuh: Putar</span>
+            <span>•</span>
+            <span>🖱️ Kanan / 2 Jari: Geser</span>
+            <span>•</span>
+            <span>Scroll / Cubit: Zoom</span>
+        </div>
+
+        <!-- Notifikasi Toast (Pengganti alert) -->
+        <div id="toast-msg" class="fixed bottom-5 right-5 z-50 transform translate-y-20 opacity-0 transition-all duration-300 bg-emerald-600 text-white text-xs font-semibold px-4 py-3 rounded-xl shadow-2xl flex items-center gap-2">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/>
+            </svg>
+            <span id="toast-text">Kode berhasil disalin ke clipboard!</span>
+        </div>
+    </main>
+
+    <!-- MODAL KODE KOMPONEN (Three.js & React Three Fiber) -->
+    <div id="code-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/75 backdrop-blur-sm p-4">
+        <div class="bg-slate-900 border border-slate-700 rounded-2xl w-full max-w-3xl max-h-[88vh] flex flex-col shadow-2xl overflow-hidden">
+            <!-- Header Modal -->
+            <div class="p-4 border-b border-slate-800 flex items-center justify-between bg-slate-950/60">
+                <div>
+                    <h3 class="font-bold text-sm md:text-base text-white" id="modal-asset-title">Templet Kode: Motor</h3>
+                    <p class="text-xs text-slate-400">Siap digunakan di proyek Vanilla Three.js maupun React Three Fiber (R3F)</p>
+                </div>
+                <button onclick="closeCodeModal()" class="p-2 rounded-lg text-slate-400 hover:text-white hover:bg-slate-800 transition-colors">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/>
+                    </svg>
+                </button>
+            </div>
+
+            <!-- Tab Framework -->
+            <div class="px-4 pt-3 bg-slate-900 border-b border-slate-800 flex items-center justify-between gap-2">
+                <div class="flex gap-2">
+                    <button id="tab-threejs" onclick="switchCodeTab('threejs')" class="px-3.5 py-2 text-xs font-semibold border-b-2 border-indigo-500 text-indigo-400">
+                        Vanilla Three.js (JS)
+                    </button>
+                    <button id="tab-r3f" onclick="switchCodeTab('r3f')" class="px-3.5 py-2 text-xs font-semibold border-b-2 border-transparent text-slate-400 hover:text-slate-200">
+                        React Three Fiber (JSX)
+                    </button>
+                </div>
+                <button onclick="copyCodeToClipboard()" class="mb-1.5 px-3 py-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-semibold flex items-center gap-1.5 transition-colors">
+                    <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 5H6a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2v-1M8 5a2 2 0 002 2h2a2 2 0 002-2M8 5a2 2 0 012-2h2a2 2 0 012 2m0 0h2a2 2 0 012 2v3m2 4H10m0 0l3-3m-3 3l3 3"/>
+                    </svg>
+                    Salin Kode
+                </button>
+            </div>
+
+            <!-- Area Kode -->
+            <div class="flex-1 overflow-auto p-4 bg-slate-950 font-mono text-xs text-slate-200 leading-relaxed">
+                <pre><code id="code-display"></code></pre>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // ============================================================================
+        // 1. KONFIGURASI KATALOG ASET & PALET WARNA
+        // ============================================================================
+        const COLOR_PALETTE = [
+            { name: 'Merah Balap', hex: '#ef4444', accent: '#facc15' },
+            { name: 'Biru Samudra', hex: '#3b82f6', accent: '#38bdf8' },
+            { name: 'Kuning Emas', hex: '#eab308', accent: '#1e293b' },
+            { name: 'Hijau Dino', hex: '#16a34a', accent: '#86efac' },
+            { name: 'Putih Mutiara', hex: '#f8fafc', accent: '#64748b' },
+            { name: 'Abu Gajah / Hiu', hex: '#64748b', accent: '#cbd5e1' },
+            { name: 'Oranye Rubah/Koi', hex: '#f97316', accent: '#fef08a' },
+            { name: 'Ungu Kupu-kupu', hex: '#8b5cf6', accent: '#f472b6' }
+        ];
+
+        const ASSET_CATALOG = {
+            kendaraan: [
+                { id: 'motor', name: 'Motor (Skuter / Sport)', colorable: true, camDist: 5, desc: 'Kendaraan roda dua kompak dengan setang, lampu depan LED, jok, dan knalpot.' },
+                { id: 'sedan', name: 'Mobil Sedan', colorable: true, camDist: 7, desc: 'Mobil penumpang 4 pintu aerodinamis dengan kaca kabin, lampu, dan velg.' },
+                { id: 'suv', name: 'Mobil SUV / Pickup', colorable: true, camDist: 7.5, desc: 'Kendaraan tangguh ground-clearance tinggi dengan rak atap & ban cadangan.' },
+                { id: 'bus', name: 'Bus Kota / Sekolah', colorable: true, camDist: 11, desc: 'Angkutan massal berbadan panjang dengan deretan jendela penumpang.' },
+                { id: 'truk', name: 'Truk Box Logistik', colorable: true, camDist: 10.5, desc: 'Truk pengangkut barang dengan kabin terpisah dan kontainer boks belakang.' },
+                { id: 'helikopter', name: 'Helikopter', colorable: true, camDist: 10, desc: 'Pesawat baling-baling vertikal dengan rotor utama & rotor ekor yang berputar.' },
+                { id: 'pesawat', name: 'Pesawat Penumpang', colorable: true, camDist: 15, desc: 'Pesawat komersial bermesin jet ganda di sayap dengan ekor vertikal.' }
+            ],
+            hewan: [
+                { id: 'kupu_kupu', name: 'Serangga: Kupu-kupu Raja', colorable: true, defaultColor: '#f97316', defaultAccent: '#facc15', camDist: 4.5, desc: 'Serangga bersayap simetris 4 bilah dengan antena dan kepakan sayap lembut.' },
+                { id: 'lebah', name: 'Serangga: Lebah Madu / Kumbang', colorable: true, defaultColor: '#eab308', defaultAccent: '#1e293b', camDist: 4.2, desc: 'Serangga berbelang dengan sayap transparan bergetar cepat dan antena.' },
+                { id: 'burung_elang', name: 'Burung: Elang / Merpati', colorable: true, defaultColor: '#92400e', defaultAccent: '#f8fafc', camDist: 5.5, desc: 'Burung dengan kepakan sayap artikulasi 2 segmen, paruh melengkung, dan ekor kipas.' },
+                { id: 'kucing_anjing', name: 'Hewan Darat: Kucing / Anjing', colorable: true, defaultColor: '#f59e0b', defaultAccent: '#fef3c7', camDist: 5.2, desc: 'Hewan peliharaan berkaki empat dengan telinga lancip, ekor bergoyang, dan langkah kaki.' },
+                { id: 'gajah', name: 'Hewan Darat: Gajah Sabana', colorable: true, defaultColor: '#64748b', defaultAccent: '#f8fafc', camDist: 8.5, desc: 'Mamalia darat berbadan besar dengan belalai mengayun, gading putih, dan telinga lebar.' },
+                { id: 'ikan_koi', name: 'Hewan Air: Ikan Koi / Hiu', colorable: true, defaultColor: '#ef4444', defaultAccent: '#f8fafc', camDist: 5.5, desc: 'Ikan berenang dengan gerakan tubuh dan sirip ekor meliuk sinusoidal.' },
+                { id: 'kura_kura', name: 'Amfibi: Kura-kura Darat', colorable: true, defaultColor: '#15803d', defaultAccent: '#eab308', camDist: 5.0, desc: 'Reptil bercangkang heksagonal bermotif dengan kepala dan 4 kaki bergerak.' },
+                { id: 'trex', name: 'Dinosaurus: T-Rex (Tyrannosaurus)', colorable: true, defaultColor: '#16a34a', defaultAccent: '#bbf7d0', camDist: 11.5, desc: 'Predator purba berkepala besar, rahang bergigi tajam, kaki kekar, dan ekor berayun.' },
+                { id: 'brachiosaurus', name: 'Dinosaurus: Brachiosaurus', colorable: true, defaultColor: '#0d9488', defaultAccent: '#99f6e4', camDist: 14.0, desc: 'Dinosaurus herbivora raksasa berleher sangat panjang dengan 4 kaki pilar dan ekor panjang.' },
+                { id: 'triceratops', name: 'Dinosaurus: Triceratops', colorable: true, defaultColor: '#b45309', defaultAccent: '#fef08a', camDist: 9.5, desc: 'Dinosaurus bertanduk tiga dengan perisai leher (frill) besar dan langkah mantap.' }
+            ],
+            pohon: [
+                { id: 'pohon_rindang', name: 'Pohon Rindang (Deciduous)', colorable: true, defaultColor: '#16a34a', defaultAccent: '#22c55e', camDist: 8, desc: 'Pohon berdaun lebat bertumpuk dengan batang bercabang khas taman & desa.' },
+                { id: 'pohon_beringin', name: 'Pohon Beringin Raksasa', colorable: true, defaultColor: '#15803d', defaultAccent: '#166534', camDist: 10.5, desc: 'Pohon peneduh besar dengan kanopi lebar dan sulur akar gantung alami.' },
+                { id: 'pohon_sakura', name: 'Pohon Sakura / Tabebuya', colorable: true, defaultColor: '#f472b6', defaultAccent: '#fbcfe8', camDist: 8.5, desc: 'Pohon berbunga lebat dengan kelopak bunga melayang tertiup angin.' },
+                { id: 'pohon_pinus', name: 'Pohon Cemara / Pinus', colorable: true, defaultColor: '#15803d', defaultAccent: '#166534', camDist: 8.5, desc: 'Pohon konifer kerucut bertingkat untuk kawasan pegunungan atau hutan.' },
+                { id: 'pohon_kelapa', name: 'Pohon Kelapa / Palem', colorable: true, defaultColor: '#16a34a', defaultAccent: '#65a30d', camDist: 9.5, desc: 'Batang melengkung tinggi dengan pelepah daun melambai dan buah kelapa.' },
+                { id: 'pohon_bambu', name: 'Rumpun Pohon Bambu', colorable: true, defaultColor: '#22c55e', defaultAccent: '#84cc16', camDist: 8.5, desc: 'Batang bambu beruas-ruas dengan daun ramping bergoyang tertiup angin.' },
+                { id: 'kaktus_gurun', name: 'Pohon Kaktus Gurun (Saguaro)', colorable: true, defaultColor: '#16a34a', defaultAccent: '#f43f5e', camDist: 7.5, desc: 'Kaktus bercabang tinggi di atas gundukan pasir dengan mahkota bunga.' },
+                { id: 'rumput_liar', name: 'Hamparan Rumput Liar & Ilalang', colorable: true, defaultColor: '#22c55e', defaultAccent: '#eab308', camDist: 5.5, desc: 'Rumpun helai rumput hijau segar dan ilalang tinggi bergoyang lembut.' },
+                { id: 'rumput_rawa', name: 'Rumput Rawa & Teratai Air', colorable: true, defaultColor: '#16a34a', defaultAccent: '#f472b6', camDist: 6.0, desc: 'Tanaman air buluh (cattail), daun teratai mengapung, dan bunga mekar.' },
+                { id: 'semak_batu', name: 'Taman Semak, Rumput & Batu Alam', colorable: true, defaultColor: '#22c55e', defaultAccent: '#f43f5e', camDist: 5.5, desc: 'Gugusan batu kali low-poly, semak belukar, rumput hias, dan bunga.' }
+            ],
+            bangunan: [
+                { id: 'rumah_modern', name: 'Rumah Minimalis Modern', colorable: true, camDist: 11, desc: 'Hunian 2 lantai bergaya tropis modern dengan teras, kaca besar, dan atap miring.' },
+                { id: 'balai_pendopo', name: 'Balai / Pendopo Tradisional', colorable: false, camDist: 13, desc: 'Bangunan balai pertemuan terbuka dengan tiang sokoguru dan atap joglo bertingkat.' },
+                { id: 'gedung_ruko', name: 'Gedung Bertingkat / Ruko', colorable: true, camDist: 16, desc: 'Bangunan komersial 4 lantai dengan kanopi, jendela kisi, dan unit AC atap.' },
+                { id: 'gerbang_menara', name: 'Gerbang Landmark / Menara', colorable: false, camDist: 13, desc: 'Gerbang ikonik berarsitektur tradisional-modern dengan atap berundak dan lentera.' }
+            ],
+            lapangan: [
+                { id: 'lapangan_bola', name: 'Lapangan Sepak Bola', colorable: false, camDist: 22, desc: 'Lapangan rumput dua warna lengkap dengan garis putih, titik penalti, dan gawang.' },
+                { id: 'lapangan_basket', name: 'Lapangan Basket', colorable: true, camDist: 18, desc: 'Lapangan hardcourt lengkap dengan garis area 3 poin, papan pantul, dan ring.' },
+                { id: 'fasilitas_taman', name: 'Bangku Taman & Lampu Jalan', colorable: false, camDist: 6.5, desc: 'Set fasilitas publik: bangku kayu-besi, lampu jalan klasik, dan tempat sampah.' }
+            ]
+        };
+
+        // State Aplikasi
+        let currentMode = 'single'; // 'single' | 'diorama'
+        let currentCategory = 'kendaraan';
+        let currentAssetId = 'motor';
+        let currentColor = '#ef4444';
+        let currentAccentColor = '#facc15';
+        let isAssetAnimPlaying = true;
+        let assetAnimSpeed = 1.0;
+        let shaderStyle = 'toon'; // 'toon' | 'pbr'
+        let outlineThickness = 0.032;
+        let showOutlines = true;
+        let showWireframe = false;
+        let autoRotate = true;
+        let currentCodeTab = 'threejs';
+
+        // Variabel Three.js
+        let scene, camera, renderer, controls;
+        let singleGroup, pedestalGroup, dioramaGroup;
+        let ambientLight, dirLight, hemiLight;
+        let toonGradientMap, cartoonOutlineMat;
+        let dynamicAnimators = []; // Menyimpan fungsi animasi objek (baling-baling, mobil diorama, dll)
+        let clock = new THREE.Clock();
+
+        // ============================================================================
+        // 2. TOON SHADER GRADIENT MAP & INVERTED-HULL CARTOON OUTLINE
+        // ============================================================================
+        function createToonGradientTexture() {
+            const data = new Uint8Array([
+                85, 85, 85, 255,    // Bayangan gelap
+                195, 195, 195, 255, // Warna tengah
+                255, 255, 255, 255  // Sorotan terang
+            ]);
+            const texture = new THREE.DataTexture(data, 3, 1, THREE.RGBAFormat);
+            texture.minFilter = THREE.NearestFilter;
+            texture.magFilter = THREE.NearestFilter;
+            texture.needsUpdate = true;
+            return texture;
+        }
+
+        function createCartoonOutlineMaterial(thickness = 0.032) {
+            const mat = new THREE.MeshBasicMaterial({
+                color: '#09090f',
+                side: THREE.BackSide
+            });
+            mat.userData.thickness = { value: thickness };
+            mat.onBeforeCompile = (shader) => {
+                shader.uniforms.uOutlineThickness = mat.userData.thickness;
+                shader.vertexShader =
+                    `uniform float uOutlineThickness;\n` +
+                    shader.vertexShader.replace(
+                        '#include <begin_vertex>',
+                        `
+                        #include <begin_vertex>
+                        vec3 modelScale = vec3(
+                            length(vec3(modelMatrix[0].xyz)),
+                            length(vec3(modelMatrix[1].xyz)),
+                            length(vec3(modelMatrix[2].xyz))
+                        );
+                        vec3 safeScale = max(modelScale, vec3(0.05));
+                        vec3 n = length(normal) > 0.0001 ? normalize(normal) : vec3(0.0, 1.0, 0.0);
+                        transformed += n * (uOutlineThickness / safeScale);
+                        `
+                    );
+            };
+            return mat;
+        }
+
+        function createMat(color, options = {}) {
+            if (!toonGradientMap) {
+                toonGradientMap = createToonGradientTexture();
+            }
+            if (shaderStyle === 'toon') {
+                return new THREE.MeshToonMaterial({
+                    color: color,
+                    gradientMap: toonGradientMap,
+                    emissive: options.emissive || 0x000000,
+                    emissiveIntensity: options.emissiveIntensity || 0,
+                    transparent: options.transparent || false,
+                    opacity: options.opacity !== undefined ? options.opacity : 1
+                });
+            }
+            return new THREE.MeshStandardMaterial({
+                color: color,
+                roughness: options.roughness !== undefined ? options.roughness : 0.65,
+                metalness: options.metalness !== undefined ? options.metalness : 0.1,
+                emissive: options.emissive || 0x000000,
+                emissiveIntensity: options.emissiveIntensity || 0,
+                transparent: options.transparent || false,
+                opacity: options.opacity !== undefined ? options.opacity : 1,
+                flatShading: options.flatShading !== undefined ? options.flatShading : true
+            });
+        }
+
+        // Menambahkan garis tepi kartun (Inverted Hull Outline) ke seluruh mesh dalam grup
+        function applyCelOutlines(group, visible = true) {
+            if (!cartoonOutlineMat) {
+                cartoonOutlineMat = createCartoonOutlineMaterial(outlineThickness);
+            }
+            cartoonOutlineMat.userData.thickness.value = outlineThickness;
+
+            group.traverse((child) => {
+                if (child.isMesh && !child.userData.noOutline && !child.userData.isOutline) {
+                    // Jangan beri outline tebal pada objek transparan tipis (air/sayap lebah)
+                    if (child.material && child.material.transparent && child.material.opacity < 0.9) {
+                        return;
+                    }
+                    let existingOutline = child.children.find(c => c.userData.isOutline);
+                    if (!existingOutline) {
+                        const outlineMesh = new THREE.Mesh(child.geometry, cartoonOutlineMat);
+                        outlineMesh.userData.isOutline = true;
+                        outlineMesh.userData.noOutline = true;
+                        child.add(outlineMesh);
+                        existingOutline = outlineMesh;
+                    }
+                    existingOutline.visible = visible;
+                }
+            });
+        }
+
+        function applyWireframe(group, wireframe = false) {
+            group.traverse((child) => {
+                if (child.isMesh && !child.userData.isOutline && child.material) {
+                    child.material.wireframe = wireframe;
+                }
+            });
+        }
+
+        // ============================================================================
+        // 3. PABRIK OBJEK 3D (MODULAR ASSET FACTORIES)
+        // ============================================================================
+        const AssetFactories = {
+            // --- KENDARAAN ---
+            motor(colorHex = '#ef4444') {
+                const group = new THREE.Group();
+                const bodyMat = createMat(colorHex, { roughness: 0.35, metalness: 0.2 });
+                const darkMat = createMat('#1e293b', { roughness: 0.8 });
+                const chromeMat = createMat('#cbd5e1', { metalness: 0.7, roughness: 0.2 });
+                const lightMat = createMat('#fef08a', { emissive: '#facc15', emissiveIntensity: 0.8 });
+
+                // Roda Depan & Belakang
+                const wheelGeo = new THREE.CylinderGeometry(0.42, 0.42, 0.22, 16);
+                wheelGeo.rotateZ(Math.PI / 2);
+                const frontWheel = new THREE.Mesh(wheelGeo, darkMat);
+                frontWheel.position.set(0, 0.42, 0.95);
+                const rearWheel = new THREE.Mesh(wheelGeo, darkMat);
+                rearWheel.position.set(0, 0.42, -0.85);
+                group.add(frontWheel, rearWheel);
+
+                // Velg
+                const rimGeo = new THREE.CylinderGeometry(0.24, 0.24, 0.24, 12);
+                rimGeo.rotateZ(Math.PI / 2);
+                const fRim = new THREE.Mesh(rimGeo, chromeMat);
+                fRim.position.copy(frontWheel.position);
+                const rRim = new THREE.Mesh(rimGeo, chromeMat);
+                rRim.position.copy(rearWheel.position);
+                group.add(fRim, rRim);
+
+                // Bodi Utama & Dek Bawah
+                const deck = new THREE.Mesh(new THREE.BoxGeometry(0.46, 0.22, 1.3), bodyMat);
+                deck.position.set(0, 0.58, 0.05);
+                const rearBody = new THREE.Mesh(new THREE.BoxGeometry(0.52, 0.38, 0.95), bodyMat);
+                rearBody.position.set(0, 0.82, -0.55);
+                group.add(deck, rearBody);
+
+                // Jok Kulit
+                const seat = new THREE.Mesh(new THREE.BoxGeometry(0.44, 0.16, 0.85), darkMat);
+                seat.position.set(0, 1.05, -0.48);
+                group.add(seat);
+
+                // Leher & Batok Setang
+                const stem = new THREE.Mesh(new THREE.BoxGeometry(0.32, 0.75, 0.34), bodyMat);
+                stem.position.set(0, 0.95, 0.65);
+                stem.rotation.x = -0.22;
+                const head = new THREE.Mesh(new THREE.BoxGeometry(0.42, 0.24, 0.32), bodyMat);
+                head.position.set(0, 1.36, 0.58);
+                group.add(stem, head);
+
+                // Stang & Spion
+                const handlebar = new THREE.Mesh(new THREE.CylinderGeometry(0.03, 0.03, 0.88, 8), chromeMat);
+                handlebar.rotation.z = Math.PI / 2;
+                handlebar.position.set(0, 1.36, 0.56);
+                group.add(handlebar);
+
+                // Lampu Depan & Belakang
+                const headLight = new THREE.Mesh(new THREE.BoxGeometry(0.22, 0.14, 0.08), lightMat);
+                headLight.position.set(0, 1.35, 0.74);
+                const tailLight = new THREE.Mesh(new THREE.BoxGeometry(0.26, 0.1, 0.06), createMat('#ef4444', { emissive: '#dc2626', emissiveIntensity: 0.7 }));
+                tailLight.position.set(0, 0.92, -1.03);
+                group.add(headLight, tailLight);
+
+                // Knalpot
+                const exhaust = new THREE.Mesh(new THREE.CylinderGeometry(0.07, 0.09, 0.75, 10), chromeMat);
+                exhaust.rotation.x = Math.PI / 2 - 0.15;
+                exhaust.position.set(0.32, 0.45, -0.55);
+                group.add(exhaust);
+
+                group.userData.animFn = (dt) => {
+                    frontWheel.rotation.x += dt * 5;
+                    rearWheel.rotation.x += dt * 5;
+                };
+                return group;
+            },
+
+            sedan(colorHex = '#3b82f6') {
+                const group = new THREE.Group();
+                const bodyMat = createMat(colorHex, { roughness: 0.35, metalness: 0.25 });
+                const glassMat = createMat('#0f172a', { roughness: 0.15, metalness: 0.8 });
+                const wheelMat = createMat('#1e293b', { roughness: 0.85 });
+                const rimMat = createMat('#e2e8f0', { metalness: 0.7, roughness: 0.2 });
+
+                // Sasis & Bodi Bawah
+                const chassis = new THREE.Mesh(new THREE.BoxGeometry(1.75, 0.55, 3.8), bodyMat);
+                chassis.position.set(0, 0.55, 0);
+                group.add(chassis);
+
+                // Kabin Penumpang & Kaca
+                const cabin = new THREE.Mesh(new THREE.BoxGeometry(1.48, 0.52, 1.95), glassMat);
+                cabin.position.set(0, 1.05, -0.15);
+                const roof = new THREE.Mesh(new THREE.BoxGeometry(1.44, 0.08, 1.85), bodyMat);
+                roof.position.set(0, 1.32, -0.15);
+                group.add(cabin, roof);
+
+                // Lampu Depan & Belakang
+                const headL = new THREE.Mesh(new THREE.BoxGeometry(0.32, 0.16, 0.08), createMat('#fef08a', { emissive: '#facc15', emissiveIntensity: 0.8 }));
+                headL.position.set(-0.56, 0.62, 1.91);
+                const headR = headL.clone();
+                headR.position.x = 0.56;
+
+                const tailL = new THREE.Mesh(new THREE.BoxGeometry(0.36, 0.14, 0.08), createMat('#ef4444', { emissive: '#dc2626', emissiveIntensity: 0.7 }));
+                tailL.position.set(-0.54, 0.64, -1.91);
+                const tailR = tailL.clone();
+                tailR.position.x = 0.54;
+                group.add(headL, headR, tailL, tailR);
+
+                // 4 Roda
+                const wheelGeo = new THREE.CylinderGeometry(0.36, 0.36, 0.24, 16);
+                wheelGeo.rotateZ(Math.PI / 2);
+                const rimGeo = new THREE.CylinderGeometry(0.2, 0.2, 0.26, 10);
+                rimGeo.rotateZ(Math.PI / 2);
+
+                const wheels = [];
+                [[-0.86, 1.15], [0.86, 1.15], [-0.86, -1.15], [0.86, -1.15]].forEach(([x, z]) => {
+                    const w = new THREE.Mesh(wheelGeo, wheelMat);
+                    w.position.set(x, 0.36, z);
+                    const r = new THREE.Mesh(rimGeo, rimMat);
+                    r.position.copy(w.position);
+                    group.add(w, r);
+                    wheels.push(w);
+                });
+
+                group.userData.animFn = (dt) => {
+                    wheels.forEach(w => w.rotation.x += dt * 4);
+                };
+                return group;
+            },
+
+            suv(colorHex = '#10b981') {
+                const group = new THREE.Group();
+                const bodyMat = createMat(colorHex, { roughness: 0.45, metalness: 0.15 });
+                const glassMat = createMat('#0f172a', { roughness: 0.15, metalness: 0.75 });
+                const darkMat = createMat('#1e293b', { roughness: 0.85 });
+
+                // Bodi Tinggi & Bumper
+                const body = new THREE.Mesh(new THREE.BoxGeometry(1.9, 0.72, 4.0), bodyMat);
+                body.position.set(0, 0.78, 0);
+                const bumperF = new THREE.Mesh(new THREE.BoxGeometry(1.96, 0.26, 0.25), darkMat);
+                bumperF.position.set(0, 0.55, 2.02);
+                const bumperR = bumperF.clone();
+                bumperR.position.z = -2.02;
+                group.add(body, bumperF, bumperR);
+
+                // Kabin Kotak SUV & Rak Atap
+                const cabin = new THREE.Mesh(new THREE.BoxGeometry(1.72, 0.65, 2.65), glassMat);
+                cabin.position.set(0, 1.44, -0.45);
+                const roof = new THREE.Mesh(new THREE.BoxGeometry(1.74, 0.1, 2.7), bodyMat);
+                roof.position.set(0, 1.78, -0.45);
+                const rack = new THREE.Mesh(new THREE.BoxGeometry(1.35, 0.08, 2.1), darkMat);
+                rack.position.set(0, 1.86, -0.45);
+                group.add(cabin, roof, rack);
+
+                // Ban Cadangan di Belakang
+                const spare = new THREE.Mesh(new THREE.CylinderGeometry(0.42, 0.42, 0.24, 14), darkMat);
+                spare.rotation.x = Math.PI / 2;
+                spare.position.set(0, 1.05, -2.08);
+                group.add(spare);
+
+                // 4 Roda Offroad Besar
+                const wheelGeo = new THREE.CylinderGeometry(0.46, 0.46, 0.3, 16);
+                wheelGeo.rotateZ(Math.PI / 2);
+                const wheels = [];
+                [[-0.95, 1.25], [0.95, 1.25], [-0.95, -1.25], [0.95, -1.25]].forEach(([x, z]) => {
+                    const w = new THREE.Mesh(wheelGeo, darkMat);
+                    w.position.set(x, 0.46, z);
+                    group.add(w);
+                    wheels.push(w);
+                });
+
+                group.userData.animFn = (dt) => {
+                    wheels.forEach(w => w.rotation.x += dt * 3.5);
+                };
+                return group;
+            },
+
+            bus(colorHex = '#eab308') {
+                const group = new THREE.Group();
+                const bodyMat = createMat(colorHex, { roughness: 0.45 });
+                const stripeMat = createMat('#1e293b');
+                const glassMat = createMat('#0f172a', { roughness: 0.15, metalness: 0.7 });
+                const wheelMat = createMat('#1e293b', { roughness: 0.85 });
+
+                // Bodi Utama Bus
+                const lowerBody = new THREE.Mesh(new THREE.BoxGeometry(2.2, 0.95, 6.8), bodyMat);
+                lowerBody.position.set(0, 0.95, 0);
+                const stripe = new THREE.Mesh(new THREE.BoxGeometry(2.24, 0.18, 6.84), stripeMat);
+                stripe.position.set(0, 1.15, 0);
+                const upperCabin = new THREE.Mesh(new THREE.BoxGeometry(2.14, 0.95, 6.65), glassMat);
+                upperCabin.position.set(0, 1.88, 0);
+                const roof = new THREE.Mesh(new THREE.BoxGeometry(2.18, 0.16, 6.75), createMat('#f8fafc'));
+                roof.position.set(0, 2.42, 0);
+                group.add(lowerBody, stripe, upperCabin, roof);
+
+                // Pilar Jendela Samping
+                for (let z = -2.4; z <= 2.4; z += 1.2) {
+                    const pillar = new THREE.Mesh(new THREE.BoxGeometry(2.18, 0.96, 0.16), bodyMat);
+                    pillar.position.set(0, 1.88, z);
+                    group.add(pillar);
+                }
+
+                // Lampu Depan
+                [-0.75, 0.75].forEach(x => {
+                    const hl = new THREE.Mesh(new THREE.BoxGeometry(0.32, 0.2, 0.08), createMat('#fef08a', { emissive: '#facc15', emissiveIntensity: 0.8 }));
+                    hl.position.set(x, 0.75, 3.41);
+                    group.add(hl);
+                });
+
+                // 6 Roda (2 Depan, 4 Belakang Ganda)
+                const wheelGeo = new THREE.CylinderGeometry(0.48, 0.48, 0.3, 16);
+                wheelGeo.rotateZ(Math.PI / 2);
+                const wheels = [];
+                [[-1.08, 2.1], [1.08, 2.1], [-1.08, -1.6], [1.08, -1.6], [-1.08, -2.55], [1.08, -2.55]].forEach(([x, z]) => {
+                    const w = new THREE.Mesh(wheelGeo, wheelMat);
+                    w.position.set(x, 0.48, z);
+                    group.add(w);
+                    wheels.push(w);
+                });
+
+                group.userData.animFn = (dt) => {
+                    wheels.forEach(w => w.rotation.x += dt * 3);
+                };
+                return group;
+            },
+
+            truk(colorHex = '#8b5cf6') {
+                const group = new THREE.Group();
+                const cabMat = createMat(colorHex, { roughness: 0.4 });
+                const boxMat = createMat('#f8fafc', { roughness: 0.6 });
+                const frameMat = createMat('#334155', { roughness: 0.8 });
+                const glassMat = createMat('#0f172a', { roughness: 0.15, metalness: 0.75 });
+
+                // Rangka Bawah (Chassis)
+                const chassis = new THREE.Mesh(new THREE.BoxGeometry(1.7, 0.25, 5.8), frameMat);
+                chassis.position.set(0, 0.65, 0);
+                group.add(chassis);
+
+                // Kabin Pengemudi (Depan)
+                const cab = new THREE.Mesh(new THREE.BoxGeometry(2.05, 1.65, 1.65), cabMat);
+                cab.position.set(0, 1.55, 2.0);
+                const windshield = new THREE.Mesh(new THREE.BoxGeometry(1.9, 0.68, 0.12), glassMat);
+                windshield.position.set(0, 1.82, 2.8);
+                group.add(cab, windshield);
+
+                // Kontainer Box Logistik (Belakang)
+                const cargoBox = new THREE.Mesh(new THREE.BoxGeometry(2.25, 2.15, 4.0), boxMat);
+                cargoBox.position.set(0, 1.85, -0.9);
+                const cargoAccent = new THREE.Mesh(new THREE.BoxGeometry(2.28, 0.28, 4.02), cabMat);
+                cargoAccent.position.set(0, 1.85, -0.9);
+                group.add(cargoBox, cargoAccent);
+
+                // 6 Roda Truk
+                const wheelGeo = new THREE.CylinderGeometry(0.46, 0.46, 0.3, 16);
+                wheelGeo.rotateZ(Math.PI / 2);
+                const wheels = [];
+                [[-1.02, 2.05], [1.02, 2.05], [-1.02, -1.2], [1.02, -1.2], [-1.02, -2.2], [1.02, -2.2]].forEach(([x, z]) => {
+                    const w = new THREE.Mesh(wheelGeo, frameMat);
+                    w.position.set(x, 0.46, z);
+                    group.add(w);
+                    wheels.push(w);
+                });
+
+                group.userData.animFn = (dt) => {
+                    wheels.forEach(w => w.rotation.x += dt * 3.2);
+                };
+                return group;
+            },
+
+            helikopter(colorHex = '#ef4444') {
+                const group = new THREE.Group();
+                const bodyMat = createMat(colorHex, { roughness: 0.35, metalness: 0.2 });
+                const glassMat = createMat('#38bdf8', { roughness: 0.15, metalness: 0.6 });
+                const darkMat = createMat('#1e293b', { roughness: 0.7 });
+
+                // Kokpit & Badan Utama
+                const cabin = new THREE.Mesh(new THREE.BoxGeometry(1.5, 1.35, 2.4), bodyMat);
+                cabin.position.set(0, 1.15, 0.3);
+                const noseGlass = new THREE.Mesh(new THREE.SphereGeometry(0.76, 12, 12), glassMat);
+                noseGlass.scale.set(0.95, 0.85, 1.1);
+                noseGlass.position.set(0, 1.1, 1.35);
+                group.add(cabin, noseGlass);
+
+                // Ekor (Tail Boom) & Sirip Vertikal
+                const tailBoom = new THREE.Mesh(new THREE.BoxGeometry(0.38, 0.42, 2.8), bodyMat);
+                tailBoom.position.set(0, 1.25, -2.1);
+                const tailFin = new THREE.Mesh(new THREE.BoxGeometry(0.12, 1.15, 0.55), bodyMat);
+                tailFin.position.set(0, 1.55, -3.35);
+                tailFin.rotation.x = -0.25;
+                group.add(tailBoom, tailFin);
+
+                // Kaki Pendarat (Skids)
+                [-0.65, 0.65].forEach(x => {
+                    const skid = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.06, 2.8, 8), darkMat);
+                    skid.rotation.x = Math.PI / 2;
+                    skid.position.set(x, 0.12, 0.3);
+                    const strut1 = new THREE.Mesh(new THREE.CylinderGeometry(0.04, 0.04, 0.5, 8), darkMat);
+                    strut1.position.set(x, 0.35, 0.9);
+                    const strut2 = strut1.clone();
+                    strut2.position.z = -0.4;
+                    group.add(skid, strut1, strut2);
+                });
+
+                // Rotor Utama (Atas)
+                const mainRotorGroup = new THREE.Group();
+                mainRotorGroup.position.set(0, 2.02, 0.25);
+                const mast = new THREE.Mesh(new THREE.CylinderGeometry(0.1, 0.12, 0.35, 8), darkMat);
+                const blade1 = new THREE.Mesh(new THREE.BoxGeometry(5.6, 0.04, 0.24), darkMat);
+                blade1.position.y = 0.15;
+                const blade2 = new THREE.Mesh(new THREE.BoxGeometry(0.24, 0.04, 5.6), darkMat);
+                blade2.position.y = 0.15;
+                mainRotorGroup.add(mast, blade1, blade2);
+                group.add(mainRotorGroup);
+
+                // Rotor Ekor
+                const tailRotorGroup = new THREE.Group();
+                tailRotorGroup.position.set(0.16, 1.65, -3.45);
+                const tBlade = new THREE.Mesh(new THREE.BoxGeometry(0.04, 1.15, 0.12), darkMat);
+                tailRotorGroup.add(tBlade);
+                group.add(tailRotorGroup);
+
+                group.userData.animFn = (dt) => {
+                    mainRotorGroup.rotation.y += dt * 16;
+                    tailRotorGroup.rotation.x += dt * 22;
+                };
+                return group;
+            },
+
+            pesawat(colorHex = '#3b82f6') {
+                const group = new THREE.Group();
+                const whiteMat = createMat('#f8fafc', { roughness: 0.35, metalness: 0.2 });
+                const accentMat = createMat(colorHex, { roughness: 0.35 });
+                const glassMat = createMat('#0f172a', { roughness: 0.15, metalness: 0.8 });
+                const engineMat = createMat('#64748b', { metalness: 0.6, roughness: 0.3 });
+
+                // Badan Pesawat (Fuselage)
+                const fuselage = new THREE.Mesh(new THREE.CylinderGeometry(0.85, 0.85, 6.2, 16), whiteMat);
+                fuselage.rotation.x = Math.PI / 2;
+                fuselage.position.set(0, 1.4, 0);
+
+                // Hidung Pesawat & Kaca Kokpit
+                const nose = new THREE.Mesh(new THREE.SphereGeometry(0.85, 16, 16), whiteMat);
+                nose.scale.set(1, 0.92, 1.65);
+                nose.position.set(0, 1.36, 3.1);
+
+                const cockpitGlass = new THREE.Mesh(new THREE.BoxGeometry(0.95, 0.34, 0.75), glassMat);
+                cockpitGlass.position.set(0, 1.68, 3.55);
+                cockpitGlass.rotation.x = 0.35;
+
+                // Kerucut Ekor & Sirip Ekor
+                const tailCone = new THREE.Mesh(new THREE.ConeGeometry(0.85, 2.2, 16), whiteMat);
+                tailCone.rotation.x = -Math.PI / 2;
+                tailCone.position.set(0, 1.48, -4.15);
+
+                const vStabilizer = new THREE.Mesh(new THREE.BoxGeometry(0.14, 1.95, 1.35), accentMat);
+                vStabilizer.position.set(0, 2.45, -3.85);
+                vStabilizer.rotation.x = -0.35;
+
+                const hStabilizer = new THREE.Mesh(new THREE.BoxGeometry(3.2, 0.1, 0.85), accentMat);
+                hStabilizer.position.set(0, 1.65, -4.05);
+
+                group.add(fuselage, nose, cockpitGlass, tailCone, vStabilizer, hStabilizer);
+
+                // Sayap Utama & Mesin Jet Ganda
+                const wingL = new THREE.Mesh(new THREE.BoxGeometry(4.4, 0.14, 1.45), whiteMat);
+                wingL.position.set(2.4, 1.25, 0.2);
+                wingL.rotation.y = -0.22;
+                wingL.rotation.z = 0.06;
+
+                const wingR = new THREE.Mesh(new THREE.BoxGeometry(4.4, 0.14, 1.45), whiteMat);
+                wingR.position.set(-2.4, 1.25, 0.2);
+                wingR.rotation.y = 0.22;
+                wingR.rotation.z = -0.06;
+
+                // Mesin Turbin di Bawah Sayap
+                [-1.95, 1.95].forEach(x => {
+                    const turbine = new THREE.Mesh(new THREE.CylinderGeometry(0.34, 0.3, 1.25, 12), engineMat);
+                    turbine.rotation.x = Math.PI / 2;
+                    turbine.position.set(x, 0.92, 0.55);
+                    const ring = new THREE.Mesh(new THREE.TorusGeometry(0.33, 0.04, 8, 16), accentMat);
+                    ring.position.set(x, 0.92, 1.18);
+                    group.add(turbine, ring);
+                });
+
+                // Strip Warna Samping Bodi
+                const stripe = new THREE.Mesh(new THREE.CylinderGeometry(0.865, 0.865, 5.8, 16), accentMat);
+                stripe.rotation.x = Math.PI / 2;
+                stripe.scale.set(1, 1, 1);
+                stripe.position.set(0, 1.4, 0);
+
+                group.add(wingL, wingR);
+
+                let t = 0;
+                group.userData.animFn = (dt) => {
+                    t += dt * 2.2;
+                    group.position.y = Math.sin(t) * 0.15;
+                    group.rotation.z = Math.sin(t * 0.7) * 0.06;
+                };
+                return group;
+            },
+
+            // --- HEWAN & DINOSAURUS (DENGAN ANIMASI PROSEDURAL) ---
+            kupu_kupu(colorHex = '#f97316', accentHex = '#facc15') {
+                const group = new THREE.Group();
+                const bodyMat = createMat('#1e293b', { roughness: 0.7 });
+                const wingMat = createMat(colorHex, { roughness: 0.4 });
+                const spotMat = createMat(accentHex, { roughness: 0.3 });
+
+                // Tubuh & Kepala
+                const thorax = new THREE.Mesh(new THREE.CylinderGeometry(0.11, 0.09, 0.95, 10), bodyMat);
+                thorax.rotation.x = Math.PI / 2;
+                thorax.position.y = 1.1;
+                const head = new THREE.Mesh(new THREE.SphereGeometry(0.14, 10, 10), bodyMat);
+                head.position.set(0, 1.14, 0.52);
+                group.add(thorax, head);
+
+                // Antena
+                [-0.07, 0.07].forEach(x => {
+                    const ant = new THREE.Mesh(new THREE.CylinderGeometry(0.015, 0.015, 0.45, 6), bodyMat);
+                    ant.position.set(x, 1.35, 0.65);
+                    ant.rotation.x = 0.55;
+                    ant.rotation.z = x > 0 ? -0.25 : 0.25;
+                    group.add(ant);
+                });
+
+                // Sayap Kiri & Kanan (Pivot di tengah tubuh agar mengepak simetris)
+                const leftWingPivot = new THREE.Group();
+                leftWingPivot.position.set(0.08, 1.12, 0.05);
+                const rightWingPivot = new THREE.Group();
+                rightWingPivot.position.set(-0.08, 1.12, 0.05);
+
+                const buildWingSide = (dir) => {
+                    const wGroup = new THREE.Group();
+                    const upper = new THREE.Mesh(new THREE.BoxGeometry(1.15, 0.04, 0.75), wingMat);
+                    upper.position.set(dir * 0.58, 0, 0.22);
+                    upper.rotation.y = dir * -0.15;
+
+                    const lower = new THREE.Mesh(new THREE.BoxGeometry(0.85, 0.04, 0.62), wingMat);
+                    lower.position.set(dir * 0.44, -0.01, -0.35);
+                    lower.rotation.y = dir * 0.2;
+
+                    const spot1 = new THREE.Mesh(new THREE.CylinderGeometry(0.22, 0.22, 0.05, 12), spotMat);
+                    spot1.position.set(dir * 0.68, 0.005, 0.24);
+                    const spot2 = new THREE.Mesh(new THREE.CylinderGeometry(0.15, 0.15, 0.05, 12), spotMat);
+                    spot2.position.set(dir * 0.48, 0.005, -0.34);
+
+                    wGroup.add(upper, lower, spot1, spot2);
+                    return wGroup;
+                };
+
+                leftWingPivot.add(buildWingSide(1));
+                rightWingPivot.add(buildWingSide(-1));
+                group.add(leftWingPivot, rightWingPivot);
+
+                let t = 0;
+                group.userData.animFn = (dt) => {
+                    t += dt * 7.5;
+                    const flap = Math.sin(t) * 0.78;
+                    leftWingPivot.rotation.z = flap;
+                    rightWingPivot.rotation.z = -flap;
+                    group.position.y = Math.sin(t) * 0.14;
+                };
+                return group;
+            },
+
+            lebah(colorHex = '#eab308', accentHex = '#1e293b') {
+                const group = new THREE.Group();
+                const yellowMat = createMat(colorHex, { roughness: 0.45 });
+                const darkMat = createMat(accentHex, { roughness: 0.6 });
+                const wingMat = createMat('#e0f2fe', { transparent: true, opacity: 0.75, roughness: 0.1 });
+
+                // Perut Belang (Abdomen) & Kepala
+                const seg1 = new THREE.Mesh(new THREE.SphereGeometry(0.42, 12, 12), yellowMat);
+                seg1.scale.set(0.95, 0.95, 1.35);
+                seg1.position.set(0, 1.1, -0.1);
+
+                const stripe1 = new THREE.Mesh(new THREE.CylinderGeometry(0.41, 0.41, 0.16, 12), darkMat);
+                stripe1.rotation.x = Math.PI / 2;
+                stripe1.position.set(0, 1.1, 0.05);
+
+                const stripe2 = new THREE.Mesh(new THREE.CylinderGeometry(0.36, 0.36, 0.16, 12), darkMat);
+                stripe2.rotation.x = Math.PI / 2;
+                stripe2.position.set(0, 1.1, -0.28);
+
+                const head = new THREE.Mesh(new THREE.SphereGeometry(0.28, 10, 10), darkMat);
+                head.position.set(0, 1.15, 0.55);
+
+                const stinger = new THREE.Mesh(new THREE.ConeGeometry(0.1, 0.3, 8), darkMat);
+                stinger.rotation.x = -Math.PI / 2;
+                stinger.position.set(0, 1.1, -0.75);
+
+                group.add(seg1, stripe1, stripe2, head, stinger);
+
+                // Antena & Mata
+                [-0.1, 0.1].forEach(x => {
+                    const ant = new THREE.Mesh(new THREE.CylinderGeometry(0.015, 0.015, 0.32, 6), darkMat);
+                    ant.position.set(x, 1.42, 0.65);
+                    ant.rotation.x = 0.5;
+                    group.add(ant);
+                });
+
+                // Sayap Transparan Bergetar
+                const wingL = new THREE.Group();
+                wingL.position.set(0.22, 1.42, 0.1);
+                const wMeshL = new THREE.Mesh(new THREE.BoxGeometry(0.85, 0.03, 0.38), wingMat);
+                wMeshL.position.x = 0.42;
+                wingL.add(wMeshL);
+
+                const wingR = new THREE.Group();
+                wingR.position.set(-0.22, 1.42, 0.1);
+                const wMeshR = new THREE.Mesh(new THREE.BoxGeometry(0.85, 0.03, 0.38), wingMat);
+                wMeshR.position.x = -0.42;
+                wingR.add(wMeshR);
+
+                group.add(wingL, wingR);
+
+                let t = 0;
+                group.userData.animFn = (dt) => {
+                    t += dt * 24;
+                    const buzz = Math.sin(t) * 0.45 + 0.35;
+                    wingL.rotation.z = buzz;
+                    wingR.rotation.z = -buzz;
+                    group.position.y = Math.sin(t * 0.25) * 0.12;
+                };
+                return group;
+            },
+
+            burung_elang(colorHex = '#92400e', accentHex = '#f8fafc') {
+                const group = new THREE.Group();
+                const featherMat = createMat(colorHex, { roughness: 0.65 });
+                const headMat = createMat(accentHex, { roughness: 0.5 });
+                const beakMat = createMat('#f59e0b', { roughness: 0.3 });
+
+                // Badan & Dada
+                const body = new THREE.Mesh(new THREE.SphereGeometry(0.48, 12, 12), featherMat);
+                body.scale.set(0.85, 0.9, 1.65);
+                body.position.set(0, 1.4, 0);
+                body.rotation.x = -0.25;
+
+                // Kepala & Paruh Melengkung
+                const head = new THREE.Mesh(new THREE.SphereGeometry(0.32, 12, 12), headMat);
+                head.position.set(0, 1.78, 0.72);
+                const beak = new THREE.Mesh(new THREE.ConeGeometry(0.14, 0.38, 8), beakMat);
+                beak.rotation.x = Math.PI / 2 + 0.2;
+                beak.position.set(0, 1.74, 1.05);
+
+                // Ekor Kipas
+                const tail = new THREE.Mesh(new THREE.BoxGeometry(0.75, 0.08, 0.75), headMat);
+                tail.position.set(0, 1.18, -0.95);
+                tail.rotation.x = -0.25;
+
+                group.add(body, head, beak, tail);
+
+                // Sayap Artikulasi 2 Segmen (Inner Wing + Outer Wing)
+                const createWing = (dir) => {
+                    const innerPivot = new THREE.Group();
+                    innerPivot.position.set(dir * 0.35, 1.55, 0.15);
+                    const innerMesh = new THREE.Mesh(new THREE.BoxGeometry(0.95, 0.09, 0.68), featherMat);
+                    innerMesh.position.x = dir * 0.48;
+                    innerPivot.add(innerMesh);
+
+                    const outerPivot = new THREE.Group();
+                    outerPivot.position.set(dir * 0.95, 0, 0);
+                    const outerMesh = new THREE.Mesh(new THREE.BoxGeometry(0.95, 0.07, 0.52), featherMat);
+                    outerMesh.position.set(dir * 0.45, 0, -0.08);
+                    outerMesh.rotation.y = dir * -0.18;
+                    outerPivot.add(outerMesh);
+
+                    innerPivot.add(outerPivot);
+                    return { innerPivot, outerPivot };
+                };
+
+                const leftWing = createWing(1);
+                const rightWing = createWing(-1);
+                group.add(leftWing.innerPivot, rightWing.innerPivot);
+
+                let t = 0;
+                group.userData.animFn = (dt) => {
+                    t += dt * 5.2;
+                    const flap1 = Math.sin(t) * 0.55;
+                    const flap2 = Math.sin(t - 0.6) * 0.45;
+                    leftWing.innerPivot.rotation.z = flap1;
+                    leftWing.outerPivot.rotation.z = flap2;
+                    rightWing.innerPivot.rotation.z = -flap1;
+                    rightWing.outerPivot.rotation.z = -flap2;
+                    group.position.y = Math.sin(t) * 0.18;
+                };
+                return group;
+            },
+
+            kucing_anjing(colorHex = '#f59e0b', accentHex = '#fef3c7') {
+                const group = new THREE.Group();
+                const furMat = createMat(colorHex, { roughness: 0.75 });
+                const bellyMat = createMat(accentHex, { roughness: 0.7 });
+                const darkMat = createMat('#1e293b');
+
+                // Badan & Dada
+                const torso = new THREE.Mesh(new THREE.BoxGeometry(0.62, 0.58, 1.25), furMat);
+                torso.position.set(0, 0.68, 0);
+                const chest = new THREE.Mesh(new THREE.BoxGeometry(0.54, 0.48, 0.55), bellyMat);
+                chest.position.set(0, 0.66, 0.38);
+
+                // Kepala, Moncong & Telinga Lancip
+                const head = new THREE.Mesh(new THREE.BoxGeometry(0.58, 0.52, 0.54), furMat);
+                head.position.set(0, 1.05, 0.72);
+                const snout = new THREE.Mesh(new THREE.BoxGeometry(0.32, 0.24, 0.24), bellyMat);
+                snout.position.set(0, 0.96, 1.04);
+                const nose = new THREE.Mesh(new THREE.SphereGeometry(0.06, 8, 8), darkMat);
+                nose.position.set(0, 1.02, 1.16);
+
+                const earL = new THREE.Mesh(new THREE.ConeGeometry(0.13, 0.28, 4), furMat);
+                earL.position.set(0.18, 1.42, 0.68);
+                const earR = new THREE.Mesh(new THREE.ConeGeometry(0.13, 0.28, 4), furMat);
+                earR.position.set(-0.18, 1.42, 0.68);
+
+                // Mata
+                [-0.14, 0.14].forEach(x => {
+                    const eye = new THREE.Mesh(new THREE.SphereGeometry(0.055, 8, 8), darkMat);
+                    eye.position.set(x, 1.12, 0.99);
+                    group.add(eye);
+                });
+
+                group.add(torso, chest, head, snout, nose, earL, earR);
+
+                // Ekor Bergoyang
+                const tailPivot = new THREE.Group();
+                tailPivot.position.set(0, 0.85, -0.62);
+                const tailMesh = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.08, 0.68, 8), furMat);
+                tailMesh.position.set(0, 0.28, -0.15);
+                tailMesh.rotation.x = -0.45;
+                tailPivot.add(tailMesh);
+                group.add(tailPivot);
+
+                // 4 Kaki Berjalan
+                const legCoords = [
+                    { x: 0.2, z: 0.42, phase: 0 },
+                    { x: -0.2, z: 0.42, phase: Math.PI },
+                    { x: 0.2, z: -0.42, phase: Math.PI },
+                    { x: -0.2, z: -0.42, phase: 0 }
+                ];
+                const legs = legCoords.map(c => {
+                    const pivot = new THREE.Group();
+                    pivot.position.set(c.x, 0.48, c.z);
+                    const legMesh = new THREE.Mesh(new THREE.BoxGeometry(0.16, 0.48, 0.18), furMat);
+                    legMesh.position.y = -0.24;
+                    pivot.add(legMesh);
+                    group.add(pivot);
+                    return { pivot, phase: c.phase };
+                });
+
+                let t = 0;
+                group.userData.animFn = (dt) => {
+                    t += dt * 5.0;
+                    tailPivot.rotation.z = Math.sin(t * 1.8) * 0.55;
+                    legs.forEach(l => {
+                        l.pivot.rotation.x = Math.sin(t + l.phase) * 0.42;
+                    });
+                };
+                return group;
+            },
+
+            gajah(colorHex = '#64748b', accentHex = '#f8fafc') {
+                const group = new THREE.Group();
+                const skinMat = createMat(colorHex, { roughness: 0.85 });
+                const tuskMat = createMat(accentHex, { roughness: 0.3 });
+
+                // Badan Besar Bervolume
+                const body = new THREE.Mesh(new THREE.BoxGeometry(1.75, 1.55, 2.55), skinMat);
+                body.position.set(0, 1.65, -0.1);
+
+                // Kepala & Telinga Lebar
+                const head = new THREE.Mesh(new THREE.BoxGeometry(1.35, 1.35, 1.25), skinMat);
+                head.position.set(0, 2.05, 1.45);
+
+                const earL = new THREE.Mesh(new THREE.BoxGeometry(0.14, 1.05, 0.85), skinMat);
+                earL.position.set(0.75, 2.1, 1.25);
+                earL.rotation.y = -0.35;
+                const earR = new THREE.Mesh(new THREE.BoxGeometry(0.14, 1.05, 0.85), skinMat);
+                earR.position.set(-0.75, 2.1, 1.25);
+                earR.rotation.y = 0.35;
+
+                // Gading Putih Melengkung
+                [-0.38, 0.38].forEach(x => {
+                    const tusk = new THREE.Mesh(new THREE.ConeGeometry(0.09, 0.85, 8), tuskMat);
+                    tusk.position.set(x, 1.55, 2.18);
+                    tusk.rotation.x = Math.PI / 2 - 0.35;
+                    group.add(tusk);
+                });
+
+                group.add(body, head, earL, earR);
+
+                // Belalai Artikulasi
+                const trunkPivot = new THREE.Group();
+                trunkPivot.position.set(0, 1.75, 2.05);
+                const trunkUpper = new THREE.Mesh(new THREE.CylinderGeometry(0.24, 0.18, 0.95, 10), skinMat);
+                trunkUpper.position.set(0, -0.42, 0.18);
+                trunkUpper.rotation.x = -0.3;
+                const trunkLower = new THREE.Mesh(new THREE.CylinderGeometry(0.18, 0.14, 0.75, 10), skinMat);
+                trunkLower.position.set(0, -1.05, 0.38);
+                trunkLower.rotation.x = -0.6;
+                trunkPivot.add(trunkUpper, trunkLower);
+                group.add(trunkPivot);
+
+                // 4 Kaki Pilar
+                const legDefs = [
+                    { x: 0.55, z: 0.75, phase: 0 },
+                    { x: -0.55, z: 0.75, phase: Math.PI },
+                    { x: 0.55, z: -0.95, phase: Math.PI },
+                    { x: -0.55, z: -0.95, phase: 0 }
+                ];
+                const legs = legDefs.map(d => {
+                    const p = new THREE.Group();
+                    p.position.set(d.x, 1.05, d.z);
+                    const m = new THREE.Mesh(new THREE.CylinderGeometry(0.26, 0.28, 1.05, 10), skinMat);
+                    m.position.y = -0.525;
+                    p.add(m);
+                    group.add(p);
+                    return { pivot: p, phase: d.phase };
+                });
+
+                let t = 0;
+                group.userData.animFn = (dt) => {
+                    t += dt * 3.2;
+                    trunkPivot.rotation.x = Math.sin(t) * 0.28;
+                    earL.rotation.y = -0.35 + Math.sin(t * 1.5) * 0.18;
+                    earR.rotation.y = 0.35 - Math.sin(t * 1.5) * 0.18;
+                    legs.forEach(l => {
+                        l.pivot.rotation.x = Math.sin(t + l.phase) * 0.26;
+                    });
+                };
+                return group;
+            },
+
+            ikan_koi(colorHex = '#ef4444', accentHex = '#f8fafc') {
+                const group = new THREE.Group();
+                const primaryMat = createMat(colorHex, { roughness: 0.3 });
+                const accentMat = createMat(accentHex, { roughness: 0.35 });
+
+                // Segmen Tubuh Ikan (Untuk gerakan meliuk sinusoidal)
+                const headSeg = new THREE.Mesh(new THREE.SphereGeometry(0.42, 12, 12), primaryMat);
+                headSeg.scale.set(0.85, 1.05, 1.35);
+                headSeg.position.set(0, 1.1, 0.55);
+
+                const midSeg = new THREE.Mesh(new THREE.SphereGeometry(0.45, 12, 12), accentMat);
+                midSeg.scale.set(0.82, 1.05, 1.4);
+                midSeg.position.set(0, 1.1, -0.05);
+
+                const dorsalFin = new THREE.Mesh(new THREE.BoxGeometry(0.06, 0.38, 0.75), primaryMat);
+                dorsalFin.position.set(0, 1.55, -0.1);
+                dorsalFin.rotation.x = -0.25;
+
+                // Sirip Samping
+                const finL = new THREE.Mesh(new THREE.BoxGeometry(0.55, 0.05, 0.32), accentMat);
+                finL.position.set(0.45, 0.92, 0.35);
+                finL.rotation.z = -0.35;
+                const finR = new THREE.Mesh(new THREE.BoxGeometry(0.55, 0.05, 0.32), accentMat);
+                finR.position.set(-0.45, 0.92, 0.35);
+                finR.rotation.z = 0.35;
+
+                group.add(headSeg, midSeg, dorsalFin, finL, finR);
+
+                // Ekor Artikulasi
+                const tailPivot = new THREE.Group();
+                tailPivot.position.set(0, 1.1, -0.55);
+                const rearBody = new THREE.Mesh(new THREE.ConeGeometry(0.32, 0.65, 10), primaryMat);
+                rearBody.rotation.x = -Math.PI / 2;
+                rearBody.position.z = -0.28;
+
+                const caudalFin = new THREE.Mesh(new THREE.BoxGeometry(0.06, 0.85, 0.58), accentMat);
+                caudalFin.position.set(0, 0, -0.72);
+                tailPivot.add(rearBody, caudalFin);
+                group.add(tailPivot);
+
+                let t = 0;
+                group.userData.animFn = (dt) => {
+                    t += dt * 6.5;
+                    group.rotation.y = Math.sin(t) * 0.14;
+                    tailPivot.rotation.y = Math.sin(t - 0.8) * 0.48;
+                    finL.rotation.z = -0.35 + Math.sin(t) * 0.2;
+                    finR.rotation.z = 0.35 - Math.sin(t) * 0.2;
+                };
+                return group;
+            },
+
+            kura_kura(colorHex = '#15803d', accentHex = '#eab308') {
+                const group = new THREE.Group();
+                const shellMat = createMat(colorHex, { roughness: 0.6 });
+                const rimMat = createMat(accentHex, { roughness: 0.5 });
+                const skinMat = createMat('#84cc16', { roughness: 0.75 });
+
+                // Tempurung & Tepian
+                const shellRim = new THREE.Mesh(new THREE.CylinderGeometry(0.95, 1.02, 0.22, 8), rimMat);
+                shellRim.scale.set(0.88, 1, 1.18);
+                shellRim.position.set(0, 0.45, 0);
+
+                const shellDome = new THREE.Mesh(new THREE.SphereGeometry(0.92, 8, 6, 0, Math.PI * 2, 0, Math.PI / 2), shellMat);
+                shellDome.scale.set(0.86, 0.72, 1.15);
+                shellDome.position.set(0, 0.52, 0);
+
+                // Kepala & Leher
+                const headGroup = new THREE.Group();
+                headGroup.position.set(0, 0.45, 1.05);
+                const neck = new THREE.Mesh(new THREE.CylinderGeometry(0.16, 0.18, 0.45, 8), skinMat);
+                neck.rotation.x = Math.PI / 2 - 0.25;
+                neck.position.set(0, 0.05, 0.15);
+                const head = new THREE.Mesh(new THREE.SphereGeometry(0.24, 10, 10), skinMat);
+                head.position.set(0, 0.14, 0.42);
+                headGroup.add(neck, head);
+
+                group.add(shellRim, shellDome, headGroup);
+
+                // 4 Kaki Pendek
+                const legDefs = [
+                    { x: 0.62, z: 0.65, phase: 0 },
+                    { x: -0.62, z: 0.65, phase: Math.PI },
+                    { x: 0.62, z: -0.65, phase: Math.PI },
+                    { x: -0.62, z: -0.65, phase: 0 }
+                ];
+                const legs = legDefs.map(d => {
+                    const p = new THREE.Group();
+                    p.position.set(d.x, 0.35, d.z);
+                    const m = new THREE.Mesh(new THREE.CylinderGeometry(0.16, 0.18, 0.36, 8), skinMat);
+                    m.position.y = -0.18;
+                    p.add(m);
+                    group.add(p);
+                    return { pivot: p, phase: d.phase };
+                });
+
+                let t = 0;
+                group.userData.animFn = (dt) => {
+                    t += dt * 2.5;
+                    headGroup.position.z = 1.0 + Math.sin(t) * 0.08;
+                    legs.forEach(l => {
+                        l.pivot.rotation.x = Math.sin(t + l.phase) * 0.3;
+                    });
+                };
+                return group;
+            },
+
+            trex(colorHex = '#16a34a', accentHex = '#bbf7d0') {
+                const group = new THREE.Group();
+                const scaleMat = createMat(colorHex, { roughness: 0.75 });
+                const bellyMat = createMat(accentHex, { roughness: 0.7 });
+                const toothMat = createMat('#f8fafc', { roughness: 0.2 });
+                const eyeMat = createMat('#facc15', { emissive: '#eab308', emissiveIntensity: 0.5 });
+
+                // Badan Kekar & Perut
+                const torso = new THREE.Mesh(new THREE.BoxGeometry(1.45, 1.55, 2.35), scaleMat);
+                torso.position.set(0, 2.15, 0);
+                torso.rotation.x = -0.22;
+                const belly = new THREE.Mesh(new THREE.BoxGeometry(1.25, 1.25, 1.9), bellyMat);
+                belly.position.set(0, 1.95, 0.15);
+                belly.rotation.x = -0.22;
+                group.add(torso, belly);
+
+                // Kepala Besar & Rahang Bergigi
+                const headPivot = new THREE.Group();
+                headPivot.position.set(0, 2.85, 1.25);
+
+                const upperJaw = new THREE.Mesh(new THREE.BoxGeometry(1.15, 0.78, 1.65), scaleMat);
+                upperJaw.position.set(0, 0.25, 0.65);
+
+                const jawPivot = new THREE.Group();
+                jawPivot.position.set(0, -0.12, 0.15);
+                const lowerJaw = new THREE.Mesh(new THREE.BoxGeometry(0.95, 0.32, 1.45), bellyMat);
+                lowerJaw.position.set(0, -0.1, 0.55);
+                jawPivot.add(lowerJaw);
+
+                // Gigi Tajam Atas
+                [-0.42, 0.42].forEach(x => {
+                    for (let z = 0.55; z <= 1.3; z += 0.25) {
+                        const tooth = new THREE.Mesh(new THREE.ConeGeometry(0.06, 0.16, 4), toothMat);
+                        tooth.rotation.x = Math.PI;
+                        tooth.position.set(x, -0.2, z);
+                        headPivot.add(tooth);
+                    }
+                    const eye = new THREE.Mesh(new THREE.BoxGeometry(0.1, 0.16, 0.2), eyeMat);
+                    eye.position.set(x * 1.32, 0.42, 0.35);
+                    headPivot.add(eye);
+                });
+
+                headPivot.add(upperJaw, jawPivot);
+                group.add(headPivot);
+
+                // Tangan Kecil Khas T-Rex
+                [-0.78, 0.78].forEach(x => {
+                    const arm = new THREE.Mesh(new THREE.BoxGeometry(0.22, 0.22, 0.62), scaleMat);
+                    arm.position.set(x, 2.15, 1.15);
+                    arm.rotation.x = 0.45;
+                    group.add(arm);
+                });
+
+                // Ekor Panjang Berayun (2 Segmen)
+                const tailPivot1 = new THREE.Group();
+                tailPivot1.position.set(0, 2.25, -1.1);
+                const tailSeg1 = new THREE.Mesh(new THREE.BoxGeometry(1.05, 1.05, 1.65), scaleMat);
+                tailSeg1.position.set(0, -0.08, -0.75);
+                tailPivot1.add(tailSeg1);
+
+                const tailPivot2 = new THREE.Group();
+                tailPivot2.position.set(0, -0.12, -1.55);
+                const tailSeg2 = new THREE.Mesh(new THREE.ConeGeometry(0.55, 2.1, 6), scaleMat);
+                tailSeg2.rotation.x = -Math.PI / 2;
+                tailSeg2.position.set(0, 0, -1.0);
+                tailPivot2.add(tailSeg2);
+                tailPivot1.add(tailPivot2);
+                group.add(tailPivot1);
+
+                // Kaki Belakang Kekar
+                const buildDinoLeg = (x) => {
+                    const pivot = new THREE.Group();
+                    pivot.position.set(x, 1.65, -0.15);
+                    const thigh = new THREE.Mesh(new THREE.BoxGeometry(0.55, 0.95, 0.72), scaleMat);
+                    thigh.position.y = -0.38;
+                    const shin = new THREE.Mesh(new THREE.BoxGeometry(0.36, 0.85, 0.42), scaleMat);
+                    shin.position.set(0, -1.15, -0.1);
+                    const foot = new THREE.Mesh(new THREE.BoxGeometry(0.52, 0.22, 0.78), scaleMat);
+                    foot.position.set(0, -1.54, 0.12);
+                    pivot.add(thigh, shin, foot);
+                    group.add(pivot);
+                    return pivot;
+                };
+                const legL = buildDinoLeg(0.68);
+                const legR = buildDinoLeg(-0.68);
+
+                let t = 0;
+                group.userData.animFn = (dt) => {
+                    t += dt * 3.8;
+                    legL.rotation.x = Math.sin(t) * 0.38;
+                    legR.rotation.x = -Math.sin(t) * 0.38;
+                    tailPivot1.rotation.y = Math.sin(t) * 0.25;
+                    tailPivot2.rotation.y = Math.sin(t - 0.7) * 0.32;
+                    jawPivot.rotation.x = (Math.sin(t * 0.8) + 1) * 0.14;
+                    headPivot.position.y = 2.85 + Math.abs(Math.sin(t)) * 0.12;
+                };
+                return group;
+            },
+
+            brachiosaurus(colorHex = '#0d9488', accentHex = '#99f6e4') {
+                const group = new THREE.Group();
+                const skinMat = createMat(colorHex, { roughness: 0.75 });
+                const spotMat = createMat(accentHex, { roughness: 0.65 });
+
+                // Badan Raksasa Miring ke Depan
+                const body = new THREE.Mesh(new THREE.BoxGeometry(1.85, 1.85, 3.1), skinMat);
+                body.position.set(0, 2.35, -0.1);
+                body.rotation.x = -0.18;
+                const ridge = new THREE.Mesh(new THREE.BoxGeometry(0.65, 0.3, 2.6), spotMat);
+                ridge.position.set(0, 3.32, -0.1);
+                ridge.rotation.x = -0.18;
+                group.add(body, ridge);
+
+                // Leher Sangat Panjang & Kepala
+                const neckPivot = new THREE.Group();
+                neckPivot.position.set(0, 2.95, 1.25);
+                const neck = new THREE.Mesh(new THREE.CylinderGeometry(0.38, 0.65, 3.6, 10), skinMat);
+                neck.position.set(0, 1.65, 0.55);
+                neck.rotation.x = 0.32;
+                const head = new THREE.Mesh(new THREE.BoxGeometry(0.68, 0.58, 0.95), skinMat);
+                head.position.set(0, 3.45, 1.25);
+                const crest = new THREE.Mesh(new THREE.BoxGeometry(0.32, 0.32, 0.45), spotMat);
+                crest.position.set(0, 3.82, 1.1);
+                neckPivot.add(neck, head, crest);
+                group.add(neckPivot);
+
+                // Ekor Panjang
+                const tailPivot = new THREE.Group();
+                tailPivot.position.set(0, 2.1, -1.55);
+                const tail = new THREE.Mesh(new THREE.ConeGeometry(0.65, 3.4, 8), skinMat);
+                tail.rotation.x = -Math.PI / 2 - 0.15;
+                tail.position.set(0, -0.25, -1.65);
+                tailPivot.add(tail);
+                group.add(tailPivot);
+
+                // 4 Kaki Pilar Tinggi (Depan lebih tinggi dari belakang)
+                const legDefs = [
+                    { x: 0.65, z: 0.95, h: 1.85, phase: 0 },
+                    { x: -0.65, z: 0.95, h: 1.85, phase: Math.PI },
+                    { x: 0.65, z: -1.15, h: 1.55, phase: Math.PI },
+                    { x: -0.65, z: -1.15, h: 1.55, phase: 0 }
+                ];
+                const legs = legDefs.map(d => {
+                    const p = new THREE.Group();
+                    p.position.set(d.x, d.h, d.z);
+                    const m = new THREE.Mesh(new THREE.CylinderGeometry(0.32, 0.36, d.h, 10), skinMat);
+                    m.position.y = -d.h / 2;
+                    p.add(m);
+                    group.add(p);
+                    return { pivot: p, phase: d.phase };
+                });
+
+                let t = 0;
+                group.userData.animFn = (dt) => {
+                    t += dt * 2.6;
+                    neckPivot.rotation.x = Math.sin(t) * 0.12;
+                    tailPivot.rotation.y = Math.sin(t) * 0.24;
+                    legs.forEach(l => {
+                        l.pivot.rotation.x = Math.sin(t + l.phase) * 0.22;
+                    });
+                };
+                return group;
+            },
+
+            triceratops(colorHex = '#b45309', accentHex = '#fef08a') {
+                const group = new THREE.Group();
+                const skinMat = createMat(colorHex, { roughness: 0.75 });
+                const hornMat = createMat(accentHex, { roughness: 0.3 });
+
+                // Badan Kokoh
+                const body = new THREE.Mesh(new THREE.BoxGeometry(1.65, 1.35, 2.55), skinMat);
+                body.position.set(0, 1.35, -0.1);
+
+                // Kepala, Perisai Leher (Frill) & 3 Tanduk
+                const headPivot = new THREE.Group();
+                headPivot.position.set(0, 1.45, 1.25);
+
+                const frill = new THREE.Mesh(new THREE.CylinderGeometry(1.05, 1.05, 0.18, 12), skinMat);
+                frill.rotation.x = Math.PI / 2 - 0.28;
+                frill.position.set(0, 0.45, 0.1);
+
+                const skull = new THREE.Mesh(new THREE.BoxGeometry(1.05, 0.85, 1.15), skinMat);
+                skull.position.set(0, 0.05, 0.55);
+
+                // 2 Tanduk Alis Panjang + 1 Tanduk Hidung
+                [-0.32, 0.32].forEach(x => {
+                    const horn = new THREE.Mesh(new THREE.ConeGeometry(0.11, 1.15, 8), hornMat);
+                    horn.rotation.x = Math.PI / 2 - 0.25;
+                    horn.position.set(x, 0.45, 1.35);
+                    headPivot.add(horn);
+                });
+                const noseHorn = new THREE.Mesh(new THREE.ConeGeometry(0.09, 0.45, 8), hornMat);
+                noseHorn.position.set(0, 0.48, 1.05);
+
+                headPivot.add(frill, skull, noseHorn);
+                group.add(body, headPivot);
+
+                // Ekor
+                const tailPivot = new THREE.Group();
+                tailPivot.position.set(0, 1.35, -1.35);
+                const tail = new THREE.Mesh(new THREE.ConeGeometry(0.45, 1.75, 8), skinMat);
+                tail.rotation.x = -Math.PI / 2 - 0.2;
+                tail.position.set(0, -0.15, -0.85);
+                tailPivot.add(tail);
+                group.add(tailPivot);
+
+                // 4 Kaki Kokoh
+                const legDefs = [
+                    { x: 0.58, z: 0.8, phase: 0 },
+                    { x: -0.58, z: 0.8, phase: Math.PI },
+                    { x: 0.58, z: -0.9, phase: Math.PI },
+                    { x: -0.58, z: -0.9, phase: 0 }
+                ];
+                const legs = legDefs.map(d => {
+                    const p = new THREE.Group();
+                    p.position.set(d.x, 0.85, d.z);
+                    const m = new THREE.Mesh(new THREE.BoxGeometry(0.38, 0.85, 0.42), skinMat);
+                    m.position.y = -0.425;
+                    p.add(m);
+                    group.add(p);
+                    return { pivot: p, phase: d.phase };
+                });
+
+                let t = 0;
+                group.userData.animFn = (dt) => {
+                    t += dt * 3.4;
+                    headPivot.rotation.y = Math.sin(t * 0.7) * 0.16;
+                    tailPivot.rotation.y = Math.sin(t) * 0.25;
+                    legs.forEach(l => {
+                        l.pivot.rotation.x = Math.sin(t + l.phase) * 0.28;
+                    });
+                };
+                return group;
+            },
+
+            // --- POHON & ALAM ---
+            pohon_rindang(colorHex = '#16a34a', accentHex = '#22c55e') {
+                const group = new THREE.Group();
+                const trunkMat = createMat('#78350f', { roughness: 0.9 });
+                const leafMat1 = createMat(colorHex, { roughness: 0.8 });
+                const leafMat2 = createMat(accentHex, { roughness: 0.8 });
+
+                const trunk = new THREE.Mesh(new THREE.CylinderGeometry(0.28, 0.48, 2.4, 8), trunkMat);
+                trunk.position.y = 1.2;
+                group.add(trunk);
+
+                const crownGroup = new THREE.Group();
+                const c1 = new THREE.Mesh(new THREE.DodecahedronGeometry(1.55, 1), leafMat1);
+                c1.position.set(0, 3.1, 0);
+                const c2 = new THREE.Mesh(new THREE.DodecahedronGeometry(1.15, 1), leafMat2);
+                c2.position.set(0.85, 2.75, 0.55);
+                const c3 = new THREE.Mesh(new THREE.DodecahedronGeometry(1.1, 1), leafMat2);
+                c3.position.set(-0.8, 2.85, -0.45);
+                const c4 = new THREE.Mesh(new THREE.DodecahedronGeometry(0.95, 1), leafMat1);
+                c4.position.set(0, 4.1, 0);
+                crownGroup.add(c1, c2, c3, c4);
+                group.add(crownGroup);
+
+                let t = 0;
+                group.userData.animFn = (dt) => {
+                    t += dt * 1.8;
+                    crownGroup.rotation.z = Math.sin(t) * 0.025;
+                };
+                return group;
+            },
+
+            pohon_beringin(colorHex = '#15803d', accentHex = '#166534') {
+                const group = new THREE.Group();
+                const barkMat = createMat('#57534e', { roughness: 0.92 });
+                const leafMat1 = createMat(colorHex, { roughness: 0.82 });
+                const leafMat2 = createMat(accentHex, { roughness: 0.85 });
+
+                // Batang Utama Lebar & Akar Banir
+                const mainTrunk = new THREE.Mesh(new THREE.CylinderGeometry(0.55, 0.95, 2.6, 10), barkMat);
+                mainTrunk.position.y = 1.3;
+                group.add(mainTrunk);
+
+                for (let i = 0; i < 5; i++) {
+                    const ang = (i * Math.PI * 2) / 5;
+                    const root = new THREE.Mesh(new THREE.BoxGeometry(0.25, 1.2, 0.85), barkMat);
+                    root.position.set(Math.cos(ang) * 0.65, 0.55, Math.sin(ang) * 0.65);
+                    root.rotation.y = -ang;
+                    root.rotation.z = 0.25;
+                    group.add(root);
+                }
+
+                // Kanopi Raksasa Melebar
+                const canopyGroup = new THREE.Group();
+                const domes = [
+                    { r: 2.1, x: 0, y: 3.4, z: 0, m: leafMat1 },
+                    { r: 1.65, x: 1.5, y: 3.0, z: 0.8, m: leafMat2 },
+                    { r: 1.65, x: -1.5, y: 3.1, z: 0.6, m: leafMat2 },
+                    { r: 1.55, x: 0.4, y: 3.0, z: -1.5, m: leafMat1 },
+                    { r: 1.45, x: -1.1, y: 3.2, z: -1.1, m: leafMat2 },
+                    { r: 1.35, x: 0, y: 4.5, z: 0, m: leafMat1 }
+                ];
+                domes.forEach(d => {
+                    const mesh = new THREE.Mesh(new THREE.DodecahedronGeometry(d.r, 1), d.m);
+                    mesh.scale.set(1.15, 0.82, 1.15);
+                    mesh.position.set(d.x, d.y, d.z);
+                    canopyGroup.add(mesh);
+                });
+
+                // Sulur Akar Gantung
+                const hangingRoots = [];
+                for (let i = 0; i < 12; i++) {
+                    const ang = (i * Math.PI * 2) / 12;
+                    const rad = 1.4 + (i % 3) * 0.45;
+                    const h = 1.4 + (i % 2) * 0.65;
+                    const vine = new THREE.Mesh(new THREE.CylinderGeometry(0.035, 0.045, h, 6), barkMat);
+                    vine.position.set(Math.cos(ang) * rad, 2.6 - h / 2, Math.sin(ang) * rad);
+                    canopyGroup.add(vine);
+                    hangingRoots.push({ mesh: vine, phase: i });
+                }
+                group.add(canopyGroup);
+
+                let t = 0;
+                group.userData.animFn = (dt) => {
+                    t += dt * 1.5;
+                    hangingRoots.forEach(hr => {
+                        hr.mesh.rotation.z = Math.sin(t + hr.phase) * 0.06;
+                    });
+                };
+                return group;
+            },
+
+            pohon_sakura(colorHex = '#f472b6', accentHex = '#fbcfe8') {
+                const group = new THREE.Group();
+                const trunkMat = createMat('#44403c', { roughness: 0.88 });
+                const blossomMat1 = createMat(colorHex, { roughness: 0.65 });
+                const blossomMat2 = createMat(accentHex, { roughness: 0.6 });
+
+                // Batang Utama & Cabang Miring Artistik
+                const trunk = new THREE.Mesh(new THREE.CylinderGeometry(0.24, 0.42, 2.2, 8), trunkMat);
+                trunk.position.set(-0.1, 1.1, 0);
+                trunk.rotation.z = -0.08;
+
+                const branch1 = new THREE.Mesh(new THREE.CylinderGeometry(0.14, 0.22, 1.6, 8), trunkMat);
+                branch1.position.set(0.55, 2.35, 0.2);
+                branch1.rotation.z = -0.55;
+
+                const branch2 = new THREE.Mesh(new THREE.CylinderGeometry(0.12, 0.2, 1.5, 8), trunkMat);
+                branch2.position.set(-0.65, 2.25, -0.2);
+                branch2.rotation.z = 0.52;
+                group.add(trunk, branch1, branch2);
+
+                // Mahkota Bunga Sakura
+                const blossoms = [
+                    { r: 1.45, x: 0.1, y: 3.3, z: 0, m: blossomMat1 },
+                    { r: 1.25, x: 1.15, y: 2.95, z: 0.35, m: blossomMat2 },
+                    { r: 1.2, x: -1.1, y: 2.85, z: -0.3, m: blossomMat2 },
+                    { r: 1.05, x: 0.2, y: 3.1, z: -0.95, m: blossomMat1 },
+                    { r: 0.95, x: -0.2, y: 4.1, z: 0.2, m: blossomMat2 }
+                ];
+                blossoms.forEach(b => {
+                    const dome = new THREE.Mesh(new THREE.DodecahedronGeometry(b.r, 1), b.m);
+                    dome.scale.set(1.1, 0.85, 1.1);
+                    dome.position.set(b.x, b.y, b.z);
+                    group.add(dome);
+                });
+
+                // Kelopak Gugur Melayang
+                const petals = [];
+                for (let i = 0; i < 10; i++) {
+                    const p = new THREE.Mesh(new THREE.BoxGeometry(0.12, 0.03, 0.12), blossomMat2);
+                    const baseX = (Math.random() - 0.5) * 3.2;
+                    const baseZ = (Math.random() - 0.5) * 3.2;
+                    const startY = 0.5 + Math.random() * 2.5;
+                    p.position.set(baseX, startY, baseZ);
+                    group.add(p);
+                    petals.push({ mesh: p, baseX, baseZ, offset: i * 0.7 });
+                }
+
+                let t = 0;
+                group.userData.animFn = (dt) => {
+                    t += dt * 1.4;
+                    petals.forEach(pt => {
+                        const cycle = (t + pt.offset) % 3;
+                        pt.mesh.position.y = 3.0 - cycle * 0.95;
+                        pt.mesh.position.x = pt.baseX + Math.sin(t * 2 + pt.offset) * 0.35;
+                        pt.mesh.rotation.x += dt * 2.5;
+                        pt.mesh.rotation.z += dt * 2.0;
+                    });
+                };
+                return group;
+            },
+
+            pohon_pinus(colorHex = '#15803d', accentHex = '#166534') {
+                const group = new THREE.Group();
+                const trunkMat = createMat('#713f12');
+                const pineMat1 = createMat(colorHex);
+                const pineMat2 = createMat(accentHex);
+
+                const trunk = new THREE.Mesh(new THREE.CylinderGeometry(0.24, 0.36, 1.8, 8), trunkMat);
+                trunk.position.y = 0.9;
+                group.add(trunk);
+
+                const tiers = [
+                    { r: 1.65, h: 1.9, y: 2.1, m: pineMat2 },
+                    { r: 1.25, h: 1.7, y: 3.2, m: pineMat1 },
+                    { r: 0.85, h: 1.5, y: 4.2, m: pineMat2 }
+                ];
+                tiers.forEach(t => {
+                    const cone = new THREE.Mesh(new THREE.ConeGeometry(t.r, t.h, 8), t.m);
+                    cone.position.y = t.y;
+                    group.add(cone);
+                });
+                return group;
+            },
+
+            pohon_kelapa(colorHex = '#16a34a', accentHex = '#65a30d') {
+                const group = new THREE.Group();
+                const trunkMat = createMat('#92400e');
+                const leafMat1 = createMat(colorHex);
+                const leafMat2 = createMat(accentHex);
+                const nutMat = createMat('#451a03');
+
+                // Segmen batang melengkung
+                for (let i = 0; i < 6; i++) {
+                    const seg = new THREE.Mesh(new THREE.CylinderGeometry(0.22 - i * 0.015, 0.26 - i * 0.015, 0.85, 8), trunkMat);
+                    seg.position.set(Math.sin(i * 0.16) * 0.45, 0.4 + i * 0.78, 0);
+                    seg.rotation.z = -i * 0.06;
+                    group.add(seg);
+                }
+
+                const topX = Math.sin(5 * 0.16) * 0.45;
+                const topY = 4.65;
+
+                // Buah Kelapa
+                for (let a = 0; a < 4; a++) {
+                    const ang = (a * Math.PI) / 2;
+                    const nut = new THREE.Mesh(new THREE.SphereGeometry(0.18, 8, 8), nutMat);
+                    nut.position.set(topX + Math.cos(ang) * 0.25, topY - 0.15, Math.sin(ang) * 0.25);
+                    group.add(nut);
+                }
+
+                // Pelepah Daun
+                const crownPivot = new THREE.Group();
+                crownPivot.position.set(topX, topY + 0.1, 0);
+                for (let i = 0; i < 7; i++) {
+                    const angle = (i * Math.PI * 2) / 7;
+                    const frond = new THREE.Mesh(new THREE.BoxGeometry(0.45, 0.08, 2.2), i % 2 === 0 ? leafMat1 : leafMat2);
+                    frond.position.set(Math.sin(angle) * 1.0, 0, Math.cos(angle) * 1.0);
+                    frond.rotation.y = angle;
+                    frond.rotation.x = 0.35;
+                    crownPivot.add(frond);
+                }
+                group.add(crownPivot);
+
+                let t = 0;
+                group.userData.animFn = (dt) => {
+                    t += dt * 2.0;
+                    crownPivot.rotation.z = Math.sin(t) * 0.045;
+                };
+                return group;
+            },
+
+            pohon_bambu(colorHex = '#22c55e', accentHex = '#84cc16') {
+                const group = new THREE.Group();
+                const stalkMat = createMat(accentHex, { roughness: 0.45 });
+                const nodeMat = createMat('#3f6212', { roughness: 0.7 });
+                const leafMat = createMat(colorHex, { roughness: 0.65 });
+
+                const stalks = [];
+                const configs = [
+                    { x: -0.45, z: -0.35, h: 4.8, r: 0.13, tilt: -0.04 },
+                    { x: 0.45, z: -0.25, h: 4.4, r: 0.12, tilt: 0.05 },
+                    { x: -0.15, z: 0.45, h: 5.2, r: 0.14, tilt: 0.03 },
+                    { x: 0.55, z: 0.4, h: 3.9, r: 0.11, tilt: 0.07 },
+                    { x: -0.65, z: 0.25, h: 3.6, r: 0.10, tilt: -0.06 }
+                ];
+
+                configs.forEach((cfg, idx) => {
+                    const sPivot = new THREE.Group();
+                    sPivot.position.set(cfg.x, 0, cfg.z);
+                    sPivot.rotation.z = cfg.tilt;
+
+                    const segCount = 5;
+                    const segH = cfg.h / segCount;
+                    for (let i = 0; i < segCount; i++) {
+                        const seg = new THREE.Mesh(new THREE.CylinderGeometry(cfg.r, cfg.r * 1.04, segH - 0.04, 8), stalkMat);
+                        seg.position.y = i * segH + segH / 2;
+                        const ring = new THREE.Mesh(new THREE.TorusGeometry(cfg.r * 1.05, 0.02, 6, 10), nodeMat);
+                        ring.rotation.x = Math.PI / 2;
+                        ring.position.y = (i + 1) * segH;
+                        sPivot.add(seg, ring);
+
+                        // Ranting daun di ruas atas
+                        if (i >= 2) {
+                            for (let b = 0; b < 3; b++) {
+                                const ang = (b * Math.PI * 2) / 3 + i;
+                                const leaf = new THREE.Mesh(new THREE.BoxGeometry(0.14, 0.02, 0.75), leafMat);
+                                leaf.position.set(Math.cos(ang) * 0.35, (i + 0.8) * segH, Math.sin(ang) * 0.35);
+                                leaf.rotation.y = -ang + Math.PI / 2;
+                                leaf.rotation.x = 0.35;
+                                sPivot.add(leaf);
+                            }
+                        }
+                    }
+                    group.add(sPivot);
+                    stalks.push({ pivot: sPivot, baseTilt: cfg.tilt, phase: idx });
+                });
+
+                let t = 0;
+                group.userData.animFn = (dt) => {
+                    t += dt * 2.2;
+                    stalks.forEach(s => {
+                        s.pivot.rotation.z = s.baseTilt + Math.sin(t + s.phase) * 0.04;
+                    });
+                };
+                return group;
+            },
+
+            kaktus_gurun(colorHex = '#16a34a', accentHex = '#f43f5e') {
+                const group = new THREE.Group();
+                const sandMat = createMat('#fde047', { roughness: 0.95 });
+                const cactusMat = createMat(colorHex, { roughness: 0.75 });
+                const flowerMat = createMat(accentHex, { roughness: 0.4 });
+
+                // Gundukan Pasir Gurun
+                const mound = new THREE.Mesh(new THREE.CylinderGeometry(1.4, 1.8, 0.25, 12), sandMat);
+                mound.position.y = 0.125;
+                group.add(mound);
+
+                // Batang Utama Kaktus
+                const mainStem = new THREE.Mesh(new THREE.CylinderGeometry(0.34, 0.38, 3.2, 8), cactusMat);
+                mainStem.position.y = 1.75;
+                const topCap = new THREE.Mesh(new THREE.SphereGeometry(0.34, 8, 8), cactusMat);
+                topCap.position.y = 3.35;
+
+                // Bunga di Puncak
+                const flower = new THREE.Mesh(new THREE.DodecahedronGeometry(0.22, 0), flowerMat);
+                flower.position.y = 3.72;
+                group.add(mainStem, topCap, flower);
+
+                // Lengan Kiri & Kanan
+                const buildArm = (dir, yPos, armH) => {
+                    const hBar = new THREE.Mesh(new THREE.CylinderGeometry(0.22, 0.24, 0.85, 8), cactusMat);
+                    hBar.rotation.z = Math.PI / 2;
+                    hBar.position.set(dir * 0.55, yPos, 0);
+                    const vBar = new THREE.Mesh(new THREE.CylinderGeometry(0.22, 0.22, armH, 8), cactusMat);
+                    vBar.position.set(dir * 0.92, yPos + armH / 2 - 0.1, 0);
+                    const cap = new THREE.Mesh(new THREE.SphereGeometry(0.22, 8, 8), cactusMat);
+                    cap.position.set(dir * 0.92, yPos + armH - 0.1, 0);
+                    group.add(hBar, vBar, cap);
+                };
+                buildArm(1, 1.75, 1.25);
+                buildArm(-1, 2.15, 1.05);
+
+                return group;
+            },
+
+            rumput_liar(colorHex = '#22c55e', accentHex = '#eab308') {
+                const group = new THREE.Group();
+                const soilMat = createMat('#3f6212', { roughness: 0.95 });
+                const grassMat1 = createMat(colorHex, { roughness: 0.75 });
+                const grassMat2 = createMat('#15803d', { roughness: 0.8 });
+                const reedMat = createMat(accentHex, { roughness: 0.65 });
+
+                // Alas Tanah Berumput
+                const patch = new THREE.Mesh(new THREE.CylinderGeometry(1.75, 1.9, 0.16, 12), soilMat);
+                patch.position.y = 0.08;
+                group.add(patch);
+
+                const blades = [];
+                // 32 Helai Rumput Beragam Tinggi & Kemiringan
+                for (let i = 0; i < 32; i++) {
+                    const ang = (i * 2.39996); // Golden angle distribution
+                    const rad = Math.sqrt(i / 32) * 1.45;
+                    const h = 0.75 + (i % 5) * 0.28;
+                    const isTallReed = i % 6 === 0;
+
+                    const pivot = new THREE.Group();
+                    pivot.position.set(Math.cos(ang) * rad, 0.15, Math.sin(ang) * rad);
+                    pivot.rotation.y = ang;
+                    const baseTilt = 0.12 + (rad / 1.5) * 0.22;
+                    pivot.rotation.x = baseTilt;
+
+                    const blade = new THREE.Mesh(
+                        new THREE.ConeGeometry(0.08, h, 4),
+                        isTallReed ? reedMat : (i % 2 === 0 ? grassMat1 : grassMat2)
+                    );
+                    blade.scale.set(1, 1, 0.35);
+                    blade.position.y = h / 2;
+                    pivot.add(blade);
+
+                    // Bulir Ilalang di Ujung
+                    if (isTallReed) {
+                        const plume = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.08, 0.38, 6), reedMat);
+                        plume.position.y = h + 0.12;
+                        pivot.add(plume);
+                    }
+
+                    group.add(pivot);
+                    blades.push({ pivot, baseTilt, phase: i * 0.4 });
+                }
+
+                let t = 0;
+                group.userData.animFn = (dt) => {
+                    t += dt * 2.8;
+                    blades.forEach(b => {
+                        b.pivot.rotation.x = b.baseTilt + Math.sin(t + b.phase) * 0.14;
+                    });
+                };
+                return group;
+            },
+
+            rumput_rawa(colorHex = '#16a34a', accentHex = '#f472b6') {
+                const group = new THREE.Group();
+                const waterMat = createMat('#0284c7', { roughness: 0.2, metalness: 0.3, transparent: true, opacity: 0.85 });
+                const padMat = createMat(colorHex, { roughness: 0.65 });
+                const flowerMat = createMat(accentHex, { roughness: 0.4 });
+                const cattailMat = createMat('#78350f', { roughness: 0.85 });
+
+                // Kolam Air Dangkal
+                const pond = new THREE.Mesh(new THREE.CylinderGeometry(1.95, 2.0, 0.14, 16), waterMat);
+                pond.position.y = 0.07;
+                group.add(pond);
+
+                // Daun Teratai & Bunga Teratai
+                const pads = [
+                    { x: 0.55, z: 0.55, r: 0.52, hasFlower: true },
+                    { x: -0.35, z: 0.85, r: 0.42, hasFlower: false },
+                    { x: 0.85, z: -0.35, r: 0.46, hasFlower: true },
+                    { x: -0.75, z: -0.55, r: 0.48, hasFlower: false }
+                ];
+                pads.forEach(p => {
+                    const pad = new THREE.Mesh(new THREE.CylinderGeometry(p.r, p.r, 0.04, 10), padMat);
+                    pad.position.set(p.x, 0.15, p.z);
+                    group.add(pad);
+
+                    if (p.hasFlower) {
+                        const lotus = new THREE.Mesh(new THREE.DodecahedronGeometry(0.22, 0), flowerMat);
+                        lotus.scale.set(1.1, 0.65, 1.1);
+                        lotus.position.set(p.x, 0.26, p.z);
+                        group.add(lotus);
+                    }
+                });
+
+                // Rumput Buluh Rawa (Cattails)
+                const reeds = [];
+                for (let i = 0; i < 10; i++) {
+                    const ang = -0.6 + i * 0.22;
+                    const rad = 1.15 + (i % 2) * 0.25;
+                    const h = 1.45 + (i % 3) * 0.35;
+
+                    const pivot = new THREE.Group();
+                    pivot.position.set(Math.cos(ang) * rad, 0.12, Math.sin(ang) * rad);
+
+                    const stalk = new THREE.Mesh(new THREE.CylinderGeometry(0.03, 0.04, h, 6), padMat);
+                    stalk.position.y = h / 2;
+                    pivot.add(stalk);
+
+                    if (i % 2 === 0) {
+                        const head = new THREE.Mesh(new THREE.CylinderGeometry(0.08, 0.08, 0.38, 8), cattailMat);
+                        head.position.y = h - 0.15;
+                        pivot.add(head);
+                    }
+                    group.add(pivot);
+                    reeds.push({ pivot, phase: i * 0.5 });
+                }
+
+                let t = 0;
+                group.userData.animFn = (dt) => {
+                    t += dt * 2.2;
+                    reeds.forEach(r => {
+                        r.pivot.rotation.z = Math.sin(t + r.phase) * 0.08;
+                    });
+                };
+                return group;
+            },
+
+            semak_batu(colorHex = '#22c55e', accentHex = '#f43f5e') {
+                const group = new THREE.Group();
+                const rockMat = createMat('#64748b', { roughness: 0.9 });
+                const bushMat = createMat(colorHex);
+                const flowerColors = [accentHex, '#facc15', '#a855f7'];
+
+                // Batu-batu
+                const r1 = new THREE.Mesh(new THREE.DodecahedronGeometry(0.75, 0), rockMat);
+                r1.position.set(-0.6, 0.45, 0.2);
+                const r2 = new THREE.Mesh(new THREE.DodecahedronGeometry(0.5, 0), rockMat);
+                r2.position.set(-1.15, 0.3, -0.25);
+                group.add(r1, r2);
+
+                // Semak, Rumput & Bunga
+                const b1 = new THREE.Mesh(new THREE.DodecahedronGeometry(0.85, 1), bushMat);
+                b1.position.set(0.55, 0.65, 0);
+                const b2 = new THREE.Mesh(new THREE.DodecahedronGeometry(0.6, 1), createMat('#16a34a'));
+                b2.position.set(0.1, 0.48, 0.65);
+                group.add(b1, b2);
+
+                // Helai rumput di sekitar batu
+                for (let i = 0; i < 8; i++) {
+                    const ang = (i * Math.PI * 2) / 8;
+                    const blade = new THREE.Mesh(new THREE.ConeGeometry(0.07, 0.65, 4), bushMat);
+                    blade.position.set(-0.6 + Math.cos(ang) * 0.85, 0.32, 0.2 + Math.sin(ang) * 0.85);
+                    blade.rotation.z = Math.cos(ang) * -0.25;
+                    group.add(blade);
+                }
+
+                flowerColors.forEach((fc, idx) => {
+                    const fl = new THREE.Mesh(new THREE.SphereGeometry(0.14, 6, 6), createMat(fc));
+                    fl.position.set(0.4 + idx * 0.25, 1.35 - idx * 0.1, 0.3 - idx * 0.2);
+                    group.add(fl);
+                });
+
+                return group;
+            },
+
+            // --- BANGUNAN & HUNIAN ---
+            rumah_modern(colorHex = '#f8fafc') {
+                const group = new THREE.Group();
+                const wallMat = createMat(colorHex);
+                const accentWall = createMat('#475569');
+                const roofMat = createMat('#1e293b');
+                const woodMat = createMat('#b45309');
+                const glassMat = createMat('#7dd3fc', { metalness: 0.5, roughness: 0.15 });
+
+                // Lantai Dasar & Teras
+                const base = new THREE.Mesh(new THREE.BoxGeometry(5.2, 0.25, 4.4), accentWall);
+                base.position.y = 0.125;
+                const floor1 = new THREE.Mesh(new THREE.BoxGeometry(4.4, 2.2, 3.6), wallMat);
+                floor1.position.set(0, 1.35, -0.1);
+                group.add(base, floor1);
+
+                // Lantai 2 Kantilever
+                const floor2 = new THREE.Mesh(new THREE.BoxGeometry(3.2, 2.0, 3.8), wallMat);
+                floor2.position.set(-0.6, 3.45, 0.1);
+                const woodPanel = new THREE.Mesh(new THREE.BoxGeometry(1.4, 1.9, 3.65), woodMat);
+                woodPanel.position.set(1.5, 3.4, -0.1);
+                group.add(floor2, woodPanel);
+
+                // Atap Miring Modern
+                const roof = new THREE.Mesh(new THREE.BoxGeometry(5.3, 0.24, 4.3), roofMat);
+                roof.position.set(0, 4.6, 0);
+                roof.rotation.z = -0.06;
+                group.add(roof);
+
+                // Pintu & Jendela Kaca
+                const door = new THREE.Mesh(new THREE.BoxGeometry(0.95, 1.75, 0.12), woodMat);
+                door.position.set(1.2, 1.12, 1.72);
+                const win1 = new THREE.Mesh(new THREE.BoxGeometry(1.8, 1.2, 0.12), glassMat);
+                win1.position.set(-0.8, 1.35, 1.72);
+                const win2 = new THREE.Mesh(new THREE.BoxGeometry(2.2, 1.15, 0.12), glassMat);
+                win2.position.set(-0.6, 3.45, 2.02);
+                group.add(door, win1, win2);
+
+                return group;
+            },
+
+            balai_pendopo() {
+                const group = new THREE.Group();
+                const stoneMat = createMat('#64748b');
+                const woodMat = createMat('#78350f');
+                const goldMat = createMat('#f59e0b', { metalness: 0.4 });
+                const tileRoofMat = createMat('#9a3412');
+
+                // Batur / Pondasi Bertingkat
+                const step1 = new THREE.Mesh(new THREE.BoxGeometry(6.8, 0.3, 6.8), stoneMat);
+                step1.position.y = 0.15;
+                const step2 = new THREE.Mesh(new THREE.BoxGeometry(6.2, 0.25, 6.2), createMat('#94a3b8'));
+                step2.position.y = 0.42;
+                group.add(step1, step2);
+
+                // 4 Sokoguru Utama (Tengah) & 8 Tiang Tepi
+                const innerPillars = [[-1.3, -1.3], [1.3, -1.3], [-1.3, 1.3], [1.3, 1.3]];
+                innerPillars.forEach(([x, z]) => {
+                    const p = new THREE.Mesh(new THREE.CylinderGeometry(0.16, 0.18, 2.8, 10), woodMat);
+                    p.position.set(x, 1.9, z);
+                    const base = new THREE.Mesh(new THREE.BoxGeometry(0.45, 0.25, 0.45), goldMat);
+                    base.position.set(x, 0.65, z);
+                    group.add(p, base);
+                });
+
+                const outerCoords = [
+                    [-2.6, -2.6], [0, -2.6], [2.6, -2.6],
+                    [-2.6, 0], [2.6, 0],
+                    [-2.6, 2.6], [0, 2.6], [2.6, 2.6]
+                ];
+                outerCoords.forEach(([x, z]) => {
+                    const p = new THREE.Mesh(new THREE.CylinderGeometry(0.12, 0.14, 2.2, 8), woodMat);
+                    p.position.set(x, 1.6, z);
+                    group.add(p);
+                });
+
+                // Atap Joglo Bertingkat (Lower & Upper Pyramid)
+                const lowerRoof = new THREE.Mesh(new THREE.ConeGeometry(4.9, 1.5, 4), tileRoofMat);
+                lowerRoof.rotation.y = Math.PI / 4;
+                lowerRoof.position.y = 3.35;
+
+                const upperRoof = new THREE.Mesh(new THREE.ConeGeometry(2.6, 1.6, 4), tileRoofMat);
+                upperRoof.rotation.y = Math.PI / 4;
+                upperRoof.position.y = 4.45;
+
+                const crown = new THREE.Mesh(new THREE.ConeGeometry(0.25, 0.6, 8), goldMat);
+                crown.position.y = 5.45;
+
+                group.add(lowerRoof, upperRoof, crown);
+                return group;
+            },
+
+            gedung_ruko(colorHex = '#3b82f6') {
+                const group = new THREE.Group();
+                const wallMat = createMat('#e2e8f0');
+                const accentMat = createMat(colorHex);
+                const glassMat = createMat('#38bdf8', { metalness: 0.5, roughness: 0.2 });
+                const darkMat = createMat('#334155');
+
+                // Struktur Utama 4 Lantai
+                const tower = new THREE.Mesh(new THREE.BoxGeometry(4.4, 7.6, 4.0), wallMat);
+                tower.position.y = 3.8;
+                const sideCore = new THREE.Mesh(new THREE.BoxGeometry(1.1, 8.1, 4.2), accentMat);
+                sideCore.position.set(-1.75, 4.05, 0);
+                group.add(tower, sideCore);
+
+                // Kanopi Pintu Masuk
+                const canopy = new THREE.Mesh(new THREE.BoxGeometry(3.2, 0.2, 1.2), accentMat);
+                canopy.position.set(0.5, 1.7, 2.3);
+                group.add(canopy);
+
+                // Kisi Jendela Tiap Lantai
+                for (let fl = 0; fl < 4; fl++) {
+                    const y = 1.1 + fl * 1.8;
+                    const winRow = new THREE.Mesh(new THREE.BoxGeometry(2.6, 0.95, 4.08), glassMat);
+                    winRow.position.set(0.55, y, 0);
+                    group.add(winRow);
+                }
+
+                // Unit AC & Pagar Atap
+                const roofBox = new THREE.Mesh(new THREE.BoxGeometry(1.4, 0.8, 1.2), darkMat);
+                roofBox.position.set(0.8, 8.0, -0.5);
+                group.add(roofBox);
+
+                return group;
+            },
+
+            gerbang_menara() {
+                const group = new THREE.Group();
+                const brickMat = createMat('#b91c1c');
+                const stoneMat = createMat('#cbd5e1');
+                const goldMat = createMat('#f59e0b', { metalness: 0.5 });
+
+                // Dua Pilar Kiri & Kanan
+                [-1.8, 1.8].forEach(x => {
+                    const base = new THREE.Mesh(new THREE.BoxGeometry(1.5, 0.8, 1.5), stoneMat);
+                    base.position.set(x, 0.4, 0);
+                    const shaft = new THREE.Mesh(new THREE.BoxGeometry(1.15, 3.2, 1.15), brickMat);
+                    shaft.position.set(x, 2.4, 0);
+                    const cap1 = new THREE.Mesh(new THREE.ConeGeometry(1.1, 0.9, 4), stoneMat);
+                    cap1.rotation.y = Math.PI / 4;
+                    cap1.position.set(x, 4.4, 0);
+                    const cap2 = new THREE.Mesh(new THREE.ConeGeometry(0.7, 0.8, 4), goldMat);
+                    cap2.rotation.y = Math.PI / 4;
+                    cap2.position.set(x, 5.1, 0);
+                    group.add(base, shaft, cap1, cap2);
+                });
+
+                // Palang Penghubung Atas (Kori)
+                const lintel = new THREE.Mesh(new THREE.BoxGeometry(3.2, 0.75, 0.95), brickMat);
+                lintel.position.set(0, 3.5, 0);
+                const centerRoof = new THREE.Mesh(new THREE.ConeGeometry(1.5, 1.2, 4), goldMat);
+                centerRoof.rotation.y = Math.PI / 4;
+                centerRoof.position.set(0, 4.4, 0);
+                group.add(lintel, centerRoof);
+
+                return group;
+            },
+
+            // --- LAPANGAN & FASILITAS ---
+            lapangan_bola() {
+                const group = new THREE.Group();
+                const grassDark = createMat('#15803d', { roughness: 0.9 });
+                const grassLight = createMat('#16a34a', { roughness: 0.9 });
+                const lineMat = createMat('#f8fafc', { roughness: 0.5 });
+
+                // Rumput Belang 6 Strip
+                const width = 10;
+                const length = 15;
+                const stripLen = length / 6;
+                for (let i = 0; i < 6; i++) {
+                    const strip = new THREE.Mesh(
+                        new THREE.BoxGeometry(width, 0.2, stripLen),
+                        i % 2 === 0 ? grassDark : grassLight
+                    );
+                    strip.position.set(0, 0.1, -length / 2 + stripLen / 2 + i * stripLen);
+                    group.add(strip);
+                }
+
+                // Garis Tepi & Garis Tengah
+                const addLine = (w, d, x, z) => {
+                    const l = new THREE.Mesh(new THREE.BoxGeometry(w, 0.03, d), lineMat);
+                    l.position.set(x, 0.215, z);
+                    group.add(l);
+                };
+                addLine(9.2, 0.12, 0, 0); // Garis tengah
+                addLine(9.2, 0.12, 0, 7.0);
+                addLine(9.2, 0.12, 0, -7.0);
+                addLine(0.12, 14.0, 4.6, 0);
+                addLine(0.12, 14.0, -4.6, 0);
+
+                // Lingkaran Tengah
+                const centerRing = new THREE.Mesh(new THREE.RingGeometry(1.35, 1.48, 24), lineMat);
+                centerRing.rotation.x = -Math.PI / 2;
+                centerRing.position.y = 0.216;
+                group.add(centerRing);
+
+                // Dua Gawang Putih
+                [-7.0, 7.0].forEach(z => {
+                    const postL = new THREE.Mesh(new THREE.CylinderGeometry(0.08, 0.08, 1.25, 8), lineMat);
+                    postL.position.set(-1.3, 0.82, z);
+                    const postR = new THREE.Mesh(new THREE.CylinderGeometry(0.08, 0.08, 1.25, 8), lineMat);
+                    postR.position.set(1.3, 0.82, z);
+                    const crossbar = new THREE.Mesh(new THREE.CylinderGeometry(0.08, 0.08, 2.68, 8), lineMat);
+                    crossbar.rotation.z = Math.PI / 2;
+                    crossbar.position.set(0, 1.44, z);
+                    group.add(postL, postR, crossbar);
+                });
+
+                return group;
+            },
+
+            lapangan_basket(colorHex = '#2563eb') {
+                const group = new THREE.Group();
+                const courtMat = createMat(colorHex, { roughness: 0.7 });
+                const borderMat = createMat('#475569', { roughness: 0.8 });
+                const lineMat = createMat('#f8fafc');
+                const rimMat = createMat('#ea580c');
+
+                // Lantai Lapangan
+                const border = new THREE.Mesh(new THREE.BoxGeometry(8.6, 0.2, 13.6), borderMat);
+                border.position.y = 0.1;
+                const floor = new THREE.Mesh(new THREE.BoxGeometry(7.6, 0.22, 12.6), courtMat);
+                floor.position.y = 0.11;
+                group.add(border, floor);
+
+                // Garis Tengah & Lingkaran
+                const midLine = new THREE.Mesh(new THREE.BoxGeometry(7.6, 0.03, 0.12), lineMat);
+                midLine.position.y = 0.23;
+                const ring = new THREE.Mesh(new THREE.RingGeometry(1.0, 1.12, 24), lineMat);
+                ring.rotation.x = -Math.PI / 2;
+                ring.position.y = 0.232;
+                group.add(midLine, ring);
+
+                // Dua Tiang Ring Basket
+                [-6.1, 6.1].forEach((z, idx) => {
+                    const dir = idx === 0 ? 1 : -1;
+                    const pole = new THREE.Mesh(new THREE.BoxGeometry(0.2, 2.8, 0.2), createMat('#1e293b'));
+                    pole.position.set(0, 1.5, z);
+                    const board = new THREE.Mesh(new THREE.BoxGeometry(1.4, 0.9, 0.08), lineMat);
+                    board.position.set(0, 2.55, z + dir * 0.35);
+                    const hoop = new THREE.Mesh(new THREE.TorusGeometry(0.26, 0.035, 8, 16), rimMat);
+                    hoop.rotation.x = Math.PI / 2;
+                    hoop.position.set(0, 2.35, z + dir * 0.68);
+                    group.add(pole, board, hoop);
+                });
+
+                return group;
+            },
+
+            fasilitas_taman() {
+                const group = new THREE.Group();
+                const woodMat = createMat('#b45309');
+                const ironMat = createMat('#1e293b', { metalness: 0.6 });
+                const bulbMat = createMat('#fef08a', { emissive: '#facc15', emissiveIntensity: 1.0 });
+
+                // Bangku Taman
+                const seat = new THREE.Mesh(new THREE.BoxGeometry(2.1, 0.1, 0.65), woodMat);
+                seat.position.set(-0.6, 0.55, 0);
+                const back = new THREE.Mesh(new THREE.BoxGeometry(2.1, 0.55, 0.1), woodMat);
+                back.position.set(-0.6, 0.92, -0.28);
+                back.rotation.x = -0.15;
+                [-1.45, 0.25].forEach(x => {
+                    const leg = new THREE.Mesh(new THREE.BoxGeometry(0.12, 0.55, 0.6), ironMat);
+                    leg.position.set(x, 0.275, 0);
+                    group.add(leg);
+                });
+                group.add(seat, back);
+
+                // Tiang Lampu Jalan Klasik
+                const lampPole = new THREE.Mesh(new THREE.CylinderGeometry(0.07, 0.14, 3.6, 10), ironMat);
+                lampPole.position.set(1.2, 1.8, -0.3);
+                const lantern = new THREE.Mesh(new THREE.CylinderGeometry(0.26, 0.18, 0.45, 6), bulbMat);
+                lantern.position.set(1.2, 3.75, -0.3);
+                const cap = new THREE.Mesh(new THREE.ConeGeometry(0.32, 0.22, 6), ironMat);
+                cap.position.set(1.2, 4.05, -0.3);
+                group.add(lampPole, lantern, cap);
+
+                // Tempat Sampah Taman
+                const bin = new THREE.Mesh(new THREE.CylinderGeometry(0.24, 0.2, 0.65, 10), createMat('#16a34a'));
+                bin.position.set(-2.1, 0.325, 0);
+                group.add(bin);
+
+                return group;
+            }
+        };
+
+        // ============================================================================
+        // 4. INISIALISASI SCENE THREE.JS & MINI DIORAMA
+        // ============================================================================
+        function initThreeJS() {
+            const container = document.getElementById('canvas-container');
+            scene = new THREE.Scene();
+            scene.background = new THREE.Color('#090d16');
+            scene.fog = new THREE.FogExp2('#090d16', 0.012);
+
+            camera = new THREE.PerspectiveCamera(45, container.clientWidth / container.clientHeight, 0.1, 250);
+            camera.position.set(4.5, 3.5, 5.5);
+
+            renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
+            renderer.setSize(container.clientWidth, container.clientHeight);
+            renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+            renderer.shadowMap.enabled = true;
+            renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+            container.appendChild(renderer.domElement);
+
+            controls = new THREE.OrbitControls(camera, renderer.domElement);
+            controls.enableDamping = true;
+            controls.dampingFactor = 0.06;
+            controls.maxPolarAngle = Math.PI / 2 - 0.03;
+
+            // Pencahayaan
+            hemiLight = new THREE.HemisphereLight('#e0f2fe', '#1e293b', 0.75);
+            scene.add(hemiLight);
+
+            dirLight = new THREE.DirectionalLight('#ffffff', 1.15);
+            dirLight.position.set(15, 25, 18);
+            dirLight.castShadow = true;
+            dirLight.shadow.mapSize.width = 2048;
+            dirLight.shadow.mapSize.height = 2048;
+            scene.add(dirLight);
+
+            // Grup Utama
+            singleGroup = new THREE.Group();
+            pedestalGroup = new THREE.Group();
+            dioramaGroup = new THREE.Group();
+            scene.add(pedestalGroup, singleGroup, dioramaGroup);
+
+            buildPedestal();
+            buildDioramaScene();
+            dioramaGroup.visible = false;
+
+            window.addEventListener('resize', onWindowResize);
+        }
+
+        function buildPedestal() {
+            const baseDisk = new THREE.Mesh(
+                new THREE.CylinderGeometry(4.2, 4.5, 0.3, 32),
+                createMat('#1e293b', { roughness: 0.7 })
+            );
+            baseDisk.position.y = -0.15;
+            const ring = new THREE.Mesh(
+                new THREE.TorusGeometry(4.22, 0.04, 8, 48),
+                createMat('#6366f1', { emissive: '#4f46e5', emissiveIntensity: 0.6 })
+            );
+            ring.rotation.x = Math.PI / 2;
+            ring.position.y = 0.01;
+
+            const gridHelper = new THREE.GridHelper(24, 24, '#334155', '#1e293b');
+            gridHelper.position.y = -0.3;
+
+            pedestalGroup.add(baseDisk, ring, gridHelper);
+        }
+
+        // Membangun Adegan Mini Diorama Kota & Desa Terpadu
+        function buildDioramaScene() {
+            dynamicAnimators = [];
+
+            // Alas Pulau Diorama
+            const islandBase = new THREE.Mesh(
+                new THREE.BoxGeometry(44, 1.4, 44),
+                createMat('#78350f')
+            );
+            islandBase.position.y = -0.75;
+            const grassTop = new THREE.Mesh(
+                new THREE.BoxGeometry(44.2, 0.25, 44.2),
+                createMat('#15803d')
+            );
+            grassTop.position.y = -0.05;
+            dioramaGroup.add(islandBase, grassTop);
+
+            // Jaringan Jalan Aspal (Simpang Empat & Lingkar)
+            const roadMat = createMat('#334155', { roughness: 0.85 });
+            const roadH = new THREE.Mesh(new THREE.BoxGeometry(44.2, 0.08, 4.4), roadMat);
+            roadH.position.set(0, 0.08, 2);
+            const roadV = new THREE.Mesh(new THREE.BoxGeometry(4.4, 0.08, 44.2), roadMat);
+            roadV.position.set(-2, 0.08, 0);
+            dioramaGroup.add(roadH, roadV);
+
+            // Marka Jalan Putih
+            const markMat = createMat('#f8fafc');
+            for (let x = -20; x <= 20; x += 2.5) {
+                if (Math.abs(x + 2) > 2.5) {
+                    const m = new THREE.Mesh(new THREE.BoxGeometry(1.1, 0.02, 0.16), markMat);
+                    m.position.set(x, 0.13, 2);
+                    dioramaGroup.add(m);
+                }
+            }
+            for (let z = -20; z <= 20; z += 2.5) {
+                if (Math.abs(z - 2) > 2.5) {
+                    const m = new THREE.Mesh(new THREE.BoxGeometry(0.16, 0.02, 1.1), markMat);
+                    m.position.set(-2, 0.13, z);
+                    dioramaGroup.add(m);
+                }
+            }
+
+            // Kuadran 1 (Kiri Atas): Area Budaya - Balai Pendopo & Gerbang
+            const pendopo = AssetFactories.balai_pendopo();
+            pendopo.position.set(-12, 0.05, -10);
+            const gerbang = AssetFactories.gerbang_menara();
+            gerbang.position.set(-12, 0.05, -3.2);
+            dioramaGroup.add(pendopo, gerbang);
+
+            // Kuadran 2 (Kanan Atas): Area Olahraga - Lapangan Bola & Basket
+            const bola = AssetFactories.lapangan_bola();
+            bola.position.set(11.5, 0.05, -10.5);
+            const basket = AssetFactories.lapangan_basket('#2563eb');
+            basket.position.set(11.5, 0.05, 11.5);
+            basket.rotation.y = Math.PI / 2;
+            dioramaGroup.add(bola, basket);
+
+            // Kuadran 3 (Kiri Bawah): Perumahan Modern & Taman
+            const rumah1 = AssetFactories.rumah_modern('#f8fafc');
+            rumah1.position.set(-11, 0.05, 9);
+            const rumah2 = AssetFactories.rumah_modern('#fef3c7');
+            rumah2.position.set(-11, 0.05, 16);
+            rumah2.rotation.y = Math.PI;
+            const taman = AssetFactories.fasilitas_taman();
+            taman.position.set(-6.5, 0.05, 12.5);
+            taman.rotation.y = Math.PI / 2;
+            dioramaGroup.add(rumah1, rumah2, taman);
+
+            // Kuadran 4 (Kanan Tengah): Gedung Ruko & Komersial
+            const ruko1 = AssetFactories.gedung_ruko('#3b82f6');
+            ruko1.position.set(5.5, 0.05, -4);
+            // Pepohonan, Rumput & Alam Tersebar
+            const treePlacements = [
+                { fn: 'pohon_beringin', x: -17.5, z: -16.5 },
+                { fn: 'pohon_sakura', x: -7.5, z: -9.5 },
+                { fn: 'pohon_sakura', x: -16.5, z: -4.5 },
+                { fn: 'pohon_pinus', x: -5.5, z: -17.5 },
+                { fn: 'pohon_pinus', x: 2.0, z: -17.5 },
+                { fn: 'pohon_kelapa', x: 19.0, z: -16.0 },
+                { fn: 'pohon_kelapa', x: 19.0, z: -3.0 },
+                { fn: 'pohon_bambu', x: -18.5, z: 6.5 },
+                { fn: 'pohon_rindang', x: -18.0, z: 13.5 },
+                { fn: 'rumput_rawa', x: 2.5, z: -11.5 },
+                { fn: 'rumput_liar', x: -15.0, z: -10.0 },
+                { fn: 'rumput_liar', x: 17.5, z: 5.5 },
+                { fn: 'semak_batu', x: -7.0, z: -4.0 },
+                { fn: 'semak_batu', x: 3.0, z: 16.0 }
+            ];
+            treePlacements.forEach(p => {
+                const t = AssetFactories[p.fn]();
+                t.position.set(p.x, 0.05, p.z);
+                dioramaGroup.add(t);
+            });
+
+            // Kendaraan Bergerak di Jalan Diorama
+            const sedan = AssetFactories.sedan('#ef4444');
+            sedan.scale.setScalar(0.75);
+            sedan.position.set(-15, 0.12, 3.0);
+            sedan.rotation.y = Math.PI / 2;
+            dioramaGroup.add(sedan);
+
+            const bus = AssetFactories.bus('#eab308');
+            bus.scale.setScalar(0.75);
+            bus.position.set(15, 0.12, 1.0);
+            bus.rotation.y = -Math.PI / 2;
+            dioramaGroup.add(bus);
+
+            const motor = AssetFactories.motor('#10b981');
+            motor.scale.setScalar(0.8);
+            motor.position.set(-1.1, 0.12, -15);
+            dioramaGroup.add(motor);
+
+            const truk = AssetFactories.truk('#8b5cf6');
+            truk.scale.setScalar(0.75);
+            truk.position.set(-2.9, 0.12, 15);
+            truk.rotation.y = Math.PI;
+            dioramaGroup.add(truk);
+
+            // Helikopter & Pesawat Terbang Melingkar di Udara
+            const heli = AssetFactories.helikopter('#ef4444');
+            heli.scale.setScalar(0.85);
+            dioramaGroup.add(heli);
+
+            const plane = AssetFactories.pesawat('#3b82f6');
+            plane.scale.setScalar(0.85);
+            dioramaGroup.add(plane);
+
+            // Satwa & Dinosaurus Hidup di dalam Diorama
+            const dinoTrex = AssetFactories.trex('#16a34a', '#bbf7d0');
+            dinoTrex.scale.setScalar(0.65);
+            dinoTrex.position.set(-16.5, 0.05, -13);
+            dinoTrex.rotation.y = 0.6;
+            dioramaGroup.add(dinoTrex);
+
+            const dinoBrachio = AssetFactories.brachiosaurus('#0d9488', '#99f6e4');
+            dinoBrachio.scale.setScalar(0.65);
+            dinoBrachio.position.set(-5.5, 0.05, -14.5);
+            dinoBrachio.rotation.y = -0.5;
+            dioramaGroup.add(dinoBrachio);
+
+            const gajahDiorama = AssetFactories.gajah('#64748b', '#f8fafc');
+            gajahDiorama.scale.setScalar(0.65);
+            gajahDiorama.position.set(17.5, 0.05, -11);
+            gajahDiorama.rotation.y = -Math.PI / 2;
+            dioramaGroup.add(gajahDiorama);
+
+            const anjingTaman = AssetFactories.kucing_anjing('#f59e0b', '#fef3c7');
+            anjingTaman.scale.setScalar(0.75);
+            anjingTaman.position.set(-6.5, 0.05, 10.5);
+            dioramaGroup.add(anjingTaman);
+
+            const burung1 = AssetFactories.burung_elang('#92400e', '#f8fafc');
+            burung1.scale.setScalar(0.75);
+            dioramaGroup.add(burung1);
+
+            const kupu1 = AssetFactories.kupu_kupu('#f97316', '#facc15');
+            kupu1.scale.setScalar(0.85);
+            dioramaGroup.add(kupu1);
+
+            let flightAngle = 0;
+            dynamicAnimators.push((dt) => {
+                if (!document.getElementById('toggle-diorama-anim').checked) return;
+
+                // Gerak maju kendaraan di jalan dengan wrap-around
+                sedan.position.x += dt * 5.5;
+                if (sedan.position.x > 20) sedan.position.x = -20;
+
+                bus.position.x -= dt * 4.2;
+                if (bus.position.x < -20) bus.position.x = 20;
+
+                motor.position.z += dt * 6.5;
+                if (motor.position.z > 20) motor.position.z = -20;
+
+                truk.position.z -= dt * 4.0;
+                if (truk.position.z < -20) truk.position.z = 20;
+
+                // Rotasi baling-baling helikopter & animasi hewan diorama
+                if (heli.userData.animFn) heli.userData.animFn(dt);
+                if (dinoTrex.userData.animFn) dinoTrex.userData.animFn(dt);
+                if (dinoBrachio.userData.animFn) dinoBrachio.userData.animFn(dt);
+                if (gajahDiorama.userData.animFn) gajahDiorama.userData.animFn(dt);
+                if (anjingTaman.userData.animFn) anjingTaman.userData.animFn(dt);
+                if (burung1.userData.animFn) burung1.userData.animFn(dt);
+                if (kupu1.userData.animFn) kupu1.userData.animFn(dt);
+
+                // Orbit terbang helikopter, pesawat, burung, dan kupu-kupu
+                flightAngle += dt * 0.45;
+                heli.position.set(Math.cos(flightAngle) * 11, 8.5 + Math.sin(flightAngle * 2) * 0.5, Math.sin(flightAngle) * 11);
+                heli.rotation.y = -flightAngle;
+
+                const pAng = flightAngle * 0.7 + Math.PI;
+                plane.position.set(Math.cos(pAng) * 17, 13.5, Math.sin(pAng) * 17);
+                plane.rotation.y = -pAng;
+                plane.rotation.z = 0.18;
+
+                const birdAng = flightAngle * 1.3;
+                burung1.position.set(-10 + Math.cos(birdAng) * 5, 5.5, -9 + Math.sin(birdAng) * 5);
+                burung1.rotation.y = -birdAng;
+
+                const bfAng = flightAngle * 2.0;
+                kupu1.position.set(-7 + Math.cos(bfAng) * 2.2, 1.4, 12.5 + Math.sin(bfAng) * 2.2);
+                kupu1.rotation.y = -bfAng;
+            });
+
+            applyCelOutlines(dioramaGroup, true);
+        }
+
+        // ============================================================================
+        // 5. LOGIKA INTERAKSI UI & PEMBARUAN ASET
+        // ============================================================================
+        function renderColorSwatches() {
+            const container = document.getElementById('color-swatches');
+            container.innerHTML = '';
+            COLOR_PALETTE.forEach(c => {
+                const btn = document.createElement('button');
+                btn.className = `w-6 h-6 rounded-full border-2 transition-transform hover:scale-110 ${currentColor.toLowerCase() === c.hex.toLowerCase() ? 'border-white scale-110 ring-2 ring-indigo-500' : 'border-slate-600'}`;
+                btn.style.backgroundColor = c.hex;
+                btn.title = c.name;
+                btn.onclick = () => {
+                    setAssetColor(c.hex, c.accent);
+                };
+                container.appendChild(btn);
+            });
+        }
+
+        function setAssetColor(hex, accentHex = null) {
+            currentColor = hex;
+            document.getElementById('color-hex-label').textContent = hex.toUpperCase();
+            document.getElementById('custom-color-picker').value = hex;
+            if (accentHex) {
+                currentAccentColor = accentHex;
+                document.getElementById('accent-color-picker').value = accentHex;
+            }
+            renderColorSwatches();
+            loadSingleAsset(currentAssetId, false);
+        }
+
+        function setAccentColor(hex) {
+            currentAccentColor = hex;
+            document.getElementById('accent-color-picker').value = hex;
+            loadSingleAsset(currentAssetId, false);
+        }
+
+        function toggleAssetAnim() {
+            isAssetAnimPlaying = !isAssetAnimPlaying;
+            const btn = document.getElementById('btn-toggle-anim');
+            if (isAssetAnimPlaying) {
+                btn.textContent = '⏸ Jeda';
+                btn.className = 'px-2.5 py-1 rounded-lg bg-emerald-600/20 text-emerald-300 border border-emerald-500/40 text-[11px] font-semibold hover:bg-emerald-600/30 transition-all';
+            } else {
+                btn.textContent = '▶ Putar';
+                btn.className = 'px-2.5 py-1 rounded-lg bg-amber-600/20 text-amber-300 border border-amber-500/40 text-[11px] font-semibold hover:bg-amber-600/30 transition-all';
+            }
+        }
+
+        function updateAnimSpeed(val) {
+            assetAnimSpeed = parseFloat(val);
+            document.getElementById('anim-speed-label').textContent = `${assetAnimSpeed.toFixed(1)}x`;
+        }
+
+        function selectCategory(cat) {
+            currentCategory = cat;
+            document.querySelectorAll('.cat-btn').forEach(btn => {
+                const spanCol = btn.dataset.cat === 'lapangan' ? 'col-span-2 ' : '';
+                if (btn.dataset.cat === cat) {
+                    btn.className = `cat-btn active ${spanCol}py-2 px-2.5 rounded-lg text-xs font-medium border text-left flex items-center gap-2 transition-all bg-indigo-500/15 border-indigo-500/50 text-indigo-300`;
+                } else {
+                    btn.className = `cat-btn ${spanCol}py-2 px-2.5 rounded-lg text-xs font-medium border border-slate-800 bg-slate-800/40 text-slate-400 hover:bg-slate-800 hover:text-slate-200 text-left flex items-center gap-2 transition-all`;
+                }
+            });
+
+            const items = ASSET_CATALOG[cat];
+            renderAssetList(items);
+            if (items && items.length > 0) {
+                if (items[0].defaultColor) {
+                    currentColor = items[0].defaultColor;
+                    currentAccentColor = items[0].defaultAccent || currentAccentColor;
+                    document.getElementById('custom-color-picker').value = currentColor;
+                    document.getElementById('accent-color-picker').value = currentAccentColor;
+                    document.getElementById('color-hex-label').textContent = currentColor.toUpperCase();
+                    renderColorSwatches();
+                }
+                loadSingleAsset(items[0].id, true);
+            }
+        }
+
+        function renderAssetList(items) {
+            const listEl = document.getElementById('asset-list');
+            listEl.innerHTML = '';
+            items.forEach(item => {
+                const btn = document.createElement('button');
+                const isSelected = item.id === currentAssetId;
+                btn.className = `w-full px-3 py-2.5 rounded-xl text-xs font-medium text-left flex items-center justify-between border transition-all ${
+                    isSelected
+                        ? 'bg-slate-800 border-indigo-500/60 text-white shadow-sm'
+                        : 'bg-slate-900/60 border-slate-800/80 text-slate-400 hover:bg-slate-800/60 hover:text-slate-200'
+                }`;
+                btn.innerHTML = `
+                    <span>${item.name}</span>
+                    ${item.colorable ? '<span class="w-2 h-2 rounded-full bg-indigo-400" title="Mendukung kustomisasi warna"></span>' : ''}
+                `;
+                btn.onclick = () => loadSingleAsset(item.id, true);
+                listEl.appendChild(btn);
+            });
+        }
+
+        function findAssetMeta(assetId) {
+            for (const cat in ASSET_CATALOG) {
+                const found = ASSET_CATALOG[cat].find(a => a.id === assetId);
+                if (found) return found;
+            }
+            return null;
+        }
+
+        function loadSingleAsset(assetId, resetCam = true) {
+            currentAssetId = assetId;
+            const meta = findAssetMeta(assetId);
+            if (!meta) return;
+
+            if (resetCam && meta.defaultColor) {
+                currentColor = meta.defaultColor;
+                currentAccentColor = meta.defaultAccent || currentAccentColor;
+                document.getElementById('custom-color-picker').value = currentColor;
+                document.getElementById('accent-color-picker').value = currentAccentColor;
+                document.getElementById('color-hex-label').textContent = currentColor.toUpperCase();
+                renderColorSwatches();
+            }
+
+            // Update daftar tombol aktif
+            renderAssetList(ASSET_CATALOG[currentCategory]);
+
+            // Tampilkan/sembunyikan pemilih warna
+            const colorBox = document.getElementById('color-customizer');
+            if (meta.colorable) {
+                colorBox.classList.remove('hidden');
+            } else {
+                colorBox.classList.add('hidden');
+            }
+
+            // Update HUD
+            document.getElementById('hud-title').textContent = meta.name;
+            document.getElementById('hud-desc').textContent = meta.desc;
+
+            // Hapus objek sebelumnya
+            while (singleGroup.children.length > 0) {
+                singleGroup.remove(singleGroup.children[0]);
+            }
+
+            // Buat objek baru dari factory
+            const factoryFn = AssetFactories[assetId];
+            if (factoryFn) {
+                const meshGroup = factoryFn(currentColor, currentAccentColor);
+                singleGroup.add(meshGroup);
+                applyCelOutlines(singleGroup, showOutlines);
+                applyWireframe(singleGroup, showWireframe);
+            }
+
+            // Sesuaikan ukuran pedestal berdasarkan jarak kamera objek
+            const scalePedestal = Math.max(1, meta.camDist / 6.5);
+            pedestalGroup.children[0].scale.set(scalePedestal, 1, scalePedestal);
+            pedestalGroup.children[1].scale.set(scalePedestal, scalePedestal, 1);
+
+            if (resetCam) {
+                const d = meta.camDist;
+                camera.position.set(d * 0.78, d * 0.58, d * 0.88);
+                controls.target.set(0, d * 0.16, 0);
+                controls.update();
+            }
+        }
+
+        function setViewMode(mode) {
+            currentMode = mode;
+            const btnSingle = document.getElementById('btn-mode-single');
+            const btnDiorama = document.getElementById('btn-mode-diorama');
+            const panelSingle = document.getElementById('panel-single');
+            const panelDiorama = document.getElementById('panel-diorama');
+
+            if (mode === 'single') {
+                btnSingle.className = 'py-2 px-3 rounded-lg text-xs font-semibold transition-all bg-indigo-600 text-white shadow-md';
+                btnDiorama.className = 'py-2 px-3 rounded-lg text-xs font-semibold transition-all text-slate-400 hover:text-white';
+                panelSingle.classList.remove('hidden');
+                panelDiorama.classList.add('hidden');
+
+                singleGroup.visible = true;
+                pedestalGroup.visible = true;
+                dioramaGroup.visible = false;
+
+                setLightingPreset('day', false);
+                loadSingleAsset(currentAssetId, true);
+            } else {
+                btnDiorama.className = 'py-2 px-3 rounded-lg text-xs font-semibold transition-all bg-indigo-600 text-white shadow-md';
+                btnSingle.className = 'py-2 px-3 rounded-lg text-xs font-semibold transition-all text-slate-400 hover:text-white';
+                panelDiorama.classList.remove('hidden');
+                panelSingle.classList.add('hidden');
+
+                singleGroup.visible = false;
+                pedestalGroup.visible = false;
+                dioramaGroup.visible = true;
+
+                document.getElementById('hud-title').textContent = 'Mini Diorama Desa & Kota Terpadu';
+                document.getElementById('hud-desc').textContent = 'Gabungan seluruh templet kendaraan, bangunan, balai, pohon, dan lapangan olahraga.';
+
+                camera.position.set(26, 22, 28);
+                controls.target.set(0, 1, 0);
+                controls.update();
+            }
+        }
+
+        function setLightingPreset(preset, updateButtons = true) {
+            if (updateButtons) {
+                ['day', 'sunset', 'night'].forEach(p => {
+                    const b = document.getElementById(`light-${p}`);
+                    if (p === preset) {
+                        b.className = 'light-btn py-2.5 px-2 rounded-xl text-xs font-medium border border-indigo-400/60 bg-indigo-500/20 text-indigo-200 flex flex-col items-center gap-1 transition-all';
+                    } else {
+                        b.className = 'light-btn py-2.5 px-2 rounded-xl text-xs font-medium border border-slate-800 bg-slate-800/50 text-slate-400 hover:text-white flex flex-col items-center gap-1 transition-all';
+                    }
+                });
+            }
+
+            if (preset === 'day') {
+                scene.background = new THREE.Color(currentMode === 'diorama' ? '#38bdf8' : '#090d16');
+                scene.fog.color = new THREE.Color(currentMode === 'diorama' ? '#38bdf8' : '#090d16');
+                hemiLight.color.set('#e0f2fe');
+                hemiLight.groundColor.set('#1e293b');
+                hemiLight.intensity = 0.85;
+                dirLight.color.set('#ffffff');
+                dirLight.intensity = 1.2;
+                dirLight.position.set(15, 25, 18);
+            } else if (preset === 'sunset') {
+                scene.background = new THREE.Color('#4c1d95');
+                scene.fog.color = new THREE.Color('#7c2d12');
+                hemiLight.color.set('#fdba74');
+                hemiLight.groundColor.set('#311042');
+                hemiLight.intensity = 0.7;
+                dirLight.color.set('#fb923c');
+                dirLight.intensity = 1.35;
+                dirLight.position.set(-22, 10, 14);
+            } else if (preset === 'night') {
+                scene.background = new THREE.Color('#020617');
+                scene.fog.color = new THREE.Color('#020617');
+                hemiLight.color.set('#1e3a8a');
+                hemiLight.groundColor.set('#090d16');
+                hemiLight.intensity = 0.45;
+                dirLight.color.set('#93c5fd');
+                dirLight.intensity = 0.55;
+                dirLight.position.set(-10, 20, -15);
+            }
+        }
+
+        function updateRenderOptions() {
+            showOutlines = document.getElementById('toggle-outline').checked;
+            showWireframe = document.getElementById('toggle-wireframe').checked;
+            autoRotate = document.getElementById('toggle-autorotate').checked;
+
+            const thickBox = document.getElementById('outline-thickness-box');
+            if (thickBox) {
+                thickBox.style.opacity = showOutlines ? '1' : '0.45';
+                thickBox.style.pointerEvents = showOutlines ? 'auto' : 'none';
+            }
+
+            applyCelOutlines(singleGroup, showOutlines);
+            applyWireframe(singleGroup, showWireframe);
+        }
+
+        function setShaderStyle(style) {
+            shaderStyle = style;
+            const btnToon = document.getElementById('btn-shader-toon');
+            const btnPbr = document.getElementById('btn-shader-pbr');
+            if (style === 'toon') {
+                btnToon.className = 'py-1.5 px-2 rounded-lg text-[11px] font-semibold border border-sky-400/60 bg-sky-500/20 text-sky-200 transition-all';
+                btnPbr.className = 'py-1.5 px-2 rounded-lg text-[11px] font-semibold border border-slate-700 bg-slate-900/60 text-slate-400 hover:text-white transition-all';
+            } else {
+                btnPbr.className = 'py-1.5 px-2 rounded-lg text-[11px] font-semibold border border-indigo-400/60 bg-indigo-500/20 text-indigo-200 transition-all';
+                btnToon.className = 'py-1.5 px-2 rounded-lg text-[11px] font-semibold border border-slate-700 bg-slate-900/60 text-slate-400 hover:text-white transition-all';
+            }
+            loadSingleAsset(currentAssetId, false);
+        }
+
+        function setOutlineThickness(val, label) {
+            outlineThickness = val;
+            document.getElementById('outline-thickness-label').textContent = label;
+            document.querySelectorAll('.thick-btn').forEach(btn => {
+                if (parseFloat(btn.dataset.thick) === val) {
+                    btn.className = 'thick-btn py-1 px-1.5 rounded-lg text-[11px] font-semibold border border-sky-400/60 bg-sky-500/20 text-sky-200 transition-all';
+                } else {
+                    btn.className = 'thick-btn py-1 px-1.5 rounded-lg text-[11px] font-semibold border border-slate-700 bg-slate-900/60 text-slate-400 hover:text-white transition-all';
+                }
+            });
+            if (cartoonOutlineMat) {
+                cartoonOutlineMat.userData.thickness.value = val;
+            }
+        }
+
+        function toggleDioramaOutlines(checked) {
+            const prevStyle = shaderStyle;
+            shaderStyle = checked ? 'toon' : 'pbr';
+            while (dioramaGroup.children.length > 0) {
+                dioramaGroup.remove(dioramaGroup.children[0]);
+            }
+            buildDioramaScene();
+            applyCelOutlines(dioramaGroup, checked);
+            shaderStyle = prevStyle;
+        }
+
+        function toggleDioramaOutlines(checked) {
+            applyCelOutlines(dioramaGroup, checked);
+        }
+
+        function resetCamera() {
+            if (currentMode === 'single') {
+                loadSingleAsset(currentAssetId, true);
+            } else {
+                camera.position.set(26, 22, 28);
+                controls.target.set(0, 1, 0);
+                controls.update();
+            }
+        }
+
+        // ============================================================================
+        // 6. GENERATOR KODE TEMPLET (VANILLA THREE.JS & REACT THREE FIBER)
+        // ============================================================================
+        function generateSnippet(assetId, framework) {
+            const meta = findAssetMeta(assetId);
+            const fnSource = AssetFactories[assetId].toString();
+            const colorParam = meta.colorable ? `'${currentColor}', '${currentAccentColor}'` : '';
+
+            const toonHelpers = `// 1. Gradient Map 3-Tone untuk Cel-Shading Kartun
+function createToonGradientTexture() {
+  const data = new Uint8Array([85, 85, 85, 255, 195, 195, 195, 255, 255, 255, 255, 255]);
+  const texture = new THREE.DataTexture(data, 3, 1, THREE.RGBAFormat);
+  texture.minFilter = THREE.NearestFilter;
+  texture.magFilter = THREE.NearestFilter;
+  texture.needsUpdate = true;
+  return texture;
+}
+
+// 2. Inverted-Hull Cartoon Outline Shader (Kompensasi Skala Non-Seragam)
+function createCartoonOutlineMaterial(thickness = ${outlineThickness}) {
+  const mat = new THREE.MeshBasicMaterial({ color: '#09090f', side: THREE.BackSide });
+  mat.onBeforeCompile = (shader) => {
+    shader.uniforms.uOutlineThickness = { value: thickness };
+    shader.vertexShader = \`uniform float uOutlineThickness;\\n\` + shader.vertexShader.replace(
+      '#include <begin_vertex>',
+      \`#include <begin_vertex>
+       vec3 modelScale = vec3(length(vec3(modelMatrix[0].xyz)), length(vec3(modelMatrix[1].xyz)), length(vec3(modelMatrix[2].xyz)));
+       vec3 n = length(normal) > 0.0001 ? normalize(normal) : vec3(0.0, 1.0, 0.0);
+       transformed += n * (uOutlineThickness / max(modelScale, vec3(0.05)));\`
+    );
+  };
+  return mat;
+}
+
+const toonGradientMap = createToonGradientTexture();
+const cartoonOutlineMat = createCartoonOutlineMaterial(${outlineThickness});
+
+function createMat(color, options = {}) {
+  return new THREE.MeshToonMaterial({
+    color,
+    gradientMap: toonGradientMap,
+    emissive: options.emissive ?? 0x000000,
+    emissiveIntensity: options.emissiveIntensity ?? 0,
+    transparent: options.transparent ?? false,
+    opacity: options.opacity ?? 1,
+  });
+}
+
+function applyCartoonOutlines(group) {
+  group.traverse((child) => {
+    if (child.isMesh && !child.userData.isOutline && !(child.material?.transparent && child.material?.opacity < 0.9)) {
+      const outline = new THREE.Mesh(child.geometry, cartoonOutlineMat);
+      outline.userData.isOutline = true;
+      child.add(outline);
+    }
+  });
+}`;
+
+            if (framework === 'threejs') {
+                return `// Templet Objek Kartun 3D: ${meta.name} (Vanilla Three.js + Toon Shader)
+// Pastikan library Three.js sudah dimuat di proyek Anda
+
+${toonHelpers}
+
+function create_${assetId}${fnSource.substring(fnSource.indexOf('('))}
+
+// Cara penggunaan di dalam Scene Three.js:
+const objekKartun = create_${assetId}(${colorParam});
+applyCartoonOutlines(objekKartun);
+objekKartun.position.set(0, 0, 0);
+scene.add(objekKartun);
+
+// (Opsional) Di dalam loop animasi (requestAnimationFrame):
+// if (objekKartun.userData.animFn) objekKartun.userData.animFn(deltaTime);`;
+            } else {
+                const componentName = assetId
+                    .split('_')
+                    .map(w => w.charAt(0).toUpperCase() + w.slice(1))
+                    .join('');
+
+                return `// Templet Komponen Kartun React Three Fiber (R3F + Toon Shader): ${meta.name}
+// Instalasi: npm install three @react-three/fiber @react-three/drei
+
+import React, { useMemo, useRef } from 'react';
+import * as THREE from 'three';
+import { useFrame } from '@react-three/fiber';
+
+${toonHelpers}
+
+function build_${assetId}${fnSource.substring(fnSource.indexOf('('))}
+
+export function ${componentName}({ ${meta.colorable ? `color = '${currentColor}', accentColor = '${currentAccentColor}', ` : ''}outline = true, ...props }) {
+  const groupRef = useRef();
+  const assetGroup = useMemo(() => {
+    const grp = build_${assetId}(${meta.colorable ? 'color, accentColor' : ''});
+    if (outline) applyCartoonOutlines(grp);
+    return grp;
+  }, [${meta.colorable ? 'color, accentColor, ' : ''}outline]);
+
+  useFrame((_, delta) => {
+    if (assetGroup.userData.animFn) {
+      assetGroup.userData.animFn(delta);
+    }
+  });
+
+  return <primitive ref={groupRef} object={assetGroup} {...props} />;
+}
+
+// Contoh Pemakaian di Canvas R3F:
+// <${componentName} ${meta.colorable ? `color="${currentColor}" accentColor="${currentAccentColor}" ` : ''}outline={true} position={[0, 0, 0]} />`;
+            }
+        }
+
+        function openCodeModal() {
+            const meta = findAssetMeta(currentAssetId);
+            document.getElementById('modal-asset-title').textContent = `Templet Kode: ${meta.name}`;
+            switchCodeTab(currentCodeTab);
+            const modal = document.getElementById('code-modal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        }
+
+        function closeCodeModal() {
+            const modal = document.getElementById('code-modal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        }
+
+        function switchCodeTab(tab) {
+            currentCodeTab = tab;
+            const tabThree = document.getElementById('tab-threejs');
+            const tabR3f = document.getElementById('tab-r3f');
+
+            if (tab === 'threejs') {
+                tabThree.className = 'px-3.5 py-2 text-xs font-semibold border-b-2 border-indigo-500 text-indigo-400';
+                tabR3f.className = 'px-3.5 py-2 text-xs font-semibold border-b-2 border-transparent text-slate-400 hover:text-slate-200';
+            } else {
+                tabR3f.className = 'px-3.5 py-2 text-xs font-semibold border-b-2 border-indigo-500 text-indigo-400';
+                tabThree.className = 'px-3.5 py-2 text-xs font-semibold border-b-2 border-transparent text-slate-400 hover:text-slate-200';
+            }
+
+            document.getElementById('code-display').textContent = generateSnippet(currentAssetId, tab);
+        }
+
+        function copyCodeToClipboard() {
+            const codeText = document.getElementById('code-display').textContent;
+            const textarea = document.createElement('textarea');
+            textarea.value = codeText;
+            document.body.appendChild(textarea);
+            textarea.select();
+            try {
+                document.execCommand('copy');
+                showToast('Kode templet berhasil disalin ke clipboard!');
+            } catch (err) {
+                showToast('Gagal menyalin kode.');
+            }
+            document.body.removeChild(textarea);
+        }
+
+        function showToast(msg) {
+            const toast = document.getElementById('toast-msg');
+            document.getElementById('toast-text').textContent = msg;
+            toast.classList.remove('translate-y-20', 'opacity-0');
+            setTimeout(() => {
+                toast.classList.add('translate-y-20', 'opacity-0');
+            }, 2600);
+        }
+
+        // ============================================================================
+        // 7. LOOP ANIMASI & RESIZE HANDLER
+        // ============================================================================
+        function onWindowResize() {
+            const container = document.getElementById('canvas-container');
+            if (!container) return;
+            camera.aspect = container.clientWidth / container.clientHeight;
+            camera.updateProjectionMatrix();
+            renderer.setSize(container.clientWidth, container.clientHeight);
+        }
+
+        function animate() {
+            requestAnimationFrame(animate);
+            const dt = Math.min(clock.getDelta(), 0.1);
+
+            if (currentMode === 'single') {
+                if (autoRotate) {
+                    singleGroup.rotation.y += dt * 0.45;
+                    pedestalGroup.rotation.y += dt * 0.45;
+                }
+                const activeObj = singleGroup.children[0];
+                if (isAssetAnimPlaying && activeObj && activeObj.userData.animFn) {
+                    activeObj.userData.animFn(dt * assetAnimSpeed);
+                }
+            } else if (currentMode === 'diorama') {
+                dynamicAnimators.forEach(fn => fn(dt));
+            }
+
+            controls.update();
+            renderer.render(scene, camera);
+        }
+
+        // Event listener pemilih warna kustom
+        document.getElementById('custom-color-picker').addEventListener('input', (e) => {
+            setAssetColor(e.target.value);
+        });
+        document.getElementById('accent-color-picker').addEventListener('input', (e) => {
+            setAccentColor(e.target.value);
+        });
+
+        window.onload = function () {
+            initThreeJS();
+            renderColorSwatches();
+            selectCategory('hewan');
+            animate();
+        };
+    </script>
+</body>
+</html>

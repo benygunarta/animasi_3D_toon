@@ -1,0 +1,74 @@
+# Pustaka Aset Pendukung 3D — hasil bedahan kode
+
+Sumber kanonis skill: `pustaka_aset_3d_three_js_r3f.html` — **versi `(1)`** (162.766 byte, 3.172 baris; SHA-256 `12E99F3A…403840E`). Versi lama tanpa `(1)` (28 aset, 6 factory hilang, material PBR+EdgesGeometry) **sudah digantikan** dan tidak lagi dipakai. File HTML mandiri: Three.js r128 global + OrbitControls contoh lama, Tailwind & font dari CDN.
+Dokumen ini ringkasan terstruktur; bila ada perbedaan, file HTML yang menang.
+
+## 1. Isi pustaka — 34 aset, semua factory terdefinisi
+
+`ASSET_CATALOG` mencantumkan **34 aset** dalam 5 kategori, dan `AssetFactories` mendefinisikan **ke-34 factory-nya** (termasuk 7 kendaraan yang di versi lama hanya ada `motor`).
+
+| Kategori | Jumlah | Isi katalog (`id`) |
+|---|---|---|
+| kendaraan | 7 | `motor`, `sedan`, `suv`, `bus`, `truk`, `helikopter`, `pesawat` |
+| hewan | 10 | `kupu_kupu`, `lebah`, `burung_elang`, `kucing_anjing`, `gajah`, `ikan_koi`, `kura_kura`, `trex`, `brachiosaurus`, `triceratops` |
+| pohon | 10 | `pohon_rindang`, `pohon_beringin`, `pohon_sakura`, `pohon_pinus`, `pohon_kelapa`, `pohon_bambu`, `kaktus_gurun`, `rumput_liar`, `rumput_rawa`, `semak_batu` |
+| bangunan | 4 | `rumah_modern`, `balai_pendopo`, `gedung_ruko`, `gerbang_menara` |
+| lapangan | 3 | `lapangan_bola`, `lapangan_basket`, `fasilitas_taman` |
+
+Setiap aset punya `id`, `name`, `colorable`, `camDist` (framing kamera inspeksi), `desc`, sebagian besar `defaultColor`/`defaultAccent`. Warna bawaan:
+
+- Hewan: kupu-kupu `#f97316/#facc15`, lebah `#eab308/#1e293b`, elang `#92400e/#f8fafc`, kucing-anjing `#f59e0b/#fef3c7`, gajah `#64748b/#f8fafc`, koi `#ef4444/#f8fafc`, kura-kura `#15803d/#eab308`, T-Rex `#16a34a/#bbf7d0`, brachiosaurus `#0d9488/#99f6e4`, triceratops `#b45309/#fef08a`.
+- Pohon (**semua sekarang `colorable: true`**): rindang `#16a34a/#22c55e` (camDist 8), beringin `#15803d/#166534` (10.5), sakura `#f472b6/#fbcfe8` (8.5), pinus `#15803d/#166534` (8.5), kelapa `#16a34a/#65a30d` (9.5), bambu `#22c55e/#84cc16` (8.5), kaktus `#16a34a/#f43f5e` (7.5), rumput liar `#22c55e/#eab308` (5.5), rumput rawa `#16a34a/#f472b6` (6.0), semak batu `#22c55e/#f43f5e` (5.5).
+- Kendaraan tidak menulis `defaultColor` di katalog; default menempel di signature factory: motor `#ef4444`, sedan `#3b82f6`, suv `#10b981`, bus `#eab308`, truk `#8b5cf6`, helikopter `#ef4444`, pesawat `#3b82f6`. Bangunan: rumah & ruko colorable (signature `#f8fafc` / `#3b82f6`), pendopo & gerbang tetap. Lapangan: basket colorable (`#2563eb`), bola & fasilitas taman tetap.
+- Utilitas warna UI: 8 pasangan `COLOR_PALETTE` — Merah Balap `#ef4444/#facc15`, Biru Samudra `#3b82f6/#38bdf8`, Kuning Emas `#eab308/#1e293b`, Hijau Dino `#16a34a/#86efac`, Putih Mutiara `#f8fafc/#64748b`, Abu Gajah/Hiu `#64748b/#cbd5e1`, Oranye Rubah/Koi `#f97316/#fef08a`, Ungu Kupu-kupu `#8b5cf6/#f472b6`. Aset `colorable` menerima pasangan `(primer, aksen)` lewat dua parameter pertama factory-nya.
+
+## 2. Sistem material & outline — SUDAH selaras dengan karakter (versi `(1)`)
+
+Versi ini pada dasarnya **menerapkan harmonisasi ke dalam pustakanya sendiri**:
+
+- `createMat(color, options)`: bila `shaderStyle === 'toon'` (nilai awal/default file, bisa diganti UI ke `'pbr'`) mengembalikan `MeshToonMaterial({ color, gradientMap, emissive, emissiveIntensity, transparent, opacity })`; mode `'pbr'` mengembalikan `MeshStandardMaterial` lama (roughness/metalness/flatShading).
+- Helper-nya **identik dengan kode karakter**: `createToonGradientTexture()` (3 langkah 85/195/255, `NearestFilter`) dan `createCartoonOutlineMaterial(thickness = 0.032)` — `MeshBasicMaterial` `#09090f` `BackSide`, shader kompensasi skala (`uOutlineThickness / safeScale`, batas `0.05`), uniform bersama lewat `mat.userData.thickness`. State `outlineThickness = 0.032` sama dengan default karakter.
+- `applyCelOutlines(group, visible)` versi ini adalah **inverted hull**: menempelkan mesh outline (geometri sama, `cartoonOutlineMat` shared) sebagai child, melewati `userData.noOutline`/`isOutline` dan mesh transparan dengan `opacity < 0.9` (sayap lebah, kaca tipis). `applyWireframe` mengecualikan child outline.
+
+Aturan pakai di project bersama karakter:
+
+1. **Selalu mode `'toon'`** (default file). Mode `'pbr'` hanya untuk inspeksi aset sendirian di halaman HTML — jangan masuk frame campuran.
+2. Helper di pustaka adalah **salinan identik** dari helper karakter: di project gabungan pakai **satu** `gradientMap` dan **satu** `outlineMat` bersama (dari modul karakter skill ini), jangan membuat instans kedua. Samakan juga `outlineThickness` di kedua sisi.
+3. Mode wireframe & pedestal hanya alat inspeksi HTML, bukan render video.
+
+## 3. Animasi aset (`userData.animFn`) — 24 dari 34 beranimasi
+
+Pola sama seperti sebelumnya: closure `let t = 0`, `group.userData.animFn = (dt) => { t += dt * <faktor>; ... }` menggerakkan pivot internal factory. Yang beranimasi: **semua kendaraan** (roda; rotor helikopter/pesawat), **semua hewan** (sayap, langkah, belalai, ekor, liukan), dan **7 pohon/alalam** (`pohon_rindang`, `pohon_beringin`, `pohon_sakura`, `pohon_kelapa`, `pohon_bambu`, `rumput_liar`, `rumput_rawa` — goyangan tertiup angin). Yang statis: `pohon_pinus`, `kaktus_gurun`, `semak_batu`, keempat bangunan, ketiga lapangan.
+
+Untuk render video deterministik, ubah akumulasi `dt` menjadi fungsi pose dari `t` absolut (`t = frame/fps`) dengan frekuensi asal dipertahankan (aturan yang sama seperti karakter). Slider kecepatan `0.2x–2.5x` di halaman HTML hanya alat inspeksi; UI juga punya pemilih gaya shader (Toon/PBR) dan ketebalan outline (`setShaderStyle`, `setOutlineThickness`).
+
+## 4. Diorama bawaan (`buildDioramaScene`) — preset desa/kota
+
+- Pulau `44 × 44`: dasar `#78350f` (y=-0.75), permukaan rumput `#15803d` (y=-0.05). Jalan aspal `#334155` selebar `4.4` menyilang di `z=2` dan `x=-2`, marka putih tiap `2.5` (dilewati di persimpangan).
+- Budaya: `balai_pendopo` di `(-12, 0.05, -10)`, `gerbang_menara` di `(-12, 0.05, -3.2)`.
+- Olahraga: `lapangan_bola` di `(11.5, 0.05, -10.5)`, `lapangan_basket('#2563eb')` di `(11.5, 0.05, 11.5)` rotasi `y=π/2`.
+- Perumahan: `rumah_modern('#f8fafc')` di `(-11, 0.05, 9)`, `rumah_modern('#fef3c7')` di `(-11, 0.05, 16)` rotasi `y=π`, `fasilitas_taman` di `(-6.5, 0.05, 12.5)` rotasi `y=π/2`.
+- Alam tersebar di 14 titik (`treePlacements`): beringin `(-17.5,-16.5)`, sakura `(-7.5,-9.5)` & `(-16.5,-4.5)`, pinus `(-5.5,-17.5)` & `(2,-17.5)`, kelapa `(19,-16)` & `(19,-3)`, bambu `(-18.5,6.5)`, rindang `(-18,13.5)`, rumput rawa `(2.5,-11.5)`, rumput liar `(-15,-10)` & `(17.5,5.5)`, semak batu `(-7,-4)` & `(3,16)` — semua `y=0.05`, tanpa warna kustom (warna bawaan factory).
+- Kendaraan bergerak (sekarang factory-nya ada): sedan `#ef4444` skala `0.75` di `(-15,0.12,3)` rotasi `y=π/2` kecepatan `+5.5`; bus `#eab308` `0.75` di `(15,0.12,1)` rotasi `-π/2` kecepatan `-4.2`; motor `#10b981` `0.8` di `(-1.1,0.12,-15)` kecepatan `+6.5` pada sumbu z; truk `#8b5cf6` `0.75` di `(-2.9,0.12,15)` rotasi `π` kecepatan `-4.0` pada sumbu z — semua wrap di `±20`.
+- Udara: helikopter `#ef4444` & pesawat `#3b82f6` skala `0.85` mengorbit (`flightAngle += dt*0.45`; heli radius `11` tinggi `8.5`, pesawat radius `17` tinggi `13.5` rotasi miring `0.18`).
+- Satwa: T-Rex & brachiosaurus & gajah skala `0.65`, anjing `0.75`, elang `0.75`, kupu-kupu `0.85`, ditempatkan dan dianimasikan via `animFn`-nya; elang & kupu-kupu juga mengorbit terpusat.
+
+Cacat kecil versi ini (tercatat, tidak fatal): `ruko1 = gedung_ruko('#3b82f6')` dibuat dan diposisikan tetapi **tidak pernah ditambahkan** ke `dioramaGroup` (dan `ruko2` versi lama sudah tidak ada), jadi gedung ruko absen dari diorama bawaan — tambahkan sendiri bila perlu. Fungsi `toggleDioramaOutlines` terdefinisi dua kali; definisi kedua (yang sederhana, hanya toggle visibilitas outline) yang berlaku.
+
+## 5. Pencahayaan & kamera bawaan (tidak berubah dari versi lama)
+
+Scene awal: background `#090d16`, `FogExp2` `0.012`, kamera fov `45` di `(4.5, 3.5, 5.5)`, hemisphere `#e0f2fe/#1e293b` `0.75`, directional putih `1.15` di `(15, 25, 18)` shadow `2048`. Preset `setLightingPreset`:
+
+| Preset | Background/fog | Hemisphere | Directional |
+|---|---|---|---|
+| day | diorama `#38bdf8`, inspeksi `#090d16` | `#e0f2fe/#1e293b`, `0.85` | putih `1.2` di `(15, 25, 18)` |
+| sunset | bg `#4c1d95`, fog `#7c2d12` | `#fdba74/#311042`, `0.7` | `#fb923c` `1.35` di `(-22, 10, 14)` |
+| night | `#020617` | `#1e3a8a/#090d16`, `0.45` | `#93c5fd` `0.55` di `(-10, 20, -15)` |
+
+Framing inspeksi: kamera `(0.78d, 0.58d, 0.88d)`, target `(0, 0.16d, 0)`, `d = camDist`; pedestal disk `#1e293b` + ring emissive indigo diskalakan `d/6.5`. Kamera diorama `(26, 22, 28)` target `(0, 1, 0)`.
+
+## 6. Generator kode di dalam HTML & kompatibilitas versi
+
+Modal “Lihat & Salin Kode” (`generateSnippet`) kini menyertakan `toonHelpers` (gradient map + outline shader + `createMat` toon + `applyCartoonOutlines`) di salinan Vanilla maupun R3F (`useFrame` memanggil `animFn(delta)`, `<primitive>`, prop `outline` opsional). Catatan kecil: shader outline pada salinan memakai uniform sekali-nilai (`{ value: thickness }` per salinan), tidak berbagi referensi seperti di file utamanya — ketebalan hasil salinan tetap nilai saat dibuat, cukup untuk template.
+
+Perhatian versi (tetap berlaku): HTML memakai Three.js **r128** global, kode karakter ESM modern (`CapsuleGeometry` tidak ada di r128). Dalam satu project gunakan **satu** versi Three.js modern ESM; factory pustaka hanya memakai geometri dasar sehingga mudah dipindah. Nilai intensitas cahaya r128 dapat berbeda rasa di r155+ (`useLegacyLights`) — kalibrasi ulang lewat still bila berpindah versi.
