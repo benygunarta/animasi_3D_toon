@@ -1,0 +1,123 @@
+// Validator scene Beny Animasi Style — periksa sebelum render:
+// aset dikenal (studio/fauna), cast dikenal, cakupan shots tanpa celah,
+// karakter tidak melayang, dan arah hadap dialog saling berhadapan.
+// Pakai: node scripts/validate-scene.mjs [file.json ...]   (tanpa argumen = scene sampel default)
+// Exit code 1 bila ada FAIL.
+import { readFileSync, existsSync } from 'node:fs';
+import { dirname, join, resolve } from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { CASTS } from '../src/cast.js';
+import { LOCATION_LIBRARY } from '../src/locations/index.js';
+import { CAMERA_LIBRARY } from '../src/cameras/index.js';
+import { resolveFactory } from '../src/assets.js';
+import { evaluateTrack, activeStepTrack } from '../src/timeline.js';
+
+const rendererRoot = join(dirname(fileURLToPath(import.meta.url)), '..');
+const args = process.argv.slice(2);
+const files = args.length > 0 ? args : [
+  'scenes/sample.json', 'scenes/sample-sit.json', 'scenes/sample-fauna.json',
+  'scenes/sample-warkop.json', 'scenes/pesugihan-3d.json',
+];
+
+const BACKDROPS = new Set(['day', 'sunset', 'night', 'mist', 'greenscreen']);
+const RIGS = new Set(['studio_clean', 'day_soft', 'golden_hour', 'night_moody', 'horror', 'noir', 'neon', 'greenscreen_even']);
+const normAngle = (a) => Math.atan2(Math.sin(a), Math.cos(a));
+
+let anyFail = false;
+
+for (const file of files) {
+  const abs = resolve(rendererRoot, file);
+  const errors = [], warnings = [];
+  if (!existsSync(abs)) { console.log(`FAIL ${file}: file tidak ditemukan`); anyFail = true; continue; }
+  let scene;
+  try { scene = JSON.parse(readFileSync(abs, 'utf8')); }
+  catch (e) { console.log(`FAIL ${file}: JSON tidak valid (${e.message})`); anyFail = true; continue; }
+
+  // Lokasi
+  const locRef = typeof scene.location === 'string' ? scene.location : scene.location?.ref;
+  let loc = null;
+  if (locRef) {
+    loc = LOCATION_LIBRARY[locRef] || null;
+    if (!loc) errors.push(`location tidak dikenal: ${locRef}`);
+  }
+  const merged = { ...(loc || {}), ...scene };
+  merged.objects = [...(loc?.objects || []), ...(scene.objects || [])];
+  const shotsRaw = scene.shots ?? loc?.shots;
+
+  // Objek
+  for (const o of merged.objects) {
+    if (!resolveFactory(o.assetId, o.source)) errors.push(`aset tidak ditemukan: ${o.assetId}${o.source ? ' (source: ' + o.source + ')' : ''}`);
+  }
+
+  // Kamera / shots
+  const resolveShot = (e) => {
+    if (typeof e === 'string') return CAMERA_LIBRARY[e] || (errors.push('sudut kamera tidak dikenal: ' + e), null);
+    if (e && typeof e === 'object' && e.ref) {
+      const base = CAMERA_LIBRARY[e.ref];
+      if (!base) { errors.push('sudut kamera tidak ditemukan: ' + e.ref); return null; }
+      const { ref, ...over } = e;
+      return { ...base, ...over };
+    }
+    return e;
+  };
+  const shots = Array.isArray(shotsRaw) ? shotsRaw.map(resolveShot).filter(Boolean) : [];
+  if (shots.length === 0 && !scene.cameraKeyframes && !loc?.cameraKeyframes) warnings.push('tidak ada shots/cameraKeyframes — kamera diam di default');
+  if (shots.length > 0) {
+    const sorted = [...shots].sort((a, b) => a.time - b.time);
+    if (sorted[0].time > 0.05) warnings.push(`celah awal: shot pertama mulai t=${sorted[0].time}s`);
+    for (let i = 1; i < sorted.length; i++) {
+      const prevEnd = sorted[i - 1].end ?? sorted[i].time;
+      if (sorted[i].time > prevEnd + 0.05) warnings.push(`celah antar-shot ${prevEnd}s -> ${sorted[i].time}s (kamera terakhir bertahan)`);
+      if (sorted[i].time < prevEnd - 0.05) warnings.push(`shot tumpang-tindih di t=${sorted[i].time}s`);
+    }
+  }
+
+  // Backdrop & lighting
+  const bp = typeof merged.background === 'string' ? merged.background : merged.background?.preset;
+  if (bp && !bp.startsWith('#') && !BACKDROPS.has(bp)) errors.push('preset backdrop tidak dikenal: ' + bp);
+  const rigName = typeof merged.lighting === 'string' ? merged.lighting : merged.lighting?.preset;
+  if (rigName && !RIGS.has(rigName)) errors.push('rig lighting tidak dikenal: ' + rigName);
+
+  // Karakter
+  const chars = scene.characters || [];
+  for (const c of chars) {
+    const label = c.castId || c.config?.gender || 'karakter';
+    if (c.castId && !CASTS[c.castId]) errors.push(`castId tidak dikenal: ${c.castId}`);
+    if (!c.castId && !c.config) warnings.push(`${label}: tanpa castId/config`);
+    for (const k of c.keyframes || []) {
+      if (k.pos && k.pos[1] > 0.35) warnings.push(`${label}: keyframe t=${k.time} melayang (y=${k.pos[1]}) — abaikan bila memang melayang (haunt/fly)`);
+    }
+  }
+
+  // Arah hadap dialog: pada saat dua karakter sama-sama 'talk', selisih rotY terhadap arah ke pasangan.
+  const poseAt = (c, t) => {
+    const st = evaluateTrack(c.keyframes?.length ? c.keyframes : [{ time: 0, pos: c.pos || [0, 0, 0], rot: c.rot || [0, 0, 0], scale: [1, 1, 1] }], t);
+    return { pos: st?.pos || [0, 0, 0], rotY: st?.rot ? st.rot[1] : 0 };
+  };
+  const animAt = (c, t) => activeStepTrack((c.tracks || []).slice().sort((a, b) => a.time - b.time), t)?.animation || 'idle';
+  for (let i = 0; i < chars.length; i++) {
+    for (let j = i + 1; j < chars.length; j++) {
+      const a = chars[i], b = chars[j];
+      const times = new Set();
+      for (const c of [a, b]) for (const tr of c.tracks || []) times.add(tr.time);
+      for (const t of [...times].sort((x, y) => x - y)) {
+        if (animAt(a, t) !== 'talk' || animAt(b, t) !== 'talk') continue;
+        const pa = poseAt(a, t), pb = poseAt(b, t);
+        const wantA = Math.atan2(pb.pos[0] - pa.pos[0], pb.pos[2] - pa.pos[2]);
+        const wantB = Math.atan2(pa.pos[0] - pb.pos[0], pa.pos[2] - pb.pos[2]);
+        const dA = Math.abs(normAngle(pa.rotY - wantA));
+        const dB = Math.abs(normAngle(pb.rotY - wantB));
+        const la = a.castId || 'karakter', lb = b.castId || 'karakter';
+        if (dA > 1.05) warnings.push(`t=${t}s: ${la} tidak berhadapan dengan ${lb} (selisih ${Math.round(dA * 57.3)}°)`);
+        if (dB > 1.05) warnings.push(`t=${t}s: ${lb} tidak berhadapan dengan ${la} (selisih ${Math.round(dB * 57.3)}°)`);
+      }
+    }
+  }
+
+  if (errors.length) anyFail = true;
+  console.log(`${errors.length ? 'FAIL' : warnings.length ? 'WARN' : 'PASS'} ${file}`);
+  for (const e of errors) console.log('  ✘ ' + e);
+  for (const w of warnings) console.log('  ! ' + w);
+}
+
+process.exit(anyFail ? 1 : 0);

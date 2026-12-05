@@ -6,10 +6,12 @@ import kelas from './kelas.js';
 import sabana from './sabana.js';
 import kuburan from './kuburan.js';
 import ruangTamu from './ruang-tamu.js';
+import warkop from './warkop.js';
 
 export const LOCATION_LIBRARY = {
   'kelas': kelas,
   'sabana': sabana,
   'kuburan': kuburan,
   'ruang-tamu': ruangTamu,
+  'warkop': warkop,
 };

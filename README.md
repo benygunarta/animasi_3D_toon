@@ -37,6 +37,8 @@ renderer/
 │   └── sample-fauna.json        # contoh fauna: singa/jerapah/merak/penguin (source fauna) + orbit
 ├── scripts/
 │   ├── extract-sources.mjs      # generate src/character.js & src/assets.js dari file kanonis skill
+│   ├── split-cameras.mjs        # pecah shot inline scene menjadi file per-sudut di src/cameras/
+│   ├── validate-scene.mjs       # validasi scene: aset/cast dikenal, cakupan shot, melayang, hadap dialog
 │   └── render.mjs               # CLI render still/frame -> PNG -> ffmpeg MP4
 └── src/
     ├── main.js                  # scene builder + window.__setTime(t) deterministik

@@ -11,6 +11,8 @@ import shot_fauna_orbit_singa from './fauna-orbit-singa.js';
 import shot_pesugihan_wide from './pesugihan-wide.js';
 import shot_pesugihan_kuntilanak from './pesugihan-kuntilanak.js';
 import shot_pesugihan_orbit_kneel from './pesugihan-orbit-kneel.js';
+import shot_warkop_wide from './warkop-wide.js';
+import shot_warkop_two_shot from './warkop-two-shot.js';
 
 export const CAMERA_LIBRARY = {
   'sample-wide': shot_sample_wide,
@@ -23,4 +25,6 @@ export const CAMERA_LIBRARY = {
   'pesugihan-wide': shot_pesugihan_wide,
   'pesugihan-kuntilanak': shot_pesugihan_kuntilanak,
   'pesugihan-orbit-kneel': shot_pesugihan_orbit_kneel,
+  'warkop-wide': shot_warkop_wide,
+  'warkop-two-shot': shot_warkop_two_shot,
 };

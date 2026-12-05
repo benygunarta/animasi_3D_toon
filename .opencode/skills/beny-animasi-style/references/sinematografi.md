@@ -115,3 +115,15 @@ Aturan menyusun set:
 5. Ukuran/kesan ruang: interior sempit seperti kamar, atau lapangan terbuka; set cutaway boleh.
 6. Prop khusus di luar pustaka yang diinginkan (di luar 34 aset + 57 studio + 41 fauna) — sebutkan daftarnya, akan dibuatkan factory-nya mengikuti pola yang sama.
 7. (Opsional) ambience suara khas lokasi untuk tahap audio.
+
+### 8.1 AI menyusun latar sendiri dari cerita (alur standar)
+
+User tidak perlu menyiapkan file apa pun — cukup ceritanya (plus referensi/elemen wajib bila ada). AI menyusun latar dengan alur ini:
+
+1. **Baca cerita menjadi kebutuhan set:** jenis tempat, waktu & suasana, elemen yang harus terlihat, karakter yang tampil dan titik berdirinya (dari dialog/aksi di naskah), serta beat kamera per adegan.
+2. **Pilih basis:** cari lokasi terdaftar yang paling dekat (`locations/index.js`). Bila tidak ada yang cocok, susun lokasi baru dari `_template.js` memakai **hanya factory terdaftar** (pustaka 34 + studio 57 + fauna 41) — jangan mengarang `assetId` baru di luar katalog; prop yang belum ada dicatat sebagai kebutuhan factory baru, bukan ditempel sebagai placeholder.
+3. **Tata tiga lapis + zona:** foreground sebagai bingkai, midground sebagai area aksi (marks karakter di sini), background sebagai identitas tempat. Hitung arah hadap dialog dari posisi pasangan (`atan2`, cheat maks ~35% ke kamera). Periksa y lantai set (interior 0,2; eksterior 0) agar kaki menapak.
+4. **Cahaya dari suasana cerita:** pilih rig lighting dari mood (tabel §5), backdrop/fog dari waktu dan skala shot, atmosfer hanya untuk wide luar ruang. Satu rig per adegan, konsisten antar-cut.
+5. **Kamera dari library sudut** (`src/cameras/`) atau buat file sudut baru bila cerita butuh sudut yang belum ada; adegan >3 detik minimal 2 shot.
+6. **Validasi sebelum render penuh:** jalankan `node scripts/validate-scene.mjs <scene.json>` (aset/cast dikenal, shots tanpa celah, tidak melayang, dialog berhadapan), lalu render stills wide + shot terpenting dan periksa kontak kaki, occlusion wajah, skala furnitur, dan suasana. Iterasi penempatan dari stills — bukan dari tebakan angka.
+7. **Promosikan yang reusable:** lokasi yang akan dipakai lagi disimpan permanen sebagai file di `locations/` dan didaftarkan; lokasi sekali pakai cukup ditulis di scene-nya sebagai objek tambahan di atas lokasi basis terdekat.

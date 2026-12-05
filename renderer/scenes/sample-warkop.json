@@ -1,0 +1,36 @@
+{
+  "version": "1.0-ext",
+  "width": 1080,
+  "height": 1920,
+  "fps": 30,
+  "duration": 6,
+  "location": "warkop",
+  "renderer": { "toneMapping": "aces", "exposure": 1.05, "outlineThickness": 0.032 },
+  "shots": ["warkop-wide", "warkop-two-shot"],
+  "objects": [],
+  "characters": [
+    {
+      "castId": "dito",
+      "keyframes": [
+        { "time": 0, "pos": [0.9, 0.2, 0.9], "rot": [0, -1.22, 0], "scale": [1, 1, 1] },
+        { "time": 6, "pos": [0.9, 0.2, 0.9], "rot": [0, -1.15, 0], "scale": [1, 1, 1] }
+      ],
+      "tracks": [
+        { "time": 0, "animation": "idle", "expression": "happy" },
+        { "time": 0.5, "animation": "talk", "expression": "happy" },
+        { "time": 3.2, "animation": "idle", "expression": "happy" }
+      ]
+    },
+    {
+      "castId": "maya",
+      "keyframes": [
+        { "time": 0, "pos": [-0.7, 0.2, 0.4], "rot": [0, 0.83, 0], "scale": [1, 1, 1] },
+        { "time": 6, "pos": [-0.7, 0.2, 0.4], "rot": [0, 0.7, 0], "scale": [1, 1, 1] }
+      ],
+      "tracks": [
+        { "time": 0, "animation": "idle", "expression": "happy" },
+        { "time": 3.2, "animation": "talk", "expression": "happy" }
+      ]
+    }
+  ]
+}
