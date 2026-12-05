@@ -23,7 +23,7 @@ Sudut kamera (tinggi relatif target):
 - **Dutch tilt** (roll 5–15°): ketidakseimbangan/ketegangan — hanya untuk momen horor/konflik, bukan dekorasi. Di renderer: via transisi `whip` sesaat atau kemiringan keyframe pos (roll hanya di transisi whip).
 - **Top-down / bird's-eye**: hanya untuk gagasan peta/denah — karakter dari atas tidak terbaca ekspresinya, pakai seperlunya.
 
-Lensa dinyatakan sebagai FOV vertikal di renderer (default 45° ≈ lensa normal 35mm vertikal-ish). FOV sempit (28°) memampatkan kedalaman (wajah datar, latar terasa dekat) — bagus untuk close-up serius; FOV lebar (60–70°) melebih-lebihkan kedekatan (komedi/energi). **Dolly-zoom** = bergerak sambil mengubah FOV berlawanan sehingga ukuran subjek tetap tapi latar membesar/mengecil — preset `dolly_zoom` di renderer.
+Lensa dinyatakan sebagai FOV vertikal di renderer (default 45° ≈ lensa normal 35mm vertikal-ish). Preset lensa kode v4 (`LENS_PRESETS`) tersedia sebagai field `lens` pada shot/keyframe di template renderer: `wide` 24mm (FOV 62°), `normal` 50mm (42°), `tele` 85mm (26°) — `fov` numerik eksplisit selalu menang atas `lens`. Preset sudut studio v4 (`CAMERA_SHOTS`: full/medium/closeup/low/high/dutch) adalah koordinat panggung podium; di scene dunia pakai tabel jarak di atas, bukan koordinat mentahnya. FOV sempit (28°) memampatkan kedalaman (wajah datar, latar terasa dekat) — bagus untuk close-up serius; FOV lebar (60–70°) melebih-lebihkan kedekatan (komedi/energi). **Dolly-zoom** = bergerak sambil mengubah FOV berlawanan sehingga ukuran subjek tetap tapi latar membesar/mengecil — preset `dolly_zoom` di renderer.
 
 ## 2. Komposisi vertikal 9:16
 

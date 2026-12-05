@@ -1,8 +1,8 @@
-# Spesifikasi Karakter 3D Kartun — hasil bedahan kode (v3)
+# Spesifikasi Karakter 3D Kartun — hasil bedahan kode (v4)
 
-Sumber: `kode-asal.tsx` = **`3d_cartoon_character_studio (3).tsx`** (110.687 byte, 3.322 baris, SHA-256 `C4CABECE…6D1708`). Versi ini menggantikan v2 (85.336 byte) sepenuhnya. Dokumen ini ringkasan terstruktur; bila ada perbedaan, kode yang menang.
+Sumber: `kode-asal.tsx` = **`3d_cartoon_character_studio (4).tsx`** (129.234 byte, 3.784 baris, SHA-256 `D1474BD1…AB50DA01`). Versi ini menggantikan v3 (110.687 byte) sepenuhnya. Dokumen ini ringkasan terstruktur; bila ada perbedaan, kode yang menang.
 
-Perubahan besar v3 di atas v2: preset bertambah 13→15 (3 preset jamet/punk di akhir daftar; preset Sundel Bolong **dihapus** — `ghostType`-nya tetap ada di rig), 7 animasi baru (`sit/eat/fight/hug/cry/kneel/jamet_dance`), gaya baju `oversize` & `vest_ugal`, gaya rambut `punk` & `mullet` + warna rambut `#facc15`/`#38bdf8`, field wajah baru (`hasEyelashes`, `hasMustache` manual, `hasBeard`, `hasAcne`, `hasJametGlasses`, `hasBandana`, `hasStandardCap`, `hasJametCap`), air mata untuk `cry`, dan **blush kembali** (warna baru, hanya non-horor).
+Perubahan besar v4 di atas v3: **8 ekspresi baru** (`laugh/love/playful/scared/suspicious/sleepy/dizzy/disgusted` — total 13) dengan mata/kedip/mulut khusus (mata hati, mata X, wink, keringat), air mata kini juga untuk ekspresi `sad`, dan **sistem kamera sinematik di viewport studio**: 6 preset shot `CAMERA_SHOTS`, 5 gerakan `CAMERA_MOVEMENTS`, 3 preset lensa `LENS_PRESETS`, transisi antar-shot, roll Dutch, dan letterbox — semuanya dicatat di §7. Preset karakter tetap 15 dan config-nya tidak berubah dari v3.
 
 ## 1. Preset bawaan (`PRESET_CHARACTERS` — 15 preset)
 
@@ -46,7 +46,7 @@ Palette & daftar pilihan UI:
 - `HAIR_COLORS` = `#1e1b18, #3b2f2f, #7c2d12, #d97706, #facc15, #e2e8f0, #ec4899, #38bdf8` (v3: + `#facc15`, `#3b82f6` diganti `#38bdf8`)
 - `HAIR_STYLES` (14) = auto/Otomatis, **punk/Punk Duri**, **mullet/Mullet Jamet**, neat/Pendek Rapi, messy/Berantakan, spiky/Jambul, mohawk/Mohawk, bob/Bob Pendek, ponytail/Kuncir Kuda, pigtails/Kuncir Dua, long/Panjang, bun/Sanggul, afro/Kribo, bald/Plontos
 - `SHIRT_STYLES` (8) = tshirt/Kaos Oblong, **oversize/Kaos Jamet**, **vest_ugal/Rompi Ugal**, shirt/Kemeja, hoodie/Jaket Hoodie, jacket/Jaket, overall/Baju Kodok, dress/Gaun-Tunik
-- `EXPRESSIONS` (5) = happy/Senyum, surprised/Kaget, angry/Marah, sad/Sedih, **creepy/Seram**
+- `EXPRESSIONS` (13) = happy/Senyum, surprised/Kaget, angry/Marah, sad/Sedih, creepy/Seram, **laugh/Ngakak**, **love/Jatuh Cinta**, **playful/Melet Tengil**, **scared/Takut**, **suspicious/Curiga**, **sleepy/Ngantuk**, **dizzy/Pusing K.O**, **disgusted/Jijik**
 - `INDONESIAN_GHOSTS` = none/Manusia Biasa, pocong, kuntilanak, genderuwo, tuyul, sundel_bolong
 
 ## 2. Proporsi (`computeProportions`) — tidak berubah kecuali belly normal
@@ -115,16 +115,21 @@ Blush **kembali di v3** (sempat dihapus di v2): bila `!isHorror && (age='anak' |
 
 Kepala/leher/telinga/kacamata bulat tidak berubah dari v1, kecuali: blush kembali di v3 dengan syarat §3; telinga pocong disembunyikan; semua bagian kulit kini memakai `effectiveSkinColor`. Kumis tidak lagi otomatis dari usia saja — kini lewat `showMustache` (default: tua+laki). Detail wajah tambahan ada di §4.1 di bawah.
 
-Mata di `x=±0.21, y=0.58, z=0.48`. Bila `isHorror`: cincin gelap `#1e1b2e` di belakang mata (skala `0.125,0.145,0.045`, `z=-0.008`), sklera `#fef08a`, pupil `#dc2626`, catchlight `#fca5a5`. Skala mata: `surprised`/`creepy` `1.24`, `angry` `0.92`; pupil mengecil `×0.55` untuk `surprised` **dan** `creepy` (v1: surprised ×0.72).
+Mata kini dibuat `createEye(xPos, isLeft)` (argumen sisi dipakai untuk wink & bulu mata). Bila `isHorror`: cincin gelap `#1e1b2e` di belakang mata (skala `0.125,0.145,0.045`, `z=-0.008`), sklera `#fef08a`, pupil `#dc2626` (catchlight horor `#fca5a5` di v3 kini putih lagi di v4).
+- `love`: mata diganti **hati merah muda** `#f43f5e` (2 lobus sphereSmall + cone ujung terbalik, semua `MeshBasicMaterial`) — tanpa sklera/pupil sama sekali; `return` awal dari `createEye`.
+- `dizzy`: mata **X** — 2 capsule `#1e1b2e` bersilang (±π/4) berbentuk X; tanpa sklera/pupil.
+- `laugh` (kedua mata) dan `playful` (**hanya mata kanan**, `!isLeft`): mata **busur tertutup** — torus `#1e1b2e` skala `0.13,0.12,0.06` di `(0,-0.01,0.02)` (wink untuk playful).
+- selain itu mata normal: skala grup `surprised/scared/creepy` `1.24`, `angry/disgusted` `0.9`, lain `1.0`; pupil mengecil `×0.52` untuk `surprised/scared/creepy`; offset pupil: `suspicious` `x+0.024`, `sad` `y−0.015`, `sleepy` `y−0.02` (catchlight mengikuti offset pupil). Bulu mata kini menempel **di dalam eyeGroup** sebagai 2 capsule `MeshBasicMaterial #09090f` di sudut luar atas mata (posisi bergantung `isLeft`) — bukan lagi part terpisah di headPivot seperti v3, dan hanya digambar pada jalur mata normal (tidak pada hati/X/busur).
 
-Alis (`noOutline`, warna rambut efektif): happy/normal `y=0.72` (tua `±0.12`, lain `∓0.08`); surprised `0.77, ±0.14`; angry `0.69, ∓0.34`; sad `0.73, ±0.28`; **creepy `y=0.75`, rotZ kiri `−0.28`, kanan `+0.28`**.
+Alis (`noOutline`, warna rambut efektif) kini per-sisi (`leftBrowY/rightBrowY` terpisah): bawaan `y=0.72` (tua rotZ `±0.12`, lain `∓0.08`); `surprised/laugh/love` `0.77, ±0.14`; `scared` `0.76, +0.34/−0.34`; `angry` `0.69, ∓0.34`; `suspicious` **asimetris** kiri `0.77/+0.24`, kanan `0.69/+0.28`; `disgusted` asimetris kiri `0.74/−0.18`, kanan `0.68/+0.36`; `sleepy` `0.70, ±0.06`; `sad/dizzy` `0.73, ±0.28`; `creepy` `0.75, −0.28/+0.28`. (Format rotZ: kiri/kanan; untuk uncomfortable/suspicious kedua alis miring searah — satu naik satu turun.)
 
-Mulut di `mouthPivot` (`y=0.38, z=0.49`), semua `noOutline`. happy/surprised/angry/sad pada dasarnya dari v1 dengan skala mulut v3: angry torus `#9f1239` skala `0.14,0.09,0.08`, sad torus `#be123c` skala `0.13,0.09,0.08` (v1: angry `0.13,0.09,0.07`, sad `0.14,0.11,0.07`); `talkingMouth` awal kini di `(0,-0.015,0.015)` skala `0.08,0.05,0.045` (selalu `visible=false` di luar mode bicara/geram/yel). **creepy**: torus senyum lebar `#450a0a` di `y=0.03` rotasi `(0.15, 0, π)` skala `0.19,0.14,0.08` + 5 jahitan capsule vertikal `#09090f` di `x∈[−0.10..0.10]`. Default ekspresi bila field absen: `isHorror ? 'creepy' : 'happy'`.
+Mulut di `mouthPivot` (`y=0.38, z=0.49`), semua `noOutline`. Yang lama tidak berubah: happy & love torus `#be123c` skala `0.14,0.11,0.08` (`love` berbagi cabang happy persis); surprised sphere `#881337` skala `0.065,0.085,0.04` di `(0,-0.01,0)`; angry torus `#9f1239` skala `0.14,0.09,0.08`; sad torus `#be123c` skala `0.13,0.09,0.08`; creepy torus senyum lebar `#450a0a` di `y=0.03` rotasi `(0.15, 0, π)` skala `0.19,0.14,0.08` + 5 jahitan capsule `#09090f` miring bergantian (±0.15). Mulut baru v4: **laugh** — mulut terbuka lebar sphere `#881337` skala `0.115,0.085,0.04` di `(0,-0.015,0.005)` + lidah sphere `#fb7185` di bawahnya; **playful** — senyum happy + lidah capsule `#fb7185` menjulur miring di `(−0.025,−0.048,0.035)`; **scared & dizzy** — mulut menganga sphere `#881337` skala `0.095,0.065,0.04` di `(0,-0.02,0)`; **suspicious** — smirk torus `#be123c` miring di `(0.01,0.015,0)` rotasi `(0.2,0,π+0.28)` skala `0.13,0.08,0.08`; **disgusted** — capsule `#881337` horizontal miring (rot `z=π/2+0.22`) skala `0.032,0.13,0.03` di `(0,-0.025,0.01)`; **sleepy** — berbagi cabang surprised dengan skala y lebih tinggi `0.095`. `talkingMouth` awal di `(0,-0.015,0.015)` skala `0.08,0.05,0.045`, `visible=false` di luar mode yang memakainya. Default ekspresi bila field absen: `isHorror ? 'creepy' : 'happy'`.
 
 ### 4.1 Wajah & aksesori tambahan (v3, semua field boolean di `config`)
 
-- `hasEyelashes`: default `gender==='perempuan'` bila field absen. 4 capsule `#09090b` `noOutline` (skala `0.015,0.055,0.015`) di sudut atas luar mata (`x=±0.29/±0.25, y=0.65/0.68, z=0.49`, miring keluar).
-- Air mata: `leftTear/rightTear` sphereSmall `#38bdf8` `noOutline` di `(±0.22, 0.46, 0.51)` skala `0.028,0.048,0.025`, selalu `visible=false` kecuali mode `cry` (§6) — tidak ada field config untuk ini.
+- `hasEyelashes`: default `gender==='perempuan'` bila field absen. Di v4 bulu mata adalah 2 capsule `MeshBasicMaterial #09090f` **di dalam eyeGroup** (lokal terhadap mata, posisi bergantung `isLeft`: sekitar `(±0.088, 0.068, 0.022)` & `(±0.068, 0.085, 0.024)`, skala ~`0.012,0.045,0.012`) — hanya pada jalur mata normal.
+- Air mata: `leftTear/rightTear` sphereSmall `#38bdf8` `noOutline` di `(±0.22, 0.46, 0.51)` skala `0.028,0.048,0.025`. Di v4 loop menentukan visibilitasnya **setelah** cabang animasi: terlihat bila ekspresi aktif `sad` **atau** animasi `cry`, jatuh dengan `tearDrop=(t*1.7)%1` sejauh `0.25` (kanan offset fase `+0.45`) — jadi ekspresi `sad` saja sudah meneteskan air mata tanpa pose cry.
+- Keringat (v4, bukan field config): `sweatDrop1/2` — grup berisi sphereSmall + cone `#bae6fd` (tetes di ujung), awalnya di `(0.39,0.78,0.34)` dan `(−0.37,0.72,0.36)`, awal `visible=false`. Loop hanya menampilkannya saat ekspresi aktif `scared`: kedua tetes turun bergantian (`(t*1.35)%1` dan offset `+0.5`, jatuh `0.22/0.20`) disertai gemetar kepala/badan (`headYaw += sin(t*28)*0.03`, `bodyRoll += cos(t*24)*0.015` — ditambahkan ke target pose sebelum lerp). Rig mengembalikan keduanya sebagai `sweatDrop1, sweatDrop2`.
 - `hasMustache`: default `tua && laki` bila absen; bila field ada nilainya yang dipakai (jadi bisa dipaksa tampil/sembunyi). Capsule warna rambut efektif horizontal di `(0,0.43,0.53)` skala `0.075,0.24,0.07` — sama seperti kumis v1/v2 kecuali warnanya kini rambut efektif, bukan selalu putih.
 - `hasBeard`: jenggot sphere di dagu `(0,0.22,0.34)` skala `[faceWidth*0.74, 0.24, 0.34]` + cone lancip bawah `(0,0.07,0.38)` rotasi `x=π`, warna rambut efektif.
 - `hasAcne`: 9 spot sphereTiny `#ef4444` `noOutline` (6 di pipi `x≈±0.28..0.38`, 3 di dahi `y≈0.82..0.86`), skala mengikuti radius tiap spot (`0.018–0.024`, z ×0.65).
@@ -149,7 +154,7 @@ Model-model (di luar dasar di atas; posisi relatif `hairGroup` di `y=0.58`):
 
 ## 6. Animasi (loop viewport)
 
-Kedip, interpolasi lerp, dan mode lama `idle/talk/walk/wave/jump` tidak berubah rumusnya. Rantai percabangannya kini berurutan: `pocong_hop` → `haunt` → `sit` → `eat` → `fight` → `hug` → `cry` → `kneel` → `jamet_dance` → `talk` → else (`idle/walk/wave/jump`). Setiap cabang non-`cry` secara eksplisit menyembunyikan `leftTear/rightTear` (dan cabang baru juga mengatur `talkingMouth.visible` sendiri), dengan penyesuaian lama: kompensasi kepala lansia kini `headPitch` dasar `= -hunchAngle × 0.6` (v1 ×0.65); ada variabel `headRoll` yang ikut di-lerp ke `headPivot.rotation.z`; dan bila `vibe === 'horror'`, `bodyPitch` dasar ditambah `0.12` (bungkuk menyeramkan) — kecuali `pocong_hop` yang menimpa `bodyPitch` langsung.
+Kedip, interpolasi lerp, dan mode lama `idle/talk/walk/wave/jump` tidak berubah rumusnya. Rantai percabangannya kini berurutan: `pocong_hop` → `haunt` → `sit` → `eat` → `fight` → `hug` → `cry` → `kneel` → `jamet_dance` → `talk` → else (`idle/walk/wave/jump`). Di v4 visibilitas air mata & keringat **ditentukan loop setelah cabang pose** dari ekspresi aktif (`sad`/`cry` → air mata; `scared` → keringat + gemetar), menimpa pengaturan cabang mana pun — porting pose renderer wajib mengikuti urutan itu (di renderer: cabang menyembunyikan air mata, lalu lapisan ekspresi menyalakannya lagi untuk `sad`/`cry`). Cabang animasi tetap mengatur `talkingMouth.visible` sendiri, dengan penyesuaian lama: kompensasi kepala lansia kini `headPitch` dasar `= -hunchAngle × 0.6` (v1 ×0.65); ada variabel `headRoll` yang ikut di-lerp ke `headPivot.rotation.z`; dan bila `vibe === 'horror'`, `bodyPitch` dasar ditambah `0.12` (bungkuk menyeramkan) — kecuali `pocong_hop` yang menimpa `bodyPitch` langsung.
 
 | Mode | Rumus inti |
 |---|---|
@@ -179,3 +184,19 @@ Perilaku panel UI (tidak berlaku untuk rig produksi — di produksi `vibe`, `exp
 - Toggle Horor manual: ekspresi dipaksa `angry` + animasi `haunt`. Kembali ke Normal: `creepy→happy`, dan `haunt→idle` (tetapi `pocong_hop` tidak ikut direset).
 - Tombol animasi `haunt` juga memaksa ekspresi `angry`.
 - Memilih tipe hantu: `vibe='horror'`, dan tipe pocong langsung animasi `pocong_hop`; memilih `none` tidak mengembalikan vibe.
+
+### Sistem kamera sinematik viewport (v4 — `cinema`)
+
+State di App: `{ shot: 'full', movement: 'manual', lens: 'normal', letterbox: false }`, diteruskan ke `ThreeCartoonViewport({..., cinema})`. Koordinat `CAMERA_SHOTS` adalah koordinat **panggung studio** (karakter di podium asal, kamera default fov 42 di `(0,0.5,4.3)` target `(0,-0.1,0)`) — bila dipakai di scene dunia, terjemahkan sebagai posisi/target relatif subjek, jangan disalin mentah:
+
+| Shot | pos | target | roll |
+|---|---|---|---|
+| `full` Full Body | `[0, 0.5, 4.3]` | `[0, -0.1, 0]` | 0 |
+| `medium` | `[0, 0.55, 2.55]` | `[0, 0.35, 0]` | 0 |
+| `closeup` | `[0, 0.72, 1.55]` | `[0, 0.65, 0]` | 0 |
+| `low_angle` | `[0.35, -0.75, 2.85]` | `[0, 0.35, 0]` | 0 |
+| `high_angle` | `[0, 2.55, 2.75]` | `[0, -0.15, 0]` | 0 |
+| `dutch` | `[0.65, 0.25, 2.9]` | `[0, 0.15, 0]` | 0.32 |
+
+Transisi antar-shot: saat shot berubah, `shotTransitionRef` aktif dan tiap frame loop me-lerp `camera.position` dan `controls.target` sebesar `0.12` menuju preset baru sampai jarak < 0.03 (transisi eksponensial, bukan tween waktu-tetap).
+`CAMERA_MOVEMENTS`: `manual` (tidak ada modifier); `orbit` — sudut azimut kamera terhadap target ditambah `0.008 rad/frame` (loop studio ~60fps ⇒ ±27°/detik, satu putaran penuh ~13 detik); `push_in` — jarak target `max(1.3, baseZ−0.35+sin(t*0.9)*0.45)` di-lerp `0.08` (napas maju-mundur sinuidal, bukan push satu arah); `dolly_zoom` — gelombang `sin(t*1.4)` memetakan jarak `5.2→2.1` (lerp `0.15`) dan FOV `28→66` sekaligus (vertigo); `handheld` — target digeser shake sinus (`sin(t*7.3)*0.015+cos(t*13.1)*0.008`, y serupa) di-lerp `0.25`, posisi kamera tidak digeser. `LENS_PRESETS`: `wide` 24mm fov 62, `normal` 50mm fov 42, `tele` 85mm fov 26 — FOV di-lerp `0.12` per frame menuju preset lensa (atau rentang dolly-zoom). Roll Dutch diterapkan **setelah** `controls.update()` via `camera.rotateZ(roll + guncangan handheld sin(t*4.5)*0.025)` — di renderer produksi roll dipertahankan hanya pada transisi whip/Dutch yang disengaja. Letterbox 2.39:1 adalah overlay DOM UI (dua bar hitam di viewport web), **bukan** bagian dari canvas — jangan dipakai pada output 9:16 final kecuali memang diinginkan sebagai crop sinematik yang disengaja.

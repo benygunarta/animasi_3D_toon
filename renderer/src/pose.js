@@ -217,6 +217,14 @@ export class CharacterPose {
       // mode tak dikenal: diam di pose dasar
     }
 
+    // Lapisan ekspresi v4 (ditentukan SETELAH cabang animasi, seperti loop asalnya):
+    if (cfg.expression === 'sad') tears = true;
+    this._scared = cfg.expression === 'scared';
+    if (this._scared) {
+      headYaw += Math.sin(t * 28) * 0.03;
+      bodyRoll += Math.cos(t * 24) * 0.015;
+    }
+
     s.rootY = L(s.rootY, rootY, 0.18);
     s.bodyPitch = L(s.bodyPitch, bodyPitch, 0.15);
     s.bodyRoll = L(s.bodyRoll, bodyRoll, 0.15);
@@ -265,13 +273,22 @@ export class CharacterPose {
       r.talkingMouth.visible = this._talkingVisible;
       if (this._talkingVisible) r.talkingMouth.scale.set(...this._talkingScale);
     }
+    if (r.sweatDrop1 && r.sweatDrop2) {
+      const showSweat = !!this._scared;
+      r.sweatDrop1.visible = showSweat;
+      r.sweatDrop2.visible = showSweat;
+      if (showSweat) {
+        r.sweatDrop1.position.y = 0.8 - ((this._tearT * 1.35) % 1) * 0.22;
+        r.sweatDrop2.position.y = 0.74 - (((this._tearT * 1.35) + 0.5) % 1) * 0.2;
+      }
+    }
     if (r.leftTear && r.rightTear) {
       r.leftTear.visible = this._tears;
       r.rightTear.visible = this._tears;
       if (this._tears) {
-        const drop = (this._tearT * 1.8) % 1;
-        r.leftTear.position.y = 0.52 - drop * 0.24;
-        r.rightTear.position.y = 0.52 - ((drop + 0.4) % 1) * 0.24;
+        const drop = (this._tearT * 1.7) % 1;
+        r.leftTear.position.y = 0.52 - drop * 0.25;
+        r.rightTear.position.y = 0.52 - ((drop + 0.45) % 1) * 0.25;
       }
     }
   }

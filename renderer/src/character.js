@@ -875,7 +875,7 @@ export function buildCharacterRig(config, geometries, gradientMap, outlineMat, v
   // ==================== FITUR WAJAH KARTUN & EKSPRESI ====================
   const expression = config.expression || (isHorror ? 'creepy' : 'happy');
 
-  const createEye = (xPos) => {
+  const createEye = (xPos, isLeft) => {
     const eyeGroup = new THREE.Group();
     eyeGroup.position.set(xPos, 0.58, 0.48);
 
@@ -890,7 +890,61 @@ export function buildCharacterRig(config, geometries, gradientMap, outlineMat, v
       eyeGroup.add(darkRing);
     }
 
-    const eyeScale = expression === 'surprised' || expression === 'creepy' ? 1.24 : expression === 'angry' ? 0.92 : 1.0;
+    // Ekspresi Jatuh Cinta: Mata Hati Merah Muda
+    if (expression === 'love') {
+      const heartMat = new THREE.MeshBasicMaterial({ color: '#f43f5e' });
+      const leftLobe = new THREE.Mesh(geometries.sphereSmall, heartMat);
+      leftLobe.position.set(0.032, 0.025, 0.02);
+      leftLobe.scale.set(0.048, 0.048, 0.03);
+
+      const rightLobe = new THREE.Mesh(geometries.sphereSmall, heartMat);
+      rightLobe.position.set(-0.032, 0.025, 0.02);
+      rightLobe.scale.set(0.048, 0.048, 0.03);
+
+      const bottomTip = new THREE.Mesh(geometries.cone, heartMat);
+      bottomTip.position.set(0, -0.028, 0.02);
+      bottomTip.rotation.set(0, 0, Math.PI);
+      bottomTip.scale.set(0.115, 0.11, 0.04);
+
+      eyeGroup.add(leftLobe, rightLobe, bottomTip);
+      return eyeGroup;
+    }
+
+    // Ekspresi Pusing K.O: Mata Silang (X)
+    if (expression === 'dizzy') {
+      const xMat = new THREE.MeshBasicMaterial({ color: '#1e1b2e' });
+      const bar1 = new THREE.Mesh(geometries.capsule, xMat);
+      bar1.position.set(0, 0, 0.02);
+      bar1.rotation.set(0, 0, Math.PI / 4);
+      bar1.scale.set(0.026, 0.13, 0.026);
+
+      const bar2 = new THREE.Mesh(geometries.capsule, xMat);
+      bar2.position.set(0, 0, 0.02);
+      bar2.rotation.set(0, 0, -Math.PI / 4);
+      bar2.scale.set(0.026, 0.13, 0.026);
+
+      eyeGroup.add(bar1, bar2);
+      return eyeGroup;
+    }
+
+    // Ekspresi Ngakak atau Mata Kanan Mengedip (Wink) saat Melet Tengil
+    if (expression === 'laugh' || (expression === 'playful' && !isLeft)) {
+      const arcMesh = new THREE.Mesh(
+        geometries.torus,
+        new THREE.MeshBasicMaterial({ color: '#1e1b2e' })
+      );
+      arcMesh.position.set(0, -0.01, 0.02);
+      arcMesh.scale.set(0.13, 0.12, 0.06);
+      eyeGroup.add(arcMesh);
+      return eyeGroup;
+    }
+
+    const eyeScale =
+      expression === 'surprised' || expression === 'scared' || expression === 'creepy'
+        ? 1.24
+        : expression === 'angry' || expression === 'disgusted'
+        ? 0.9
+        : 1.0;
     eyeGroup.scale.set(eyeScale, eyeScale, 1);
 
     const sclera = new THREE.Mesh(
@@ -903,50 +957,48 @@ export function buildCharacterRig(config, geometries, gradientMap, outlineMat, v
       geometries.sphereSmall,
       new THREE.MeshBasicMaterial({ color: isHorror ? '#dc2626' : '#1e1b2e' })
     );
-    pupil.position.set(0, expression === 'sad' ? -0.015 : 0, 0.035);
-    const pupilScale = expression === 'surprised' || expression === 'creepy' ? 0.55 : 1.0;
+    const pupilOffsetX = expression === 'suspicious' ? 0.024 : 0;
+    const pupilOffsetY = expression === 'sad' ? -0.015 : expression === 'sleepy' ? -0.02 : 0;
+    pupil.position.set(pupilOffsetX, pupilOffsetY, 0.035);
+    const pupilScale =
+      expression === 'surprised' || expression === 'scared' || expression === 'creepy' ? 0.52 : 1.0;
     pupil.scale.set(0.058 * pupilScale, 0.072 * pupilScale, 0.03);
 
     const catchlight = new THREE.Mesh(
       geometries.sphereTiny,
-      new THREE.MeshBasicMaterial({ color: isHorror ? '#fca5a5' : '#ffffff' })
+      new THREE.MeshBasicMaterial({ color: '#ffffff' })
     );
-    catchlight.position.set(0.022, 0.025, 0.055);
-    catchlight.scale.set(0.02, 0.02, 0.01);
+    catchlight.position.set(pupilOffsetX + 0.022, pupilOffsetY + 0.026, 0.052);
+    catchlight.scale.set(0.018, 0.02, 0.012);
 
     eyeGroup.add(sclera, pupil, catchlight);
+
+    // Bulu Mata Opsional
+    const showEyelashes =
+      config.hasEyelashes !== undefined ? config.hasEyelashes : config.gender === 'perempuan';
+    if (showEyelashes) {
+      const lashMat = new THREE.MeshBasicMaterial({ color: '#09090f' });
+      const lash1 = new THREE.Mesh(geometries.capsule, lashMat);
+      lash1.position.set(isLeft ? 0.088 : -0.088, 0.068, 0.022);
+      lash1.rotation.set(0, 0, isLeft ? -0.55 : 0.55);
+      lash1.scale.set(0.012, 0.045, 0.012);
+
+      const lash2 = new THREE.Mesh(geometries.capsule, lashMat);
+      lash2.position.set(isLeft ? 0.068 : -0.068, 0.085, 0.024);
+      lash2.rotation.set(0, 0, isLeft ? -0.32 : 0.32);
+      lash2.scale.set(0.012, 0.042, 0.012);
+
+      eyeGroup.add(lash1, lash2);
+    }
+
     return eyeGroup;
   };
 
-  const leftEye = createEye(0.21);
-  const rightEye = createEye(-0.21);
+  const leftEye = createEye(0.21, true);
+  const rightEye = createEye(-0.21, false);
   headPivot.add(leftEye, rightEye);
 
-  // Bulu Mata Lentik (Eyelashes)
-  const showEyelashes = config.hasEyelashes !== undefined ? config.hasEyelashes : config.gender === 'perempuan';
-  if (showEyelashes) {
-    [
-      [0.29, 0.65, 0.49, -0.45],
-      [0.25, 0.68, 0.49, -0.25],
-      [-0.29, 0.65, 0.49, 0.45],
-      [-0.25, 0.68, 0.49, 0.25],
-    ].forEach(([lx, ly, lz, lrot]) => {
-      headPivot.add(
-        createToonPart({
-          geometry: geometries.capsule,
-          color: '#09090b',
-          gradientMap,
-          outlineMat,
-          position: [lx, ly, lz],
-          rotation: [0, 0, lrot],
-          scale: [0.015, 0.055, 0.015],
-          noOutline: true,
-        })
-      );
-    });
-  }
-
-  // Air Mata Animasi (Muncul saat pose Menangis aktif)
+  // Air Mata Animasi (Muncul saat ekspresi Sedih atau pose Menangis aktif)
   const leftTear = createToonPart({
     geometry: geometries.sphereSmall,
     color: '#38bdf8',
@@ -969,25 +1021,101 @@ export function buildCharacterRig(config, geometries, gradientMap, outlineMat, v
   rightTear.visible = false;
   headPivot.add(leftTear, rightTear);
 
+  // Tetesan Keringat Dingin Animasi (Muncul di pelipis saat ekspresi Takut)
+  const sweatDrop1 = new THREE.Group();
+  sweatDrop1.position.set(0.39, 0.78, 0.34);
+  sweatDrop1.add(
+    createToonPart({
+      geometry: geometries.sphereSmall,
+      color: '#bae6fd',
+      gradientMap,
+      outlineMat,
+      position: [0, -0.015, 0],
+      scale: [0.028, 0.036, 0.024],
+      noOutline: true,
+    }),
+    createToonPart({
+      geometry: geometries.cone,
+      color: '#bae6fd',
+      gradientMap,
+      outlineMat,
+      position: [0, 0.024, 0],
+      scale: [0.045, 0.055, 0.04],
+      noOutline: true,
+    })
+  );
+
+  const sweatDrop2 = new THREE.Group();
+  sweatDrop2.position.set(-0.37, 0.72, 0.36);
+  sweatDrop2.add(
+    createToonPart({
+      geometry: geometries.sphereSmall,
+      color: '#bae6fd',
+      gradientMap,
+      outlineMat,
+      position: [0, -0.012, 0],
+      scale: [0.022, 0.03, 0.02],
+      noOutline: true,
+    }),
+    createToonPart({
+      geometry: geometries.cone,
+      color: '#bae6fd',
+      gradientMap,
+      outlineMat,
+      position: [0, 0.02, 0],
+      scale: [0.036, 0.045, 0.032],
+      noOutline: true,
+    })
+  );
+  sweatDrop1.visible = false;
+  sweatDrop2.visible = false;
+  headPivot.add(sweatDrop1, sweatDrop2);
+
   // Alis Dinamis Berdasarkan Ekspresi
   let browY = 0.72;
+  let leftBrowY = browY;
+  let rightBrowY = browY;
   let leftBrowRotZ = config.age === 'tua' ? 0.12 : -0.08;
   let rightBrowRotZ = config.age === 'tua' ? -0.12 : 0.08;
 
-  if (expression === 'surprised') {
-    browY = 0.77;
+  if (expression === 'surprised' || expression === 'laugh' || expression === 'love') {
+    leftBrowY = 0.77;
+    rightBrowY = 0.77;
     leftBrowRotZ = 0.14;
     rightBrowRotZ = -0.14;
+  } else if (expression === 'scared') {
+    leftBrowY = 0.76;
+    rightBrowY = 0.76;
+    leftBrowRotZ = 0.34;
+    rightBrowRotZ = -0.34;
   } else if (expression === 'angry') {
-    browY = 0.69;
+    leftBrowY = 0.69;
+    rightBrowY = 0.69;
     leftBrowRotZ = -0.34;
     rightBrowRotZ = 0.34;
-  } else if (expression === 'sad') {
-    browY = 0.73;
+  } else if (expression === 'suspicious') {
+    leftBrowY = 0.77;
+    rightBrowY = 0.69;
+    leftBrowRotZ = 0.24;
+    rightBrowRotZ = 0.28;
+  } else if (expression === 'disgusted') {
+    leftBrowY = 0.74;
+    rightBrowY = 0.68;
+    leftBrowRotZ = -0.18;
+    rightBrowRotZ = 0.36;
+  } else if (expression === 'sleepy') {
+    leftBrowY = 0.7;
+    rightBrowY = 0.7;
+    leftBrowRotZ = 0.06;
+    rightBrowRotZ = -0.06;
+  } else if (expression === 'sad' || expression === 'dizzy') {
+    leftBrowY = 0.73;
+    rightBrowY = 0.73;
     leftBrowRotZ = 0.28;
     rightBrowRotZ = -0.28;
   } else if (expression === 'creepy') {
-    browY = 0.75;
+    leftBrowY = 0.75;
+    rightBrowY = 0.75;
     leftBrowRotZ = -0.28;
     rightBrowRotZ = 0.28;
   }
@@ -998,7 +1126,7 @@ export function buildCharacterRig(config, geometries, gradientMap, outlineMat, v
       color: effectiveHairColor,
       gradientMap,
       outlineMat,
-      position: [0.21, browY, 0.48],
+      position: [0.21, leftBrowY, 0.48],
       rotation: [0, 0, leftBrowRotZ],
       scale: [0.14, 0.025, 0.04],
       noOutline: true,
@@ -1008,7 +1136,7 @@ export function buildCharacterRig(config, geometries, gradientMap, outlineMat, v
       color: effectiveHairColor,
       gradientMap,
       outlineMat,
-      position: [-0.21, browY, 0.48],
+      position: [-0.21, rightBrowY, 0.48],
       rotation: [0, 0, rightBrowRotZ],
       scale: [0.14, 0.025, 0.04],
       noOutline: true,
@@ -1024,43 +1152,44 @@ export function buildCharacterRig(config, geometries, gradientMap, outlineMat, v
       outlineMat,
       position: [0, 0.51, 0.55],
       scale: [0.065, 0.055, 0.075],
+      noOutline: true,
     })
   );
 
-  // Mulut Dinamis (Mendukung Ekspresi, Mode Horor & Animasi Berbicara)
+  // Mulut Ekspresif
   const mouthPivot = new THREE.Group();
-  mouthPivot.position.set(0, 0.38, 0.49);
+  mouthPivot.position.set(0, 0.36, 0.52);
   headPivot.add(mouthPivot);
 
   if (expression === 'creepy') {
-    // Senyum lebar menyeramkan dengan jahitan / taring
+    // Senyum lebar mengerikan dengan jahitan vertikal
     mouthPivot.add(
       createToonPart({
         geometry: geometries.torus,
-        color: '#450a0a',
+        color: '#09090b',
         gradientMap,
         outlineMat,
-        position: [0, 0.03, 0.005],
+        position: [0, 0.03, 0],
         rotation: [0.15, 0, Math.PI],
         scale: [0.19, 0.14, 0.08],
         noOutline: true,
       })
     );
-    // Jahitan vertikal di sepanjang senyum
-    [-0.1, -0.05, 0, 0.05, 0.1].forEach((sx) => {
+    [-0.1, -0.05, 0, 0.05, 0.1].forEach((sx, idx) => {
       mouthPivot.add(
         createToonPart({
           geometry: geometries.capsule,
-          color: '#09090f',
+          color: '#334155',
           gradientMap,
           outlineMat,
-          position: [sx, -0.025 + Math.abs(sx) * 0.25, 0.025],
+          position: [sx, -0.02 + Math.abs(sx) * 0.25, 0.015],
+          rotation: [0, 0, idx % 2 === 0 ? 0.15 : -0.15],
           scale: [0.012, 0.045, 0.012],
           noOutline: true,
         })
       );
     });
-  } else if (expression === 'happy') {
+  } else if (expression === 'happy' || expression === 'love') {
     mouthPivot.add(
       createToonPart({
         geometry: geometries.torus,
@@ -1073,7 +1202,53 @@ export function buildCharacterRig(config, geometries, gradientMap, outlineMat, v
         noOutline: true,
       })
     );
-  } else if (expression === 'surprised') {
+  } else if (expression === 'laugh') {
+    // Mulut terbuka lebar tertawa ngakak + lidah
+    mouthPivot.add(
+      createToonPart({
+        geometry: geometries.sphere,
+        color: '#881337',
+        gradientMap,
+        outlineMat,
+        position: [0, -0.015, 0.005],
+        scale: [0.115, 0.085, 0.04],
+        noOutline: true,
+      }),
+      createToonPart({
+        geometry: geometries.sphere,
+        color: '#fb7185',
+        gradientMap,
+        outlineMat,
+        position: [0, -0.055, 0.022],
+        scale: [0.068, 0.04, 0.03],
+        noOutline: true,
+      })
+    );
+  } else if (expression === 'playful') {
+    // Senyum tengil dengan lidah menjulur keluar (melet)
+    mouthPivot.add(
+      createToonPart({
+        geometry: geometries.torus,
+        color: '#be123c',
+        gradientMap,
+        outlineMat,
+        position: [0, 0.02, 0],
+        rotation: [0.2, 0, Math.PI],
+        scale: [0.14, 0.1, 0.08],
+        noOutline: true,
+      }),
+      createToonPart({
+        geometry: geometries.capsule,
+        color: '#fb7185',
+        gradientMap,
+        outlineMat,
+        position: [-0.025, -0.048, 0.035],
+        rotation: [0.35, 0, -0.18],
+        scale: [0.065, 0.065, 0.035],
+        noOutline: true,
+      })
+    );
+  } else if (expression === 'surprised' || expression === 'sleepy') {
     mouthPivot.add(
       createToonPart({
         geometry: geometries.sphere,
@@ -1081,7 +1256,48 @@ export function buildCharacterRig(config, geometries, gradientMap, outlineMat, v
         gradientMap,
         outlineMat,
         position: [0, -0.01, 0],
-        scale: [0.065, 0.085, 0.04],
+        scale: [0.065, expression === 'sleepy' ? 0.095 : 0.085, 0.04],
+        noOutline: true,
+      })
+    );
+  } else if (expression === 'scared' || expression === 'dizzy') {
+    // Mulut bergetar / menganga panik atau pusing
+    mouthPivot.add(
+      createToonPart({
+        geometry: geometries.sphere,
+        color: '#881337',
+        gradientMap,
+        outlineMat,
+        position: [0, -0.02, 0],
+        scale: [0.095, 0.065, 0.04],
+        noOutline: true,
+      })
+    );
+  } else if (expression === 'suspicious') {
+    // Menyeringai miring (Smirk)
+    mouthPivot.add(
+      createToonPart({
+        geometry: geometries.torus,
+        color: '#be123c',
+        gradientMap,
+        outlineMat,
+        position: [0.01, 0.015, 0],
+        rotation: [0.2, 0, Math.PI + 0.28],
+        scale: [0.13, 0.08, 0.08],
+        noOutline: true,
+      })
+    );
+  } else if (expression === 'disgusted') {
+    // Mulut melengkung bergelombang menahan mual
+    mouthPivot.add(
+      createToonPart({
+        geometry: geometries.capsule,
+        color: '#881337',
+        gradientMap,
+        outlineMat,
+        position: [0, -0.025, 0.01],
+        rotation: [0, 0, Math.PI / 2 + 0.22],
+        scale: [0.032, 0.13, 0.03],
         noOutline: true,
       })
     );
@@ -1818,6 +2034,8 @@ export function buildCharacterRig(config, geometries, gradientMap, outlineMat, v
     rightEye,
     leftTear,
     rightTear,
+    sweatDrop1,
+    sweatDrop2,
     mouthPivot,
     talkingMouth,
     proportions,

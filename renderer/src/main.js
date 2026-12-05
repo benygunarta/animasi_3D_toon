@@ -13,6 +13,8 @@ import { CASTS } from './cast.js';
 import { CharacterPose } from './pose.js';
 import { evaluateTrack, activeStepTrack } from './timeline.js';
 
+// Preset lensa v4 (LENS_PRESETS): dipakai lewat field `lens` pada shot/keyframe.
+const LENS_FOV = { wide: 62, normal: 42, tele: 26 };
 const clamp01 = (v) => Math.min(1, Math.max(0, v));
 const easeInOut = (u) => { u = clamp01(u); return u < 0.5 ? 4 * u * u * u : 1 - Math.pow(-2 * u + 2, 3) / 2; };
 // Noise deterministik halus untuk handheld (fungsi t murni, tanpa Math.random).
@@ -345,7 +347,7 @@ function poseCharacter(state, t) {
   const anim = track?.animation || 'idle';
   const expr = track?.expression || state.config.expression || (state.vibe === 'horror' ? 'creepy' : 'happy');
   if (expr !== state.currentExpression) rebuildCharacterRig(state, expr);
-  state.pose.setTime(t, state.config, anim, state.vibe);
+  state.pose.setTime(t, { ...state.config, expression: expr }, anim, state.vibe);
   const st = evaluateTrack(state.keyframes, t);
   if (st) {
     if (st.pos) state.holder.position.set(...st.pos);
@@ -447,7 +449,7 @@ async function init() {
       const u = clamp01((tt - shot.time) / dur);
       const localT = tt - shot.time;
       camState = copyState(evaluateTrack(shot.cameraKeyframes, tt));
-      fov = camState?.fov ?? shot.fov ?? fov;
+      fov = camState?.fov ?? (camState?.lens ? LENS_FOV[camState.lens] : undefined) ?? shot.fov ?? (shot.lens ? LENS_FOV[shot.lens] : undefined) ?? fov;
       shake = camState?.shake ?? shot.shake ?? 0;
       const prm = shot.params || {};
       if (camState?.pos) {
@@ -477,7 +479,7 @@ async function init() {
     } else {
       camState = copyState(evaluateTrack(sceneJson.cameraKeyframes, tt));
       if (camState) {
-        fov = camState.fov ?? fov;
+        fov = camState.fov ?? (camState.lens ? LENS_FOV[camState.lens] : undefined) ?? fov;
         shake = camState.shake ?? 0;
       }
     }

@@ -4,7 +4,7 @@
 
 Prinsip: satu preset = satu karakter tetap. Nama dipanggil apa adanya di naskah/prompt (“Dito”, “Bu Maya”); skill memetakan nama → `castId` → config persis di bawah. Bila karakter tidak disebutkan, default tetap preset kode asal = **Dito**.
 
-Semua karakter: `hairStyle: 'auto'`, `customHairOverride: false` kecuali disebut lain, dan `shirtStyle` default `tshirt` (field tidak diisi preset asalnya). Warna rambut lansia mengikuti aturan otomatis `#e2e8f0`. Catatan kode v3: rambut `auto` Dito & Pak Rudi tetap `neat`; blush **kembali** di v3 sehingga Sari & Bu Maya (keduanya non-horor) kini berpipi merona `#fb7185` secara bawaan, dan bulu mata aktif default untuk karakter perempuan; keenam config cast tidak berubah. Preset horor dan jamet/punk v3 **belum** termasuk cast bible ini (preset Sundel Bolong sendiri sudah dihapus dari kode v3).
+Semua karakter: `hairStyle: 'auto'`, `customHairOverride: false` kecuali disebut lain, dan `shirtStyle` default `tshirt` (field tidak diisi preset asalnya). Warna rambut lansia mengikuti aturan otomatis `#e2e8f0`. Catatan kode v3: rambut `auto` Dito & Pak Rudi tetap `neat`; blush **kembali** di v3 sehingga Sari & Bu Maya (keduanya non-horor) kini berpipi merona `#fb7185` secara bawaan, dan bulu mata aktif default untuk karakter perempuan; keenam config cast tidak berubah. Preset horor dan jamet/punk **belum** termasuk cast bible ini (preset Sundel Bolong sendiri sudah dihapus dari kode v3). Kode v4 menambah 8 ekspresi baru (`laugh/love/playful/scared/suspicious/sleepy/dizzy/disgusted`) yang boleh dipakai di track karakter cast — config cast tidak berubah karenanya.
 
 ## 1. Dito — host/penanya utama
 
