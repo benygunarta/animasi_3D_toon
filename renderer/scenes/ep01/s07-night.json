@@ -192,9 +192,9 @@
         {
           "time": 0,
           "pos": [
-            -2.2,
+            -0.9,
             0.3,
-            -4
+            -2.8
           ],
           "rot": [
             0,
@@ -261,14 +261,14 @@
         {
           "time": 7,
           "pos": [
-            1.8,
+            1.6,
             2,
-            5
+            5.2
           ],
           "target": [
-            1.1,
+            0.5,
             1.4,
-            1
+            0.2
           ]
         },
         {
@@ -276,18 +276,49 @@
           "pos": [
             1.2,
             1.9,
-            4.2
+            4.4
           ],
           "target": [
-            1.1,
+            0.5,
             1.4,
-            1
+            0.2
           ]
         }
       ]
     }
   ],
-  "lighting": "horror",
+  "lighting": {
+    "preset": "horror",
+    "ambient": {
+      "color": "#64748b",
+      "intensity": 0.28
+    },
+    "hemi": {
+      "sky": "#334155",
+      "ground": "#090412",
+      "intensity": 0.3
+    },
+    "key": {
+      "color": "#e2e8f0",
+      "intensity": 0.95,
+      "pos": [
+        6,
+        7,
+        5
+      ]
+    },
+    "rim": {
+      "color": "#dc2626",
+      "intensity": 0.9,
+      "pos": [
+        -8,
+        5,
+        -10
+      ]
+    },
+    "exposure": 0.9,
+    "flicker": 0.15
+  },
   "atmosphere": {
     "sun": false,
     "motes": 40,

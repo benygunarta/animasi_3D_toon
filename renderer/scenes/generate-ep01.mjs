@@ -85,8 +85,19 @@ const scene = (name, lighting, objects, characters, shots, extra = {}) => ({
 
 const tree = (x, z, s = 1) => obj('pohon_beringin', [x, 0, z], s, '#14532d', '#166534');
 
+// Cool, dim key + red rim — the rig that kept skin natural in the earlier test.
+const LIGHT = {
+  preset: 'horror',
+  ambient: { color: '#64748b', intensity: 0.28 },
+  hemi: { sky: '#334155', ground: '#090412', intensity: 0.3 },
+  key: { color: '#e2e8f0', intensity: 0.95, pos: [6, 7, 5] },
+  rim: { color: '#dc2626', intensity: 0.9, pos: [-8, 5, -10] },
+  exposure: 0.9,
+  flicker: 0.15,
+};
+
 // S01 — arrival, foggy village road
-const s01 = scene('Kembali ke Dusun Senja', 'night_moody',
+const s01 = scene('Kembali ke Dusun Senja', LIGHT,
   [tree(-6, -9, 1.1), tree(6.5, -10, 0.9)],
   [ch('dito', YUDA('suspicious'), 'normal',
     [{ time: 0, pos: [2.4, 0.2, 4.2], rot: [0, 0.5, 0], scale: [1, 1, 1] },
@@ -94,27 +105,27 @@ const s01 = scene('Kembali ke Dusun Senja', 'night_moody',
     [{ time: 0, animation: 'walk', expression: 'suspicious' },
      { time: 9, animation: 'idle', expression: 'scared' }]),],
   [shot(0, 7, [1.8, 2.6, 10], [1.2, 2.3, 8.4], [0.8, 1.3, -2]),
-   shot(7, 15, [1.6, 2.0, 4.6], [1.2, 1.9, 3.8], [0.9, 1.4, 0.9])]);
+   shot(7, 15, [1.4, 2.0, 4.8], [1.2, 1.9, 4.1], [1.4, 1.35, 1.1])]);
 
 // S02 — house, Ibu Sari & Bayu
-const s02 = scene('Rumah Tua', 'night_moody',
+const s02 = scene('Rumah Tua', LIGHT,
   [obj('set_ruang_tamu', [0, 0, -5.5], 1.1, '#fef3c7', '#3b82f6')],
   [ch('dito', YUDA('sad'), 'normal',
-      [{ time: 0, pos: [0.8, 0.2, 1.4], rot: [0, 0.2, 0], scale: [1, 1, 1] }],
+      [{ time: 0, pos: [0.8, 0.2, 1.4], rot: [0, -0.3, 0], scale: [1, 1, 1] }],
       [{ time: 0, animation: 'idle', expression: 'sad' }]),
    ch('maya', IBU('sad'), 'normal',
-      [{ time: 0, pos: [-1.7, 0.2, -2.4], rot: [0, 0.3, 0], scale: [1, 1, 1] }],
+      [{ time: 0, pos: [-1.7, 0.2, -2.4], rot: [0, 0.85, 0], scale: [1, 1, 1] }],
       [{ time: 0, animation: 'idle', expression: 'sad' },
        { time: 6, animation: 'talk', expression: 'sad' }]),
    ch('rudi', BAYU('suspicious'), 'normal',
-      [{ time: 0, pos: [1.9, 0.2, -2.6], rot: [0, -0.35, 0], scale: [1, 1, 1] }],
+      [{ time: 0, pos: [1.9, 0.2, -2.6], rot: [0, -0.85, 0], scale: [1, 1, 1] }],
       [{ time: 0, animation: 'sit', expression: 'sad' },
        { time: 8, animation: 'talk', expression: 'suspicious' }])],
   [shot(0, 7, [0.5, 2.4, 9], [0.2, 2.2, 7.6], [0, 1.2, -2.4]),
    shot(7, 15, [0.9, 2.0, 4.8], [0.6, 1.9, 4.2], [0.4, 1.35, -2])]);
 
 // S03 — the debt notes
-const s03 = scene('Catatan Hutang', 'night_moody',
+const s03 = scene('Catatan Hutang', LIGHT,
   [obj('set_ruang_guru', [0, 0, -6], 1.15, '#f1f5f9', '#0284c7')],
   [ch('dito', YUDA('suspicious'), 'normal',
       [{ time: 0, pos: [1.1, 0.2, 0.8], rot: [0, -0.2, 0], scale: [1, 1, 1] }],
@@ -127,8 +138,8 @@ const s03 = scene('Catatan Hutang', 'night_moody',
    shot(7, 15, [1.1, 1.9, 4.2], [0.9, 1.85, 3.6], [0.8, 1.4, 0.6])]);
 
 // S04 — grandmother's memory
-const s04 = scene('Nenek Rukiyah', 'horror',
-  [obj('set_kuburan', [0, 0, -8], 1.1), tree(-6, -10, 0.9)],
+const s04 = scene('Nenek Rukiyah', LIGHT,
+  [tree(-6, -10, 1.1), tree(6.5, -11, 0.9)],
   [ch('dito', YUDA('sad'), 'normal',
       [{ time: 0, pos: [1.4, 0.2, 1.2], rot: [0, 0.2, 0], scale: [1, 1, 1] }],
       [{ time: 0, animation: 'idle', expression: 'sad' },
@@ -140,7 +151,7 @@ const s04 = scene('Nenek Rukiyah', 'horror',
    shot(7, 15, [-0.9, 2.1, 4.5], [-0.7, 2.0, 3.9], [-1.3, 1.55, -2.6])]);
 
 // S05 — village legend & the well
-const s05 = scene('Pesugihan Babi', 'night_moody',
+const s05 = scene('Pesugihan Babi', LIGHT,
   [tree(-6.5, -9, 1.1), tree(7, -10, 0.9)],
   [0, 1, 2].map((i) => ch('dito', WONGA(i), 'normal',
     [{ time: 0, pos: [-2 + i * 1.7, 0.2, -2.6 - i * 0.4], rot: [0, 0.2, 0], scale: [1, 1, 1] }],
@@ -150,7 +161,7 @@ const s05 = scene('Pesugihan Babi', 'night_moody',
    shot(7, 15, [0.6, 2.1, 5.2], [0.3, 2.0, 4.6], [0, 1.4, -2.6])]);
 
 // S06 — Bayu is tempted, Yuda refuses
-const s06 = scene('Janji Cepat', 'night_moody',
+const s06 = scene('Janji Cepat', LIGHT,
   [obj('set_ruang_tamu', [0, 0, -5.5], 1.1, '#fef3c7', '#3b82f6')],
   [ch('rudi', BAYU('scared'), 'normal',
       [{ time: 0, pos: [-0.9, 0.2, 0.6], rot: [0, 0.25, 0], scale: [1, 1, 1] }],
@@ -163,7 +174,7 @@ const s06 = scene('Janji Cepat', 'night_moody',
    shot(7, 15, [-0.7, 1.95, 3.8], [-0.5, 1.9, 3.3], [-0.9, 1.5, 0.6])]);
 
 // S07 — night walk toward the well
-const s07 = scene('Malam Mendekat', 'horror',
+const s07 = scene('Malam Mendekat', LIGHT,
   [tree(-6, -9, 1), tree(6.5, -10, 0.9)],
   [ch('dito', YUDA('scared'), 'normal',
       [{ time: 0, pos: [2.8, 0.2, 4.6], rot: [0, 0.5, 0], scale: [1, 1, 1] },
@@ -171,14 +182,14 @@ const s07 = scene('Malam Mendekat', 'horror',
       [{ time: 0, animation: 'walk', expression: 'scared' },
        { time: 11, animation: 'idle', expression: 'scared' }]),
    ch('maya', KUNTILANAK, 'horror',
-      [{ time: 0, pos: [-2.2, 0.3, -4], rot: [0, 0.2, 0], scale: [1, 1, 1] }],
+      [{ time: 0, pos: [-0.9, 0.3, -2.8], rot: [0, 0.2, 0], scale: [1, 1, 1] }],
       [{ time: 0, animation: 'haunt', expression: 'creepy' }])],
   [shot(0, 7, [1.6, 2.5, 10], [1, 2.3, 8.4], [0.6, 1.3, -2]),
-   shot(7, 15, [1.8, 2.0, 5], [1.2, 1.9, 4.2], [1.1, 1.4, 1])]);
+   shot(7, 15, [1.6, 2.0, 5.2], [1.2, 1.9, 4.4], [0.5, 1.4, 0.2])]);
 
 // S08 — the footprint and the voice
-const s08 = scene('Jejak Pertama', 'horror',
-  [obj('set_kuburan', [0, 0, -8], 1.05), tree(-6, -10, 0.9)],
+const s08 = scene('Jejak Pertama', LIGHT,
+  [tree(-6, -10, 1.1), tree(6.5, -11, 0.9)],
   [ch('dito', YUDA('scared'), 'normal',
       [{ time: 0, pos: [1.3, 0.2, 1], rot: [0, 0.2, 0], scale: [1, 1, 1] }],
       [{ time: 0, animation: 'idle', expression: 'scared' },

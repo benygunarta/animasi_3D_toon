@@ -160,6 +160,7 @@ Keterbatasan yang diketahui (jangan ditambal diam-diam dengan gaya baru): lengan
 - [ ] Bayangan lantai mengecil saat melompat; tidak ada jitter antar frame
 - [ ] Aset pendukung berada di mode `'toon'` dengan `gradientMap`/`outlineMat` bersama karakter (bukan mode `'pbr'`) dalam frame yang sama
 - [ ] Skala/pijakan aset vs karakter wajar di still (kaki menapak tanah, tidak melayang/menembus)
+- [ ] Karakter yang berdialog **saling berhadapan** (`rotY = atan2(dx,dz)` ke pasangan, cheat ke kamera maks ~35%) — verifikasi dari still bahwa garis pandang bertemu di wajah lawan bicara, bukan ke lensa
 - [ ] Kamera dievaluasi dari keyframe track pada `t` yang sama dengan pose karakter (target tidak melompat), framing 9:16 aman (wajah tidak terpotong di preset `CUT_*`); untuk adegan >3 detik ada variasi shot (cut/whip + minimal satu gerakan dinamis orbit/crane/dolly-zoom/handheld), bukan satu track pelan yang monoton
 - [ ] Satu rig lighting bernama per adegan (`scene.lighting`), arah key konsisten antar-shot, rim memisahkan subjek dari latar, dan tidak ada highlight pecah di wajah pada still terdekat (ceklist lengkap `sinematografi.md` §7)
 - [ ] Tidak ada gizmo/grid studio yang ikut ter-render; partikel/awan deterministik (seeded), outline `0.032` dan gradient `85` yang dipakai

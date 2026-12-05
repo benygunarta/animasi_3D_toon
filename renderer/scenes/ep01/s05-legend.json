@@ -327,7 +327,38 @@
       ]
     }
   ],
-  "lighting": "night_moody",
+  "lighting": {
+    "preset": "horror",
+    "ambient": {
+      "color": "#64748b",
+      "intensity": 0.28
+    },
+    "hemi": {
+      "sky": "#334155",
+      "ground": "#090412",
+      "intensity": 0.3
+    },
+    "key": {
+      "color": "#e2e8f0",
+      "intensity": 0.95,
+      "pos": [
+        6,
+        7,
+        5
+      ]
+    },
+    "rim": {
+      "color": "#dc2626",
+      "intensity": 0.9,
+      "pos": [
+        -8,
+        5,
+        -10
+      ]
+    },
+    "exposure": 0.9,
+    "flicker": 0.15
+  },
   "atmosphere": {
     "sun": false,
     "motes": 40,

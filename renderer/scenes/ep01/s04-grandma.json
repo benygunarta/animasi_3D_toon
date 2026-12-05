@@ -19,13 +19,13 @@
   },
   "objects": [
     {
-      "assetId": "set_kuburan",
-      "color": "#365314",
-      "accentColor": "#94a3b8",
+      "assetId": "pohon_beringin",
+      "color": "#14532d",
+      "accentColor": "#166534",
       "pos": [
+        -6,
         0,
-        0,
-        -8
+        -10
       ],
       "rot": [
         0,
@@ -41,9 +41,9 @@
         {
           "time": 0,
           "pos": [
+            -6,
             0,
-            0,
-            -8
+            -10
           ],
           "rot": [
             0,
@@ -63,9 +63,9 @@
       "color": "#14532d",
       "accentColor": "#166534",
       "pos": [
-        -6,
+        6.5,
         0,
-        -10
+        -11
       ],
       "rot": [
         0,
@@ -81,9 +81,9 @@
         {
           "time": 0,
           "pos": [
-            -6,
+            6.5,
             0,
-            -10
+            -11
           ],
           "rot": [
             0,
@@ -271,7 +271,38 @@
       ]
     }
   ],
-  "lighting": "horror",
+  "lighting": {
+    "preset": "horror",
+    "ambient": {
+      "color": "#64748b",
+      "intensity": 0.28
+    },
+    "hemi": {
+      "sky": "#334155",
+      "ground": "#090412",
+      "intensity": 0.3
+    },
+    "key": {
+      "color": "#e2e8f0",
+      "intensity": 0.95,
+      "pos": [
+        6,
+        7,
+        5
+      ]
+    },
+    "rim": {
+      "color": "#dc2626",
+      "intensity": 0.9,
+      "pos": [
+        -8,
+        5,
+        -10
+      ]
+    },
+    "exposure": 0.9,
+    "flicker": 0.15
+  },
   "atmosphere": {
     "sun": false,
     "motes": 40,
