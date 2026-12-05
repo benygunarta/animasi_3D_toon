@@ -11,6 +11,27 @@ import { resolveFactory, setSharedToonMaterials, applyInvertedOutlines } from '.
 import { CASTS } from './cast.js';
 import { CharacterPose } from './pose.js';
 import { evaluateTrack, activeStepTrack } from './timeline.js';
+import { CAMERA_LIBRARY } from './cameras/index.js';
+
+// Sudut kamera per file: scene menyebut nama (string) atau { ref, ...override };
+// shot inline lama tetap diterima apa adanya.
+function resolveSceneShots(shots) {
+  if (!Array.isArray(shots)) return shots;
+  return shots.map((entry) => {
+    if (typeof entry === 'string') {
+      const shot = CAMERA_LIBRARY[entry];
+      if (!shot) throw new Error('Sudut kamera tidak ditemukan di registry: ' + entry);
+      return { ...shot };
+    }
+    if (entry && typeof entry === 'object' && entry.ref) {
+      const base = CAMERA_LIBRARY[entry.ref];
+      if (!base) throw new Error('Sudut kamera tidak ditemukan di registry: ' + entry.ref);
+      const { ref, ...overrides } = entry;
+      return { ...base, ...overrides };
+    }
+    return entry;
+  });
+}
 
 const LENS_FOV = { wide: 62, normal: 42, tele: 26 };
 const clamp01 = (v) => Math.min(1, Math.max(0, v));
@@ -56,6 +77,7 @@ export function createSceneController(sceneJson, canvas) {
   const height = sceneJson.height || 1920;
   const fps = sceneJson.fps || 30;
   const duration = sceneJson.duration || 8;
+  const resolvedShots = resolveSceneShots(sceneJson.shots);
 
   const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, preserveDrawingBuffer: true, powerPreference: 'high-performance' });
   renderer.setSize(width, height, false);
@@ -394,8 +416,8 @@ export function createSceneController(sceneJson, canvas) {
 
     const copyState = (st) => st ? { ...st, pos: st.pos ? [...st.pos] : st.pos, target: st.target ? [...st.target] : st.target } : st;
 
-    if (Array.isArray(sceneJson.shots) && sceneJson.shots.length > 0) {
-      const shots = [...sceneJson.shots].sort((a, b) => a.time - b.time);
+    if (Array.isArray(resolvedShots) && resolvedShots.length > 0) {
+      const shots = [...resolvedShots].sort((a, b) => a.time - b.time);
       let shot = shots[0];
       for (const s of shots) { if (tt >= s.time) shot = s; else break; }
       const dur = Math.max(0.0001, (shot.end ?? tt + 1) - shot.time);

@@ -6,6 +6,7 @@
   "description": "Template renderer Beny Animasi Style: Three.js frame-by-frame + ffmpeg (1080x1920, 30fps default)",
   "scripts": {
     "extract": "node scripts/extract-sources.mjs",
+    "split-cameras": "node scripts/split-cameras.mjs",
     "still": "node scripts/render.mjs --still 2",
     "render": "node scripts/render.mjs"
   },

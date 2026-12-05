@@ -137,76 +137,7 @@
     }
   ],
   "shots": [
-    {
-      "time": 0,
-      "end": 2,
-      "preset": "push_in",
-      "transition": "cut",
-      "cameraKeyframes": [
-        {
-          "time": 0,
-          "pos": [
-            2.3,
-            1.9,
-            5.4
-          ],
-          "target": [
-            0.65,
-            1.05,
-            -0.5
-          ]
-        },
-        {
-          "time": 2,
-          "pos": [
-            2.22,
-            1.85,
-            5.15
-          ],
-          "target": [
-            0.65,
-            1.05,
-            -0.5
-          ]
-        }
-      ]
-    },
-    {
-      "time": 2,
-      "end": 4,
-      "preset": "handheld",
-      "transition": "whip",
-      "params": {
-        "shake": 0.012
-      },
-      "cameraKeyframes": [
-        {
-          "time": 2,
-          "pos": [
-            2.3,
-            2,
-            2.7
-          ],
-          "target": [
-            1.45,
-            1.7,
-            0.3
-          ]
-        },
-        {
-          "time": 4,
-          "pos": [
-            2.05,
-            1.95,
-            2.35
-          ],
-          "target": [
-            1.45,
-            1.7,
-            0.3
-          ]
-        }
-      ]
-    }
+    "sit-medium",
+    "sit-closeup-dito"
   ]
 }

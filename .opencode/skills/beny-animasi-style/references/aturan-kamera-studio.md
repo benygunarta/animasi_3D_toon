@@ -75,6 +75,8 @@ Transisi antar-shot: `cut` (default — lompatan kamera penuh di batas shot) ata
 
 Contoh terpasang: `scenes/sample.json` memakai establishing `push_in` (0–2s) → cut-whip ke close-up `handheld` Dito (2–4,2s) → whip ke `orbit_arc` 32° two-shot saat Maya melambai (4,2–6s); `sample-fauna.json` memakai wide push-in → orbit 40° mengelilingi singa. Aturan pakai: adegan >3 detik wajib terdiri dari ≥2 shot dengan minimal satu preset gerakan dinamis; satu track pelan hanya untuk establishing yang disengaja.
 
+Pengaturan file kamera (template renderer): setiap sudut adalah satu file di `renderer/src/cameras/<nama>.js` berisi satu objek shot (`export const shot = {...}`), terdaftar di `cameras/index.js` sebagai `CAMERA_LIBRARY`. Scene menyebutnya dengan nama string (`"shots": ["sample-wide", ...]`) atau objek `{ "ref": "<nama>", ... }` yang me-merge override di atas definisi file; shot inline tetap diterima untuk kompatibilitas. Controller menyelesaikannya sekali saat scene dibuat (`resolveSceneShots`), sehingga pipeline PNG maupun Remotion memakai file yang sama. Untuk memecah scene lama yang shot-nya masih inline, tambahkan mapping nama di `PLAN` lalu jalankan `node scripts/split-cameras.mjs` (skrip itu menulis file per-sudut, mendaftarkannya, dan mengganti shot inline di scene dengan namanya).
+
 ## 3. Timeline objek & panggung studio
 
 - Keyframe objek: `{ time, pos:[x,y,z], rot:[x,y,z] (Euler radian), scale:[x,y,z] }` per instance; `evaluateTrack` yang sama menginterpolasinya. Instance studio dibuat lewat `createStudioInstance(assetId, color, accent, pos, rot, scale, keyframes)` — keyframe bawaan satu titik di t=0 bila tidak diberikan.

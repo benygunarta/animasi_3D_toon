@@ -1,0 +1,240 @@
+{
+  "version": "1.0-ext",
+  "width": 1080,
+  "height": 1920,
+  "fps": 30,
+  "duration": 15,
+  "background": {
+    "preset": "#090412",
+    "fogDensity": 0.018
+  },
+  "ground": {
+    "color": "#1c1917",
+    "radius": 30
+  },
+  "renderer": {
+    "toneMapping": "aces",
+    "exposure": 0.9,
+    "outlineThickness": 0.032
+  },
+  "objects": [
+    {
+      "assetId": "set_ruang_tamu",
+      "color": "#fef3c7",
+      "accentColor": "#3b82f6",
+      "pos": [
+        0,
+        0,
+        -5.5
+      ],
+      "rot": [
+        0,
+        0,
+        0
+      ],
+      "scale": [
+        1.1,
+        1.1,
+        1.1
+      ],
+      "keyframes": [
+        {
+          "time": 0,
+          "pos": [
+            0,
+            0,
+            -5.5
+          ],
+          "rot": [
+            0,
+            0,
+            0
+          ],
+          "scale": [
+            1.1,
+            1.1,
+            1.1
+          ]
+        }
+      ]
+    }
+  ],
+  "characters": [
+    {
+      "castId": "rudi",
+      "config": {
+        "gender": "laki",
+        "age": "dewasa",
+        "bodyType": "kurus",
+        "skinColor": "#ffdbac",
+        "hairColor": "#1e1b18",
+        "hairStyle": "messy",
+        "expression": "scared",
+        "shirtStyle": "tshirt",
+        "shirtColor": "#ef4444",
+        "pantsColor": "#1e3a8a",
+        "shoeColor": "#111827",
+        "hasGlasses": false,
+        "hasCane": false,
+        "customHairOverride": true
+      },
+      "vibe": "normal",
+      "keyframes": [
+        {
+          "time": 0,
+          "pos": [
+            -0.9,
+            0.2,
+            0.6
+          ],
+          "rot": [
+            0,
+            0.25,
+            0
+          ],
+          "scale": [
+            1,
+            1,
+            1
+          ]
+        }
+      ],
+      "tracks": [
+        {
+          "time": 0,
+          "animation": "idle",
+          "expression": "suspicious"
+        },
+        {
+          "time": 7,
+          "animation": "talk",
+          "expression": "scared"
+        }
+      ]
+    },
+    {
+      "castId": "dito",
+      "config": {
+        "gender": "laki",
+        "age": "dewasa",
+        "bodyType": "kurus",
+        "skinColor": "#e0ac69",
+        "hairColor": "#27272a",
+        "hairStyle": "neat",
+        "expression": "angry",
+        "shirtStyle": "jacket",
+        "shirtColor": "#1e3a8a",
+        "pantsColor": "#0f172a",
+        "shoeColor": "#111827",
+        "hasGlasses": false,
+        "hasCane": false,
+        "customHairOverride": true
+      },
+      "vibe": "normal",
+      "keyframes": [
+        {
+          "time": 0,
+          "pos": [
+            1.7,
+            0.2,
+            -2
+          ],
+          "rot": [
+            0,
+            -0.4,
+            0
+          ],
+          "scale": [
+            1,
+            1,
+            1
+          ]
+        }
+      ],
+      "tracks": [
+        {
+          "time": 0,
+          "animation": "idle",
+          "expression": "angry"
+        }
+      ]
+    }
+  ],
+  "shots": [
+    {
+      "time": 0,
+      "end": 7,
+      "preset": "push_in",
+      "transition": "cut",
+      "cameraKeyframes": [
+        {
+          "time": 0,
+          "pos": [
+            0.4,
+            2.1,
+            6.2
+          ],
+          "target": [
+            0.2,
+            1.4,
+            -1
+          ]
+        },
+        {
+          "time": 7,
+          "pos": [
+            0.1,
+            2,
+            5.4
+          ],
+          "target": [
+            0.2,
+            1.4,
+            -1
+          ]
+        }
+      ]
+    },
+    {
+      "time": 7,
+      "end": 15,
+      "preset": "push_in",
+      "transition": "cut",
+      "cameraKeyframes": [
+        {
+          "time": 7,
+          "pos": [
+            -0.7,
+            1.95,
+            3.8
+          ],
+          "target": [
+            -0.9,
+            1.5,
+            0.6
+          ]
+        },
+        {
+          "time": 15,
+          "pos": [
+            -0.5,
+            1.9,
+            3.3
+          ],
+          "target": [
+            -0.9,
+            1.5,
+            0.6
+          ]
+        }
+      ]
+    }
+  ],
+  "lighting": "night_moody",
+  "atmosphere": {
+    "sun": false,
+    "motes": 40,
+    "groundMist": true,
+    "seed": 42
+  }
+}
