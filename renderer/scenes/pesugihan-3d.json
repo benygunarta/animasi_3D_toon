@@ -37,7 +37,7 @@
       "config": {
         "gender": "laki", "age": "dewasa", "bodyType": "kurus",
         "skinColor": "#e0ac69", "hairColor": "#27272a", "hairStyle": "neat",
-        "expression": "sad", "shirtStyle": "jacket",
+        "expression": "scared", "shirtStyle": "jacket",
         "shirtColor": "#1e3a8a", "pantsColor": "#0f172a", "shoeColor": "#111827",
         "hasGlasses": false, "hasCane": false, "customHairOverride": true
       },
@@ -49,9 +49,9 @@
         { "time": 15, "pos": [0.9, 0.2, 0.8], "rot": [0, 0.15, 0], "scale": [1, 1, 1] }
       ],
       "tracks": [
-        { "time": 0, "animation": "walk", "expression": "sad" },
-        { "time": 4.8, "animation": "idle", "expression": "surprised" },
-        { "time": 9.6, "animation": "idle", "expression": "surprised" },
+        { "time": 0, "animation": "walk", "expression": "suspicious" },
+        { "time": 4.8, "animation": "idle", "expression": "scared" },
+        { "time": 9.6, "animation": "idle", "expression": "scared" },
         { "time": 12.5, "animation": "kneel", "expression": "sad" }
       ]
     },
@@ -101,16 +101,14 @@
       ]
     },
     {
-      "time": 5, "end": 10, "preset": "handheld", "transition": "whip",
-      "params": { "shake": 0.012 },
+      "time": 5, "end": 10, "preset": "push_in", "transition": "cut",
       "cameraKeyframes": [
         { "time": 5, "pos": [-0.7, 2.1, 4.6], "target": [-1.4, 1.5, -2.5] },
         { "time": 10, "pos": [-0.5, 2.0, 4.1], "target": [-1.2, 1.45, -2.3] }
       ]
     },
     {
-      "time": 10, "end": 15, "preset": "orbit_arc", "transition": "whip",
-      "params": { "degrees": 26 },
+      "time": 10, "end": 15, "preset": "push_in", "transition": "cut",
       "cameraKeyframes": [
         { "time": 10, "pos": [2.4, 2.2, 7.0], "target": [0.9, 1.3, 0.8] },
         { "time": 15, "pos": [2.1, 2.1, 6.6], "target": [0.9, 1.25, 0.8] }

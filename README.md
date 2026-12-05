@@ -60,6 +60,20 @@ node scripts/render.mjs --scene scenes/sample-sit.json --still 1
 
 Setelah file kanonis skill berubah (kode karakter / studio), perbarui modulnya dengan `npm run extract` lalu commit hasilnya.
 
+### Adaptor Remotion (`remotion/`)
+
+Jalur A: scene Three.js yang sama dirender manual lalu disalin ke tekstur komposisi 2D Remotion — jadi satu controller (`renderer/src/controller.js`) dipakai oleh pipeline PNG/ffmpeg maupun Remotion, lengkap dengan audio/caption/timeline Remotion bila diperlukan.
+
+```powershell
+cd remotion
+npm install
+npm run still     # still frame ke-90 scene sample -> out/still.png
+npm run render    # render penuh BenyScene -> out/sample.mp4 (--gl=swangle untuk WebGL headless)
+npm start         # Remotion Studio untuk preview interaktif
+```
+
+Komposisi terdaftar: `BenyScene` (sample kelas), `BenySit` (sample-sit), `BenyFauna` (sample-fauna) — semuanya membaca file scene JSON yang sama dengan folder `renderer/scenes/`. Render Remotion mengeksekusi frame secara paralel, jadi controller selalu di-warm-up deterministik dari `t=0` (tidak ada status antar-frame). WebGL headless memakai flag `--gl=swangle` yang sudah terpasang di script npm.
+
 **Sebagai skill global (semua project):** salin folder `beny-animasi-style` ke folder skills global OpenCode:
 
 - Windows: `%USERPROFILE%\.config\opencode\skills\beny-animasi-style\`
