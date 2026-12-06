@@ -312,7 +312,7 @@ for (const file of files) {
 
   // Framing visual: proyeksikan kepala karakter ke frame kamera pada sampel tiap shot.
   // Pembicara/pelaku (talk/eat/fight/cry) harus di dalam frame; kepala tidak boleh terpotong di tengah shot.
-  const frameShots = shots.length ? shots : (scene.cameraKeyframes ? [{ time: 0, end: scene.duration || 8, cameraKeyframes: scene.cameraKeyframes }] : []);
+  const frameShots = shots.length ? shots : (scene.cameraKeyframes ? [{ time: 0, end: scene.duration || 8, cameraKeyframes: scene.cameraKeyframes, follow: scene.follow }] : []);
   const aspect = (scene.width || 1080) / (scene.height || 1920);
   const heightOf = (c) => {
     const p = proportionsOf(c);
@@ -323,12 +323,36 @@ for (const file of files) {
     const p = proportionsOf(c);
     return p.heightScale * (p.legLength * 0.54 + 0.12) + p.heightScale * (p.torsoHeight * 0.96 + (0.56 + 0.58) * p.headScale);
   };
+  // Follow kamera: pos/target keyframe adalah offset dari karakter yang diikuti
+  // (meniru controller). Terapkan sebelum proyeksi framing & cue.
+  const resolveFollowChar = (followDef) => {
+    if (!followDef) return null;
+    return typeof followDef.character === 'number'
+      ? chars[followDef.character]
+      : chars.find((x) => x.castId === followDef.character);
+  };
+  const applyFollow = (st, followDef, t) => {
+    if (!st?.pos || !followDef) return st;
+    const c = resolveFollowChar(followDef);
+    if (!c) return st;
+    const fp = poseAt(c, Math.max(0, t - (followDef.lag || 0))).pos;
+    return {
+      ...st,
+      pos: [st.pos[0] + fp[0], st.pos[1] + fp[1], st.pos[2] + fp[2]],
+      target: st.target ? [st.target[0] + fp[0], st.target[1] + fp[1], st.target[2] + fp[2]] : st.target,
+    };
+  };
+  for (const shot of frameShots) {
+    const fd = shot.follow || scene.follow;
+    if (fd && !resolveFollowChar(fd)) warnings.push(`shot t=${shot.time ?? 0}s: follow karakter "${fd.character}" tidak ditemukan di characters`);
+  }
+
   for (const shot of frameShots) {
     const t0 = shot.time ?? 0;
     const t1 = shot.end ?? (scene.duration || 8);
     const samples = t1 - t0 > 0.5 ? [t0 + 0.05, (t0 + t1) / 2, t1 - 0.05] : [(t0 + t1) / 2];
     for (const t of samples) {
-      const camState = evaluateTrack(shot.cameraKeyframes, t);
+      const camState = applyFollow(evaluateTrack(shot.cameraKeyframes, t), shot.follow || scene.follow, t);
       if (!camState?.pos) continue;
       const fov = camState.fov ?? (camState.lens ? LENS_FOV[camState.lens] : undefined) ?? shot.fov ?? (shot.lens ? LENS_FOV[shot.lens] : undefined) ?? 45;
       const cam = new THREE.PerspectiveCamera(fov, aspect, 0.1, 300);
@@ -372,10 +396,10 @@ for (const file of files) {
       if (sortedShots.length) {
         let shot = sortedShots[0];
         for (const s of sortedShots) { if (t >= s.time) shot = s; else break; }
-        const st = evaluateTrack(shot.cameraKeyframes, t);
+        const st = applyFollow(evaluateTrack(shot.cameraKeyframes, t), shot.follow || scene.follow, t);
         return { st, fov: st?.fov ?? (st?.lens ? LENS_FOV[st.lens] : undefined) ?? shot.fov ?? (shot.lens ? LENS_FOV[shot.lens] : 45) };
       }
-      const st = evaluateTrack(scene.cameraKeyframes, t);
+      const st = applyFollow(evaluateTrack(scene.cameraKeyframes, t), scene.follow, t);
       return { st, fov: st?.fov ?? (st?.lens ? LENS_FOV[st.lens] : 45) };
     };
     for (const cue of scene.narrationCues) {

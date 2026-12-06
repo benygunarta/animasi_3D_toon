@@ -321,3 +321,21 @@ Scene bukti: `scenes/sample-run.json` — segmen walk 2,23 m/s lalu run 4,95 m/s
 - **Urutan tampil vs sebut:** perkenalan biasa — tampilkan dulu, narasi mengonfirmasi nama. Reveal — sebut dulu lewat suara (J-cut, §9/§13), baru tampilkan; reaksinya setelahnya.
 
 **Data cue (opsional, dianjurkan untuk adegan bernarasi padat):** scene boleh memuat `narrationCues: [{ "t": 12.5, "character": "bayu", "onScreen": true, "text": "…" }]`. Validator memeriksa: `onScreen: true` → karakter itu wajib terproyeksi di dalam frame pada `t` tersebut; `onScreen: false` → off-screen yang disengaja, tidak ditandai; cue menyebut karakter tanpa field `onScreen`, atau menyebut karakter yang tidak ada di `scene.characters` → ditandai. Scene lama tanpa field ini tidak berubah perilakunya. Scene bukti: `scenes/sample-sebut.json` — Dito disebut sambil tampil di two-shot, lalu Maya (sudah established) disebut off-screen saat kamera menahan close-up Dito.
+
+## 16. Kamera mengikuti karakter bergerak (follow)
+
+Teknik mengikuti gerakan karakter sudah tersedia dalam tiga bentuk, dari yang paling eksplisit sampai paling bebas:
+
+| Teknik | Cara kerja | Pakai untuk |
+|---|---|---|
+| **Follow (field `follow`)** | `shot.follow` atau `scene.follow` = `{ "character": <castId atau indeks>, "lag": <detik, opsional> }`. Posisi/target di `cameraKeyframes` lalu ditafsirkan sebagai **offset dari posisi karakter itu pada frame berjalan** — kamera menempel mengikuti lari/berkendara/berjalan tanpa keyframe kamera per titik lintasan. | Default untuk semua gerakan berpindah yang subjeknya harus tetap di frame (lari, kejar, di kendaraan bermount) |
+| **Keyframe kamera manual mengikuti** | Keyframe kamera absolut yang dihitung menyamai lintasan karakter (batas segmen disamakan, §14.2) | Bila gerakan kamera perlu koreografi bebas yang tidak bisa dinyatakan sebagai offset tetap |
+| **Kamera statis, karakter melintas** | Kamera diam; karakter masuk–melintasi–keluar frame | Establishing perlintasan pendek, rasa dunia yang dilewati karakter; batasi jarak lintasan agar tetap masuk akal dengan ukuran shot (§1) |
+
+Aturan pakai follow:
+- **Offset ditulis sekali, karakter yang bergerak.** Contoh profil menyamping saat berlari ke +X: offset kamera `[1,2, 1,75, 6,0]`, target offset `[0, 1,5, 0]` — orientasi offset bebas dipilih per shot (profil, tiga-perempat depan mengikuti mundur, dari belakang mengejar) langsung dari nilai offsetnya, bukan dari nama preset.
+- **`lag` (detik) membuat kamera tertinggal sesaat** di belakang titik ikutnya (trailing): berguna saat karakter berbelok/berhenti mendadak agar kamera tidak tersentak menempel. Default 0 = menempel persis. Lag dievaluasi dari track keyframe karakter, jadi perubahan arah yang mendadak tetap terbaca sebagai gerak kamera yang membuntuti.
+- **Preset lain tetap bekerja di atas follow:** `orbit_arc`/`crane`/`handheld`/`whip` diterapkan pada offset dulu, baru diterjemahkan oleh posisi karakter — jadi orbit menyamping sambil mengikuti adalah kombinasi yang sah, bukan dua sistem yang bertabrakan.
+- **Mengikuti pengendara kendaraan:** `follow.character` menunjuk karakter bermount (§10.2) — kamera ikut posenya per frame, sama persis dengan mengikuti pejalan kaki. Untuk dua pengendara, ikuti satu (biasanya pengemudi) dan biarkan penumpang di posisi relatif alaminya.
+- **Batasnya jujur:** follow menempel pada origin karakter (titik kaki); tidak ada smoothing inersial selain `lag`, dan tidak ada colission avoidance — offset yang menabrak properti adalah kesalahan staging yang harus dicegah dari stills (§10.3), bukan disembunyikan renderer.
+- **Validator mencerminkan follow yang sama** saat memproyeksikan framing dan cue narasi (§15): follow yang menunjuk karakter tidak ada ditandai. Scene bukti: `scenes/sample-run.json` kini memakai `follow` (sebelumnya keyframe kamera manual yang hasilnya identik).

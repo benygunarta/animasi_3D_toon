@@ -580,8 +580,26 @@ export function createSceneController(sceneJsonIn, canvas) {
   const charStates = (sceneJson.characters || []).map(buildCharacterState);
 
   // Kamera: track tunggal (cameraKeyframes) ATAU multi-shot (shots[]) dengan
-  // preset gerakan (orbit_arc/crane/dolly_zoom/handheld/push_in/track_side),
+  // preset gerakan (orbit_arc/crane/dolly_zoom/handheld/push_in),
   // transisi cut/whip, fov per keyframe (dolly-zoom), dan shake deterministik.
+  // FOLLOW: field shot.follow = { character: <castId|indeks>, lag?: detik } membuat
+  // pos/target keyframe ditafsirkan sebagai OFFSET dari posisi karakter itu pada
+  // frame berjalan — kamera mengikuti karakter bergerak (lari, berkendara bermount,
+  // dsb) tanpa keyframe kamera manual per titik. lag menunda titik ikutnya (trailing).
+  function followWorldPos(followDef, tt) {
+    if (!followDef) return null;
+    const target = typeof followDef.character === 'number'
+      ? charStates[followDef.character]
+      : charStates.find((c) => c.entry.castId === followDef.character);
+    if (!target) return null;
+    const lag = followDef.lag || 0;
+    if (lag > 0 && !target.entry.mount) {
+      const st = evaluateTrack(target.keyframes, Math.max(0, tt - lag));
+      if (st?.pos) return [...st.pos];
+    }
+    return [target.holder.position.x, target.holder.position.y, target.holder.position.z];
+  }
+
   function applyCamera(tt) {
     let camState = null;
     let fov = camera.fov;
@@ -625,11 +643,23 @@ export function createSceneController(sceneJsonIn, canvas) {
           whipRoll = (1 - p) * 0.22;
         }
       }
+      // Follow diterapkan terakhir: preset bekerja pada offset, lalu keduanya
+      // diterjemahkan oleh posisi karakter pada frame ini.
+      const fp = followWorldPos(shot.follow || sceneJson.follow, tt);
+      if (fp && camState?.pos) {
+        camState.pos = [camState.pos[0] + fp[0], camState.pos[1] + fp[1], camState.pos[2] + fp[2]];
+        if (camState.target) camState.target = [camState.target[0] + fp[0], camState.target[1] + fp[1], camState.target[2] + fp[2]];
+      }
     } else {
       camState = copyState(evaluateTrack(sceneJson.cameraKeyframes, tt));
       if (camState) {
         fov = camState.fov ?? (camState.lens ? LENS_FOV[camState.lens] : undefined) ?? fov;
         shake = camState.shake ?? 0;
+        const fp = followWorldPos(sceneJson.follow, tt);
+        if (fp && camState.pos) {
+          camState.pos = [camState.pos[0] + fp[0], camState.pos[1] + fp[1], camState.pos[2] + fp[2]];
+          if (camState.target) camState.target = [camState.target[0] + fp[0], camState.target[1] + fp[1], camState.target[2] + fp[2]];
+        }
       }
     }
 
