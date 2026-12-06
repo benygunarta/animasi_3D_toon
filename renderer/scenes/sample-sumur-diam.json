@@ -1,0 +1,20 @@
+{
+  "version": "1.0-ext",
+  "width": 1080, "height": 1920, "fps": 30, "duration": 6,
+  "location": "ladang-sumur",
+  "characters": [
+    {
+      "config": { "gender": "laki", "age": "dewasa", "bodyType": "kurus", "skinColor": "#e0ac69", "hairColor": "#27272a", "hairStyle": "auto", "expression": "happy", "shirtColor": "#1e3a8a", "pantsColor": "#0f172a", "shoeColor": "#111827", "hasGlasses": false, "hasCane": false },
+      "keyframes": [{ "time": 0, "pos": [1.0, 0, -1.1], "rot": [0, -2.35, 0], "scale": [1, 1, 1] }],
+      "tracks": [
+        { "time": 0, "animation": "idle", "expression": "happy" },
+        { "time": 2.5, "animation": "idle", "expression": "scared" },
+        { "time": 5, "animation": "idle", "expression": "suspicious" }
+      ]
+    }
+  ],
+  "cameraKeyframes": [
+    { "time": 0, "pos": [3.7, 1.75, -5.55], "target": [1.0, 1.55, -1.1], "fov": 45 },
+    { "time": 6, "pos": [3.7, 1.75, -5.55], "target": [1.0, 1.55, -1.1], "fov": 45 }
+  ]
+}

@@ -39,6 +39,7 @@ const SEAT_MOUNTS = {
 // Kabin factory-nya padat tanpa interior: karakter "di dalam" akan menembus atap/kaca.
 const OPAQUE_CABIN = new Set(['sedan', 'suv', 'bus', 'truk', 'helikopter', 'pesawat']);
 const SEATED_ANIMS = new Set(['sit', 'ride', 'ride_talk']);
+const CONTACT_ANIMS = new Set(['hold_hand', 'hold_hand_l', 'hold_hand_r']);
 
 let anyFail = false;
 
@@ -244,6 +245,28 @@ for (const file of files) {
     }
   }
 
+  // Kontak tangan: hold_hand berhadapan (dewasa–dewasa ±1,0m) atau hold_hand_l/r berdampingan
+  // searah (nenek–cucu ±0,8–0,95m). Di luar rentang tangan tidak bertemu atau badan menembus.
+  for (let i = 0; i < chars.length; i++) {
+    for (let j = i + 1; j < chars.length; j++) {
+      const a = chars[i], b = chars[j];
+      const times = new Set();
+      for (const c of [a, b]) for (const tr of c.tracks || []) times.add(tr.time);
+      for (const t of [...times].sort((x, y) => x - y)) {
+        const aa = animAt(a, t), ab = animAt(b, t);
+        let range = null;
+        if (aa === 'hold_hand' && ab === 'hold_hand') range = [0.45, 1.25];
+        else if (new Set([aa, ab]).size === 2 && aa.startsWith('hold_hand_') && ab.startsWith('hold_hand_')) range = [0.55, 1.05];
+        if (!range) continue;
+        const pa = poseAt(a, t), pb = poseAt(b, t);
+        const d = Math.hypot(pa.pos[0] - pb.pos[0], pa.pos[2] - pb.pos[2]);
+        const la = a.castId || 'karakter', lb = b.castId || 'karakter';
+        if (d < range[0]) warnings.push(`t=${t}s: ${la}–${lb} kontak tangan terlalu dekat (${d.toFixed(2)}m) — badan menembus; renggangkan sampai tangan bertemu (±0,85–1,0m)`);
+        else if (d > range[1]) warnings.push(`t=${t}s: ${la}–${lb} kontak tangan terlalu jauh (${d.toFixed(2)}m) — tangan tidak bertemu; rapatkan sampai ±0,85–1,0m`);
+      }
+    }
+  }
+
   // Framing visual: proyeksikan kepala karakter ke frame kamera pada sampel tiap shot.
   // Pembicara/pelaku (talk/eat/fight/cry) harus di dalam frame; kepala tidak boleh terpotong di tengah shot.
   const frameShots = shots.length ? shots : (scene.cameraKeyframes ? [{ time: 0, end: scene.duration || 8, cameraKeyframes: scene.cameraKeyframes }] : []);
@@ -269,6 +292,15 @@ for (const file of files) {
       cam.position.set(...camState.pos);
       cam.lookAt(...(camState.target || [0, 1.3, 0]));
       cam.updateMatrixWorld();
+      // Anti-reveal sumur: kamera tinggi & dekat ke mulut sumur = mengintip ke dalam (dilarang
+      // kecuali POV yang disengaja untuk beat itu). Lihat sinematografi.md §13.
+      for (const o of merged.objects.filter((x) => x.assetId === 'sumur_jago')) {
+        const op = objPoseAt(o, t);
+        const dh = Math.hypot(camState.pos[0] - op.pos[0], camState.pos[2] - op.pos[2]);
+        if (dh < 1.8 && camState.pos[1] > op.pos[1] + 0.9 * (op.scale[1] || 1)) {
+          warnings.push(`t=${t.toFixed(1)}s: kamera mengintip ke mulut sumur (anti-reveal) — turunkan kamera ke setinggi mata atau jauhkan; hanya POV disengaja yang boleh`);
+        }
+      }
       const isMid = Math.abs(t - (t0 + t1) / 2) < 0.01;
       for (const c of chars) {
         const pose = poseAt(c, t);

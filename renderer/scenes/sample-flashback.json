@@ -1,0 +1,41 @@
+{
+  "version": "1.0-ext",
+  "width": 1080, "height": 1920, "fps": 30, "duration": 6,
+  "location": "rumah-senja",
+  "background": { "preset": "#17100b", "fogDensity": 0.003 },
+  "lighting": { "preset": "golden_hour", "exposure": 1.05 },
+  "characters": [
+    {
+      "config": { "gender": "perempuan", "age": "tua", "bodyType": "normal", "skinColor": "#ffdbac", "hairColor": "#f1f5f9", "hairStyle": "auto", "expression": "happy", "shirtColor": "#7c2d12", "pantsColor": "#451a03", "shoeColor": "#1e293b", "hasGlasses": false, "hasCane": false },
+      "keyframes": [{ "time": 0, "pos": [-0.34, 0.2, -3.2], "rot": [0, 0.3, 0], "scale": [1, 1, 1] }],
+      "tracks": [
+        { "time": 0, "animation": "hold_hand_l", "expression": "happy" },
+        { "time": 3.5, "animation": "hold_hand_l", "expression": "sad" }
+      ]
+    },
+    {
+      "config": { "gender": "laki", "age": "anak", "bodyType": "kurus", "skinColor": "#ffdbac", "hairColor": "#3b2f2f", "hairStyle": "auto", "expression": "happy", "shirtColor": "#b45309", "pantsColor": "#78350f", "shoeColor": "#ef4444", "hasGlasses": false, "hasCane": false },
+      "keyframes": [{ "time": 0, "pos": [0.34, 0.2, -3.2], "rot": [0, 0.3, 0], "scale": [1, 1, 1] }],
+      "tracks": [
+        { "time": 0, "animation": "hold_hand_r", "expression": "happy" },
+        { "time": 3.5, "animation": "hold_hand_r", "expression": "surprised" }
+      ]
+    }
+  ],
+  "shots": [
+    {
+      "time": 0, "end": 3.5, "preset": "push_in", "transition": "cut",
+      "cameraKeyframes": [
+        { "time": 0, "pos": [0.3, 1.6, 2.8], "target": [0, 1.4, -3.2], "fov": 45 },
+        { "time": 3.5, "pos": [0.25, 1.55, 2.1], "target": [0, 1.4, -3.2], "fov": 45 }
+      ]
+    },
+    {
+      "time": 3.5, "end": 6, "preset": "push_in", "transition": "cut",
+      "cameraKeyframes": [
+        { "time": 3.5, "pos": [1.6, 1.9, 0.2], "target": [0.34, 1.7, -3.2], "fov": 42 },
+        { "time": 6, "pos": [1.45, 1.85, -0.1], "target": [0.34, 1.7, -3.2], "fov": 42 }
+      ]
+    }
+  ]
+}

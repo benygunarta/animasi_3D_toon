@@ -111,6 +111,28 @@ export class CharacterPose {
         mouthMode = 'direct'; mouthY = 1 + syllable * 0.25;
         headYaw = Math.sin(t * 2.2) * 0.1;
       }
+    } else if (anim === 'hold_hand') {
+      // Berhadapan sambil bergandengan tangan di depan pinggang — untuk pasangan
+      // setara tinggi (dewasa–dewasa ±1,0 m). Kedua lengan ke depan-bawah ke dalam.
+      bodyPitch += 0.12;
+      headPitch += 0.1;
+      lArmX = -0.9; rArmX = -0.9;
+      lArmZ = -0.12; rArmZ = 0.12;
+    } else if (anim === 'hold_hand_l' || anim === 'hold_hand_r') {
+      // Berdampingan searah, lengan DALAM turun ke dalam dan bertemu tangan pasangan —
+      // cara yang benar untuk tinggi berbeda (nenek–cucu): tangan yang lebih tinggi
+      // turun alami sampai setinggi tangan anak. _l = lengan kiri yang ke dalam,
+      // _r = lengan kanan yang ke dalam; pasangan memakai varian berlawanan.
+      // Jarak origin ±0,8–0,95 m (lihat sinematografi.md §12.2).
+      bodyPitch += 0.08;
+      headPitch += 0.06;
+      if (anim === 'hold_hand_l') {
+        lArmX = -0.52; lArmZ = -0.34; // kiri ke dalam & ke depan (tangan terlihat di antara kedua badan)
+        rArmX = 0.04; rArmZ = -0.14;
+      } else {
+        rArmX = -0.52; rArmZ = 0.34; // kanan ke dalam & ke depan
+        lArmX = 0.04; lArmZ = 0.14;
+      }
     } else if (anim === 'eat') {
       const chew = Math.abs(Math.sin(t * 7.5));
       const feed = (Math.sin(t * 3.2) + 1) * 0.5;
