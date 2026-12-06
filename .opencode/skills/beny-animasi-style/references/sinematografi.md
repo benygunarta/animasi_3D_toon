@@ -127,3 +127,36 @@ User tidak perlu menyiapkan file apa pun — cukup ceritanya (plus referensi/ele
 5. **Kamera dari library sudut** (`src/cameras/`) atau buat file sudut baru bila cerita butuh sudut yang belum ada; adegan >3 detik minimal 2 shot.
 6. **Validasi sebelum render penuh:** jalankan `node scripts/validate-scene.mjs <scene.json>` (aset/cast dikenal, shots tanpa celah, tidak melayang, dialog berhadapan), lalu render stills wide + shot terpenting dan periksa kontak kaki, occlusion wajah, skala furnitur, dan suasana. Iterasi penempatan dari stills — bukan dari tebakan angka.
 7. **Promosikan yang reusable:** lokasi yang akan dipakai lagi disimpan permanen sebagai file di `locations/` dan didaftarkan; lokasi sekali pakai cukup ditulis di scene-nya sebagai objek tambahan di atas lokasi basis terdekat.
+
+## 9. Pengambilan gambar mengikuti narasi (aturan penentuan shot)
+
+Kamera dipilih **dari fungsi cerita per beat**, baru presetnya. Urutan kerja wajib tiap adegan:
+
+1. **Pecah naskah per beat:** siapa bicara/bertindak, informasi apa yang baru, emosi apa yang berubah, dan apakah penonton harus melihat sesuatu yang baru (reveal).
+2. **Petakan beat → fungsi shot** dengan tabel di bawah.
+3. **Susun urutan:** konteks dulu, baru kedekatan — penonton tidak boleh disodor close-up wajah yang belum dikenalkan oleh wide pendahulunya.
+4. **Validasi mesin sebelum render:** `node scripts/validate-scene.mjs <scene.json>` harus PASS (atau WARN yang disengaja dan dicatat), lalu periksa stills di titik potong.
+
+| Beat narasi | Shot yang cocok | Gerakan/preset renderer | Catatan |
+|---|---|---|---|
+| Lokasi/waktu baru, info memasuki dunia | Wide establishing | `push_in` pelan dari jauh atau `crane` turun | Maks ~2–3 detik; jangan terlalu lama |
+| Dialog biasa dua orang | Two-shot berjenjang kedalaman, lalu medium bergantian | `push_in`/`orbit_arc` pelan | Wajah pembicara terlihat; lawan bicara tetap di frame bila memungkinkan |
+| Kata kunci / emosi berubah | Close-up wajah pembicara atau pendengar bereaksi | `handheld` tipis atau push-in sangat pelan | Potong **pada** perubahan emosi/akhir frasa, bukan di tengah kata |
+| Reveal objek/tempat baru | Insert close-up objeknya dulu, **baru** close-up reaksi | cut ke insert, cut balik | Urutan show-then-react tidak boleh dibalik |
+| Aksi berpindah (jalan, kejar, masuk ruangan) | Medium-wide mengikuti | `track_side` lateral / `crane` | Arah gerak konsisten; kamera tidak menyalip subjek dari depan tanpa alasan |
+| Ketegangan naik / ancaman mendekat | Low angle menaikkan subjek, atau dolly-zoom sesaat | `dolly_zoom` (vertigo) untuk momen puncak saja | Dutch tilt hanya untuk beat kacau/konflik, bukan gaya permanen |
+| Kerentanan / kekalahan / berlutut | High angle melihat turun | `crane` turun pelan | Subjek kecil di frame = tertekan; pastikan wajah tetap terbaca |
+| Penutup adegan / kesimpulan | Kembali ke wide medium awal (bookend) | `orbit_arc` pelan | Menutup lingkaran visual dengan shot pembuka |
+
+Aturan durasi & ritme (mencegah kesalahan yang paling sering):
+- **Durasi shot ≥ durasi kalimatnya.** Estimasi kasar: dialog dibaca ~2,5 kata/detik; shot bicara yang lebih pendek dari kalimatnya terasa terpotong. Bila kalimat panjang, pecah dengan cut ke pendengar bereaksi (suara pembicara menjadi off-screen/J-cut) — bukan mempercepat kamera.
+- **Cut pada puncak aksi** (tangan menyuap selesai, kaki mendarat, kepala selesai menoleh, emosi berubah), tidak di tengah gerakan lambat dan tidak tepat saat kedip.
+- **Satu ide per shot.** Bila dalam satu shot terjadi dua beat besar (aksi + reveal), pisahkan dengan cut — penonton vertikal tidak punya lebar frame untuk dua fokus.
+- **Establish sebelum intimate:** close-up pertama dalam adegan harus didahului shot yang mengenalkan orang/tempatnya (bisa shot medium singkat).
+- **Jangan memotong ke wajah yang belum bereaksi terhadap hal yang belum diperlihatkan** (reaksi mendahului reveal terasa seperti akting kosong).
+- **Variasi berurutan:** jangan dua shot berurutan dengan ukuran dan sudut yang nyaris sama — ubah skala (wide↔medium↔close) atau sudut (depan↔samping) di setiap cut.
+
+Mencegah kesalahan visual (dijaga validator + stills):
+- Pembicara/pelaku aktif (`talk/eat/fight/cry`) harus di dalam frame — validator menghitung proyeksi kepala mereka dari kamera tiap shot; temuan "di luar frame" harus diperbaiki lewat penempatan kamera atau track, bukan diabaikan.
+- Kepala tidak terpotong di tengah shot (validator menandai kepala yang setengah masuk frame); keluar-masuk frame yang disengaja hanya di tepi shot (transisi jalan masuk/keluar), tidak di tengah.
+- Terakhir, periksa stills pada **titik potong** (frame pertama & terakhir tiap shot), bukan hanya tengah shot — kesalahan kontinuitas (hadapan, arah gerak, lompatan posisi) paling terlihat di sambungan antar-shot.
