@@ -9,6 +9,10 @@ import ruangTamu from './ruang-tamu.js';
 import warkop from './warkop.js';
 import ruangKerja from './ruang-kerja.js';
 import rumahSenja from './rumah-senja.js';
+import dusunJalan from './dusun-jalan.js';
+import gangMalam from './gang-malam.js';
+import ladangSumur from './ladang-sumur.js';
+import gubukPemujaan from './gubuk-pemujaan.js';
 
 export const LOCATION_LIBRARY = {
   'kelas': kelas,
@@ -18,4 +22,8 @@ export const LOCATION_LIBRARY = {
   'warkop': warkop,
   'ruang-kerja': ruangKerja,
   'rumah-senja': rumahSenja,
+  'dusun-jalan': dusunJalan,
+  'gang-malam': gangMalam,
+  'ladang-sumur': ladangSumur,
+  'gubuk-pemujaan': gubukPemujaan,
 };

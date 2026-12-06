@@ -15,6 +15,8 @@ import shot_warkop_wide from './warkop-wide.js';
 import shot_warkop_two_shot from './warkop-two-shot.js';
 import shot_ruang_kerja_overview from './ruang-kerja-overview.js';
 import shot_ruang_kerja_hero from './ruang-kerja-hero.js';
+import shot_gubuk_establishing from './gubuk-establishing.js';
+import shot_gubuk_hero from './gubuk-hero.js';
 
 import shot_ep01_s01_wide from './ep01-s01-wide.js';
 import shot_ep01_s01_medium from './ep01-s01-medium.js';
@@ -32,6 +34,52 @@ import shot_ep01_s07_wide from './ep01-s07-wide.js';
 import shot_ep01_s07_medium from './ep01-s07-medium.js';
 import shot_ep01_s08_wide from './ep01-s08-wide.js';
 import shot_ep01_s08_medium from './ep01-s08-medium.js';
+import shot_ep01v2_s01_wide from './ep01v2-s01-wide.js';
+import shot_ep01v2_s01_medium from './ep01v2-s01-medium.js';
+import shot_ep01v2_s01_crane from './ep01v2-s01-crane.js';
+import shot_ep01v2_s02_wide from './ep01v2-s02-wide.js';
+import shot_ep01v2_s02_orbit from './ep01v2-s02-orbit.js';
+import shot_ep01v2_s02_medium from './ep01v2-s02-medium.js';
+import shot_ep01v2_s03_wide from './ep01v2-s03-wide.js';
+import shot_ep01v2_s03_table from './ep01v2-s03-table.js';
+import shot_ep01v2_s03_handheld from './ep01v2-s03-handheld.js';
+import shot_ep01v2_s04_corner from './ep01v2-s04-corner.js';
+import shot_ep01v2_s04_memory from './ep01v2-s04-memory.js';
+import shot_ep01v2_s04_crane from './ep01v2-s04-crane.js';
+import shot_ep01v2_s05_medium from './ep01v2-s05-medium.js';
+import shot_ep01v2_s05_bayu from './ep01v2-s05-bayu.js';
+import shot_ep01v2_s05_yuda from './ep01v2-s05-yuda.js';
+import shot_ep01v2_s06_wide from './ep01v2-s06-wide.js';
+import shot_ep01v2_s06_orbit from './ep01v2-s06-orbit.js';
+import shot_ep01v2_s06_listen from './ep01v2-s06-listen.js';
+import shot_ep01v2_s07_wide from './ep01v2-s07-wide.js';
+import shot_ep01v2_s07_jejak from './ep01v2-s07-jejak.js';
+import shot_ep01v2_s07_sumur from './ep01v2-s07-sumur.js';
+import shot_ep01v3_s01_wide from './ep01v3-s01-wide.js';
+import shot_ep01v3_s01_medium from './ep01v3-s01-medium.js';
+import shot_ep01v3_s01_crane from './ep01v3-s01-crane.js';
+import shot_ep01v3_s02_wide from './ep01v3-s02-wide.js';
+import shot_ep01v3_s02_orbit from './ep01v3-s02-orbit.js';
+import shot_ep01v3_s02_medium from './ep01v3-s02-medium.js';
+import shot_ep01v3_s03_wide from './ep01v3-s03-wide.js';
+import shot_ep01v3_s03_ibu from './ep01v3-s03-ibu.js';
+import shot_ep01v3_s03_reaksi from './ep01v3-s03-reaksi.js';
+import shot_ep01v3_s04_wide from './ep01v3-s04-wide.js';
+import shot_ep01v3_s04_sudut from './ep01v3-s04-sudut.js';
+import shot_ep01v3_s05_match from './ep01v3-s05-match.js';
+import shot_ep01v3_s05_hand from './ep01v3-s05-hand.js';
+import shot_ep01v3_s06_back from './ep01v3-s06-back.js';
+import shot_ep01v3_s06_crane from './ep01v3-s06-crane.js';
+import shot_ep01v3_s07_medium from './ep01v3-s07-medium.js';
+import shot_ep01v3_s07_bayu from './ep01v3-s07-bayu.js';
+import shot_ep01v3_s07_yuda from './ep01v3-s07-yuda.js';
+import shot_ep01v3_s08_wide from './ep01v3-s08-wide.js';
+import shot_ep01v3_s08_orbit from './ep01v3-s08-orbit.js';
+import shot_ep01v3_s08_listen from './ep01v3-s08-listen.js';
+import shot_ep01v3_s09_wide from './ep01v3-s09-wide.js';
+import shot_ep01v3_s09_jejak from './ep01v3-s09-jejak.js';
+import shot_ep01v3_s09_hold from './ep01v3-s09-hold.js';
+import shot_ep01v3_s09_hold2 from './ep01v3-s09-hold2.js';
 export const CAMERA_LIBRARY = {
   'sample-wide': shot_sample_wide,
   'sample-closeup-dito': shot_sample_closeup_dito,
@@ -47,6 +95,8 @@ export const CAMERA_LIBRARY = {
   'warkop-two-shot': shot_warkop_two_shot,
   'ruang-kerja-overview': shot_ruang_kerja_overview,
   'ruang-kerja-hero': shot_ruang_kerja_hero,
+  'gubuk-establishing': shot_gubuk_establishing,
+  'gubuk-hero': shot_gubuk_hero,
   'ep01-s01-wide': shot_ep01_s01_wide,
   'ep01-s01-medium': shot_ep01_s01_medium,
   'ep01-s02-wide': shot_ep01_s02_wide,
@@ -63,4 +113,50 @@ export const CAMERA_LIBRARY = {
   'ep01-s07-medium': shot_ep01_s07_medium,
   'ep01-s08-wide': shot_ep01_s08_wide,
   'ep01-s08-medium': shot_ep01_s08_medium,
+  'ep01v2-s01-wide': shot_ep01v2_s01_wide,
+  'ep01v2-s01-medium': shot_ep01v2_s01_medium,
+  'ep01v2-s01-crane': shot_ep01v2_s01_crane,
+  'ep01v2-s02-wide': shot_ep01v2_s02_wide,
+  'ep01v2-s02-orbit': shot_ep01v2_s02_orbit,
+  'ep01v2-s02-medium': shot_ep01v2_s02_medium,
+  'ep01v2-s03-wide': shot_ep01v2_s03_wide,
+  'ep01v2-s03-table': shot_ep01v2_s03_table,
+  'ep01v2-s03-handheld': shot_ep01v2_s03_handheld,
+  'ep01v2-s04-corner': shot_ep01v2_s04_corner,
+  'ep01v2-s04-memory': shot_ep01v2_s04_memory,
+  'ep01v2-s04-crane': shot_ep01v2_s04_crane,
+  'ep01v2-s05-medium': shot_ep01v2_s05_medium,
+  'ep01v2-s05-bayu': shot_ep01v2_s05_bayu,
+  'ep01v2-s05-yuda': shot_ep01v2_s05_yuda,
+  'ep01v2-s06-wide': shot_ep01v2_s06_wide,
+  'ep01v2-s06-orbit': shot_ep01v2_s06_orbit,
+  'ep01v2-s06-listen': shot_ep01v2_s06_listen,
+  'ep01v2-s07-wide': shot_ep01v2_s07_wide,
+  'ep01v2-s07-jejak': shot_ep01v2_s07_jejak,
+  'ep01v2-s07-sumur': shot_ep01v2_s07_sumur,
+  'ep01v3-s01-wide': shot_ep01v3_s01_wide,
+  'ep01v3-s01-medium': shot_ep01v3_s01_medium,
+  'ep01v3-s01-crane': shot_ep01v3_s01_crane,
+  'ep01v3-s02-wide': shot_ep01v3_s02_wide,
+  'ep01v3-s02-orbit': shot_ep01v3_s02_orbit,
+  'ep01v3-s02-medium': shot_ep01v3_s02_medium,
+  'ep01v3-s03-wide': shot_ep01v3_s03_wide,
+  'ep01v3-s03-ibu': shot_ep01v3_s03_ibu,
+  'ep01v3-s03-reaksi': shot_ep01v3_s03_reaksi,
+  'ep01v3-s04-wide': shot_ep01v3_s04_wide,
+  'ep01v3-s04-sudut': shot_ep01v3_s04_sudut,
+  'ep01v3-s05-match': shot_ep01v3_s05_match,
+  'ep01v3-s05-hand': shot_ep01v3_s05_hand,
+  'ep01v3-s06-back': shot_ep01v3_s06_back,
+  'ep01v3-s06-crane': shot_ep01v3_s06_crane,
+  'ep01v3-s07-medium': shot_ep01v3_s07_medium,
+  'ep01v3-s07-bayu': shot_ep01v3_s07_bayu,
+  'ep01v3-s07-yuda': shot_ep01v3_s07_yuda,
+  'ep01v3-s08-wide': shot_ep01v3_s08_wide,
+  'ep01v3-s08-orbit': shot_ep01v3_s08_orbit,
+  'ep01v3-s08-listen': shot_ep01v3_s08_listen,
+  'ep01v3-s09-wide': shot_ep01v3_s09_wide,
+  'ep01v3-s09-jejak': shot_ep01v3_s09_jejak,
+  'ep01v3-s09-hold': shot_ep01v3_s09_hold,
+  'ep01v3-s09-hold2': shot_ep01v3_s09_hold2,
 };
