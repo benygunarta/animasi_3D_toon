@@ -283,3 +283,28 @@ Untuk ancaman yang hanya terdengar (panggilan dari sumur, suara memanggil dari j
 - **J-cut untuk suara:** di tahap audio, bunyi mendahului gambar (suara mulai sebelum cut ke pendengar); secara visual pasangannya: cut masuk tepat saat pendengar sudah membeku/menoleh — reaksi tidak boleh mendahului bunyi yang seharusnya memicu (lihat larangan reaksi-mendahului-reveal §9, di sini dibalik dengan sadar karena pemicunya bunyi off-screen).
 - **POV mengintip** ke dalam sumber (mis. menengok ke mulut sumur) hanya sebagai beat tunggal yang disengaja sesudah dread terbangun — bukan sudut bebas; dan tidak pernah untuk reveal makhluknya.
 - Validator tidak bisa mendengar; ia hanya menjaga anti-reveal geometri (posisi kamera vs mulut sumur). Sisanya dijaga stills + daftar periksa §10.3. Scene bukti: `scenes/sample-sumur-diam.json` (satu shot statis 6 s, sumur di luar frame, ekspresi berubah di tengah hold).
+
+## 14. Berlari & bergerak cepat (`walk` → `run`)
+
+Pose `run` kini ada di rig: ayunan kaki besar, badan condong, lengan memompa berlawanan kaki. Masalah utamanya bukan pose, melainkan **sinkronisasi kecepatan langkah dengan lintasan keyframe** — tidak sinkron = kaki selip (skating) atau tampak berlari di tempat.
+
+### 14.1 Kecepatan langkah terukur (jangan dikarang)
+Kecepatan langkah pose mengikuti rumus stride: **jarak per siklus = 4 × L × sin(swing)**, dengan `L = (legLength + 0,12) × heightScale`, dikali frekuensi siklus (`rad/2π`):
+
+| Usia | `walk` | `run` |
+|---|---|---|
+| Dewasa | **2,23 m/s** | **4,95 m/s** |
+| Anak | 1,42 m/s | 2,90 m/s |
+| Tua | 0,87 m/s | 2,07 m/s (tua berlari = tergesa) |
+
+Validator menandai segmen `walk`/`run` yang rasio kecepatan lintasan rata-ratanya di luar **0,55–1,55×** kecepatan langkah ini, dan yang arah geraknya menyimpang > ~37° dari hadap badan (moonwalk/menyamping). Segmen sangat pendek (< 0,8 m, langkah merayap) dikecualikan.
+
+### 14.2 Menulis lintasan yang benar
+- **Satu segmen lurus = dua keyframe saja.** Timeline memakai smoothstep per segmen: kecepatan nol di ujung keyframe dan puncak 1,5× rata-rata di tengah — untuk lintasan lurus itu justru akselerasi/deselerasi alami. Keyframe rapat berurutan membuat pelari berhenti sesaat di tiap titik (terlihat tersendat).
+- **Jarak segmen = kecepatan langkah × Δt.** Contoh dewasa berlari 4 detik: 19,8 m. Transisi jalan→lari: ganti track animasi dan kecepatan segmen **pada batas keyframe yang sama** (bukan di tengah segmen).
+- **Arah = hadap.** `rotY = atan2(dx, dz)` dari arah lintasan, sama seperti dialog (§4). Belokan < 60°: keyframe di titik belok (pelari melambat sesaat di belokan, terlihat natural). Belokan tajam ≥ 60°: potong dengan cut di titik belok. Tulis `rotY` kontinu (3,0 → 3,6, bukan melompat ke −3,0) karena interpolasi rotasi bersifat linear mentah.
+- **Jangan menambah bounce di keyframe.** Bounce naik-turun langkah sudah dari pose (`rootY`); menambahkannya di `pos.y` keyframe membuat dua pantulan yang bertumpuk = melayang. `pos.y` lintasan datar selalu sama dengan y lantai/marks.
+- **Batas segmen kamera mengikuti = batas segmen karakter**, supaya easing smoothstep keduanya sinkron dan framing relatif stabil (lihat scene bukti). Kamera menyamping (`track_side`) dengan pelari di sepertiga frame sisi arah gerak (look room ke depan); objek parallax (pohon/semak/rumah) diletakkan di belakang jalur untuk rasa kecepatan — tetapi tidak tepat menempel di belakang badan pada momen kontak kaki, karena overlap itu membingungkan pembacaan kontak (§10.3).
+- **Bicara saat bergerak:** pose `talk` berkaki diam — bergerak > 1 m/s sambil `talk` = selip (validator menandai). Pilihan yang sah: berhenti dulu (cut on action saat berhenti) baru bicara, atau dialog sebagai narasi voiceover menimpa gambar berlari. Aturan yang sama untuk `eat`/`fight` berpindah tempat.
+
+Scene bukti: `scenes/sample-run.json` — segmen walk 2,23 m/s lalu run 4,95 m/s dengan kamera mengikuti pada batas segmen yang sama; validator PASS dan stills fase langkah ekstrem menunjukkan kaki depan menjejak, ayunan penuh, dan badan condong.

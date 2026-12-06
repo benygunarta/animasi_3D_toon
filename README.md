@@ -38,6 +38,7 @@ renderer/
 │   ├── sample-ride.json         # contoh berkendara: driver+penumpang bermount di motor bergerak (pose ride/ride_talk)
 │   ├── sample-flashback.json    # contoh flashback: nenek–cucu bergandengan tangan (hold_hand_l/r), era hangat terpisah
 │   ├── sample-sumur-diam.json   # contoh anti-reveal: satu shot diam di sumur, sumber suara di luar frame (§13)
+│   ├── sample-run.json          # contoh walk→run: kecepatan lintasan disamakan ke langkah (2,23→4,95 m/s), kamera mengikuti (§14)
 │   └── sample-fauna.json        # contoh fauna: singa/jerapah/merak/penguin (source fauna) + orbit
 ├── scripts/
 │   ├── extract-sources.mjs      # generate src/character.js & src/assets.js dari file kanonis skill

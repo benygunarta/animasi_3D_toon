@@ -233,6 +233,24 @@ export class CharacterPose {
         lArmX = -Math.sin(t * speed) * (swing * 0.85);
         rArmX = Math.sin(t * speed) * (swing * 0.85);
         headYaw = Math.cos(t * speed) * 0.05;
+      } else if (anim === 'run') {
+        // Lari: ayunan kaki besar, badan condong, lengan memompa berlawanan kaki.
+        // Kecepatan langkah terukur (validator sinematografi §14):
+        // dewasa ±4,9 m/s, anak ±2,9 m/s, tua ±2,1 m/s (lari tergesa).
+        // Pasangan hidup dari jarak tempuh per siklus = 4 × L × sin(swing),
+        // L = (legLength + 0,12) × heightScale.
+        const speed = cfg.age === 'tua' ? 6.4 : cfg.age === 'anak' ? 10.5 : 9.2;
+        const swing = cfg.age === 'tua' ? 0.62 : 0.95;
+        rootY = Math.abs(Math.sin(t * speed)) * 0.16 + 0.03;
+        bodyRoll = Math.cos(t * speed) * 0.09;
+        bodyPitch += 0.3;
+        headPitch -= 0.14;
+        lLegX = Math.sin(t * speed) * swing;
+        rLegX = -Math.sin(t * speed) * swing;
+        lArmX = -0.35 - Math.sin(t * speed) * (swing * 0.7);
+        rArmX = -0.35 + Math.sin(t * speed) * (swing * 0.7);
+        lArmZ = 0.1; rArmZ = -0.1;
+        headYaw = Math.cos(t * speed) * 0.05;
       } else if (anim === 'wave') {
         rootY = Math.sin(t * 3) * 0.03;
         bodyRoll = -0.05;

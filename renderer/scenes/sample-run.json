@@ -1,0 +1,38 @@
+{
+  "version": "1.0-ext",
+  "width": 1080, "height": 1920, "fps": 30, "duration": 6,
+  "background": { "preset": "#bfe3f5", "fogDensity": 0.005 },
+  "ground": { "color": "#4ade80", "radius": 30 },
+  "renderer": { "toneMapping": "aces", "exposure": 1.05, "outlineThickness": 0.032 },
+  "lighting": "day_soft",
+  "objects": [
+    { "assetId": "pohon_rindang", "source": "studio", "color": "#166534", "accentColor": "#22c55e", "keyframes": [{ "time": 0, "pos": [-8, 0, -5], "rot": [0, 0.3, 0], "scale": [1.1, 1.1, 1.1] }] },
+    { "assetId": "pohon_rindang", "source": "studio", "color": "#14532d", "accentColor": "#16a34a", "keyframes": [{ "time": 0, "pos": [-2, 0, -6], "rot": [0, 1.1, 0], "scale": [0.9, 0.9, 0.9] }] },
+    { "assetId": "pohon_rindang", "source": "studio", "color": "#166534", "accentColor": "#22c55e", "keyframes": [{ "time": 0, "pos": [4, 0, -5], "rot": [0, 2.0, 0], "scale": [1.2, 1.2, 1.2] }] },
+    { "assetId": "pohon_rindang", "source": "studio", "color": "#14532d", "accentColor": "#16a34a", "keyframes": [{ "time": 0, "pos": [11, 0, -6], "rot": [0, 0.7, 0], "scale": [1, 1, 1] }] },
+    { "assetId": "semak_batu", "source": "studio", "color": "#4d7c0f", "accentColor": "#a16207", "keyframes": [{ "time": 0, "pos": [-6, 0, -2.5], "rot": [0, 0.5, 0], "scale": [0.9, 0.9, 0.9] }] },
+    { "assetId": "semak_batu", "source": "studio", "color": "#365314", "accentColor": "#a16207", "keyframes": [{ "time": 0, "pos": [1, 0, -2.5], "rot": [0, 1.4, 0], "scale": [0.8, 0.8, 0.8] }] },
+    { "assetId": "semak_batu", "source": "studio", "color": "#4d7c0f", "accentColor": "#a16207", "keyframes": [{ "time": 0, "pos": [8, 0, -2.5], "rot": [0, 2.2, 0], "scale": [1, 1, 1] }] },
+    { "assetId": "rumah_modern", "source": "studio", "color": "#d6d3d1", "accentColor": "#78350f", "keyframes": [{ "time": 0, "pos": [-5, 0, -10], "rot": [0, 0.3, 0], "scale": [1, 1, 1] }] },
+    { "assetId": "rumah_modern", "source": "studio", "color": "#c9c3b6", "accentColor": "#78350f", "keyframes": [{ "time": 0, "pos": [9, 0, -11], "rot": [0, -0.2, 0], "scale": [0.9, 0.9, 0.9] }] }
+  ],
+  "characters": [
+    {
+      "config": { "gender": "laki", "age": "dewasa", "bodyType": "kurus", "skinColor": "#e0ac69", "hairColor": "#27272a", "hairStyle": "auto", "expression": "happy", "shirtColor": "#dc2626", "pantsColor": "#1e3a8a", "shoeColor": "#f8fafc", "hasGlasses": false, "hasCane": false },
+      "keyframes": [
+        { "time": 0, "pos": [-9, 0, 0], "rot": [0, 1.5708, 0], "scale": [1, 1, 1] },
+        { "time": 2, "pos": [-4.54, 0, 0], "rot": [0, 1.5708, 0], "scale": [1, 1, 1] },
+        { "time": 6, "pos": [15.26, 0, 0], "rot": [0, 1.5708, 0], "scale": [1, 1, 1] }
+      ],
+      "tracks": [
+        { "time": 0, "animation": "walk", "expression": "happy" },
+        { "time": 2, "animation": "run", "expression": "surprised" }
+      ]
+    }
+  ],
+  "cameraKeyframes": [
+    { "time": 0, "pos": [-7.8, 1.75, 6.0], "target": [-9, 1.5, 0], "fov": 45 },
+    { "time": 2, "pos": [-3.34, 1.75, 6.0], "target": [-4.54, 1.5, 0], "fov": 45 },
+    { "time": 6, "pos": [16.46, 1.75, 6.0], "target": [15.26, 1.5, 0], "fov": 45 }
+  ]
+}

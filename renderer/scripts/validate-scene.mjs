@@ -20,6 +20,7 @@ const args = process.argv.slice(2);
 const files = args.length > 0 ? args : [
   'scenes/sample.json', 'scenes/sample-sit.json', 'scenes/sample-fauna.json',
   'scenes/sample-warkop.json', 'scenes/pesugihan-3d.json', 'scenes/sample-ride.json',
+  'scenes/sample-flashback.json', 'scenes/sample-sumur-diam.json', 'scenes/sample-run.json',
 ];
 
 const BACKDROPS = new Set(['day', 'sunset', 'night', 'mist', 'greenscreen']);
@@ -267,6 +268,47 @@ for (const file of files) {
     }
   }
 
+  // Lokomosi: kecepatan lintasan keyframe harus cocok dengan kecepatan langkah pose
+  // (walk/run) dan arah gerak harus searah hadap — kalau tidak, kaki selip (skating)
+  // atau moonwalk. Parameter penghitung meniru pose.js persis.
+  const locomotionSpeed = (c, anim) => {
+    const cfg = { ...(CASTS[c.castId]?.config || {}), ...(c.config || {}) };
+    const age = cfg.age || 'dewasa';
+    const p = proportionsOf(c);
+    const L = (p.legLength + 0.12) * p.heightScale;
+    const params = anim === 'run'
+      ? { rad: age === 'tua' ? 6.4 : age === 'anak' ? 10.5 : 9.2, swing: age === 'tua' ? 0.62 : 0.95 }
+      : { rad: age === 'tua' ? 4.2 : age === 'anak' ? 7.2 : 5.8, swing: age === 'tua' ? 0.38 : 0.62 };
+    return 4 * L * Math.sin(params.swing) * (params.rad / (2 * Math.PI));
+  };
+  for (const c of chars) {
+    if (c.mount) continue;
+    const label = c.castId || 'karakter';
+    const kfs = (c.keyframes || []).slice().sort((a, b) => a.time - b.time);
+    for (let k = 0; k < kfs.length - 1; k++) {
+      const t0 = kfs[k].time, t1 = kfs[k + 1].time, dt = t1 - t0;
+      if (dt < 0.3) continue;
+      const anim = animAt(c, (t0 + t1) / 2);
+      const p0 = poseAt(c, t0), p1 = poseAt(c, t1);
+      const dx = p1.pos[0] - p0.pos[0], dz = p1.pos[2] - p0.pos[2];
+      const dist = Math.hypot(dx, dz);
+      if (dist < 0.8) continue; // langkah merayap/geser kecil dikecualikan
+      const speed = dist / dt;
+      if (anim === 'walk' || anim === 'run') {
+        const exp = locomotionSpeed(c, anim);
+        const ratio = speed / exp;
+        if (ratio < 0.55 || ratio > 1.55) {
+          warnings.push(`t=${t0}s: ${label} ${anim} kecepatan lintasan ${speed.toFixed(2)} m/s vs langkah ${exp.toFixed(2)} m/s (rasio ${ratio.toFixed(2)}) — kaki selip; samakan jarak/Δt segmen ini dengan kecepatan langkahnya`);
+        }
+        const velDir = Math.atan2(dx, dz);
+        const faceDiff = Math.abs(normAngle(poseAt(c, t0 + 0.01).rotY - velDir));
+        if (faceDiff > 0.65) warnings.push(`t=${t0}s: ${label} ${anim} arah gerak ≠ arah hadap (selisih ${Math.round(faceDiff * 57.3)}°) — hadapkan rotY ke arah lintasan`);
+      } else if (anim === 'talk' && speed > 1.0) {
+        warnings.push(`t=${t0}s: ${label} bicara (talk) sambil bergerak ${speed.toFixed(2)} m/s — pose talk berkaki diam akan selip; pakai walk/run atau berhenti dulu untuk bicara`);
+      }
+    }
+  }
+
   // Framing visual: proyeksikan kepala karakter ke frame kamera pada sampel tiap shot.
   // Pembicara/pelaku (talk/eat/fight/cry) harus di dalam frame; kepala tidak boleh terpotong di tengah shot.
   const frameShots = shots.length ? shots : (scene.cameraKeyframes ? [{ time: 0, end: scene.duration || 8, cameraKeyframes: scene.cameraKeyframes }] : []);
@@ -311,7 +353,7 @@ for (const file of files) {
         const headC = new THREE.Vector3(pose.pos[0], pose.pos[1] + h * (seated ? 0.94 : 0.82), pose.pos[2]).project(cam);
         const headT = new THREE.Vector3(pose.pos[0], pose.pos[1] + h, pose.pos[2]).project(cam);
         if (isMid && Math.abs(headC.x) <= 1.1 && Math.abs(headC.y) <= 1.1 && headT.y > 1.02) warnings.push(`t=${t.toFixed(1)}s: kepala ${label} terpotong di tengah shot`);
-        if (['talk', 'eat', 'fight', 'cry', 'ride_talk'].includes(anim) && (Math.abs(headC.x) > 1.12 || Math.abs(headC.y) > 1.12 || headC.z > 1)) {
+        if (['talk', 'eat', 'fight', 'cry', 'ride_talk', 'run'].includes(anim) && (Math.abs(headC.x) > 1.12 || Math.abs(headC.y) > 1.12 || headC.z > 1)) {
           warnings.push(`t=${t.toFixed(1)}s: ${label} sedang ${anim} tapi di luar frame`);
         }
       }
