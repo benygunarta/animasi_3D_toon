@@ -8,6 +8,8 @@ import {
   buildCharacterRig, createSharedGeometries,
 } from './character.js';
 import { resolveFactory, setSharedToonMaterials, applyInvertedOutlines, setFaunaExpression } from './assets.js';
+import { ExtraFactories } from './assets-extra.js';
+import { buildRuangTamuKerja, setRoomMaterials, getAnimatedLeaves } from './assets-room.js';
 import { CASTS } from './cast.js';
 import { CharacterPose } from './pose.js';
 import { evaluateTrack, activeStepTrack } from './timeline.js';
@@ -354,15 +356,20 @@ export function createSceneController(sceneJsonIn, canvas) {
   let particleSeedTick = 0;
 
   function buildObjectState(entry) {
-    const factory = resolveFactory(entry.assetId, entry.source);
-    if (!factory) throw new Error('Asset tidak ditemukan: ' + entry.assetId + (entry.source ? ' (source: ' + entry.source + ')' : ''));
     const holder = new THREE.Group();
     setFaunaExpression(entry.expression || 'happy');
-    const group = factory(entry.color, entry.accentColor);
+    let group;
+    if (entry.assetId === 'ruang_tamu_kerja') {
+      group = buildRuangTamuKerja();
+    } else {
+      const factory = ExtraFactories[entry.assetId] || resolveFactory(entry.assetId, entry.source);
+      if (!factory) throw new Error('Asset tidak ditemukan: ' + entry.assetId + (entry.source ? ' (source: ' + entry.source + ')' : ''));
+      group = factory(entry.color, entry.accentColor);
+    }
     applyInvertedOutlines(group, sharedOutlineMat);
     group.traverse((child) => {
       if (child.isMesh && !child.userData.isOutline) {
-        child.castShadow = !(child.material && child.material.transparent);
+        child.castShadow = child.userData.noShadow ? false : !(child.material && child.material.transparent);
         child.receiveShadow = true;
       }
     });
@@ -408,6 +415,12 @@ export function createSceneController(sceneJsonIn, canvas) {
       state.holder.rotation.z += Math.sin(t * 4.5) * 0.12;
     }
     if (state.particles) updateParticles(state.particles, t);
+    if (state.entry.assetId === 'ruang_tamu_kerja') {
+      getAnimatedLeaves().forEach((leafGrp, index) => {
+        leafGrp.rotation.z = Math.sin(t * 1.4 + index * 1.7) * 0.025;
+        leafGrp.rotation.x = Math.cos(t * 1.1 + index) * 0.018;
+      });
+    }
     if (state.animFn) {
       if (t < state.lastAnimT - 1e-9) { rebuildObject(state); poseObject(state, t); return; }
       while (state.lastAnimT < t - 1e-9) {
@@ -507,6 +520,7 @@ export function createSceneController(sceneJsonIn, canvas) {
   sharedOutlineMat = createCartoonOutlineMaterial(sceneJson.renderer?.outlineThickness ?? 0.032);
   geometries = createSharedGeometries();
   setSharedToonMaterials(gradientMap, sharedOutlineMat);
+  setRoomMaterials(gradientMap, sharedOutlineMat);
 
   const groundMesh = threeScene.getObjectByName('__ground__');
   if (groundMesh) groundMesh.material.gradientMap = gradientMap, groundMesh.material.needsUpdate = true;

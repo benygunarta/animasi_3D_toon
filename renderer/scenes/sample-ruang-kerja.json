@@ -1,0 +1,30 @@
+{
+  "version": "1.0-ext",
+  "width": 1080,
+  "height": 1920,
+  "fps": 30,
+  "duration": 6,
+  "location": "ruang-kerja",
+  "renderer": { "toneMapping": "aces", "exposure": 1.05, "outlineThickness": 0.032 },
+  "shots": ["ruang-kerja-overview", "ruang-kerja-hero"],
+  "objects": [],
+  "characters": [
+    {
+      "castId": "maya",
+      "keyframes": [{ "time": 0, "pos": [-0.2, 0, 2.0], "rot": [0, 1.47, 0], "scale": [1, 1, 1] }],
+      "tracks": [
+        { "time": 0, "animation": "idle", "expression": "happy" },
+        { "time": 2, "animation": "talk", "expression": "happy" }
+      ]
+    },
+    {
+      "castId": "dito",
+      "keyframes": [{ "time": 0, "pos": [1.0, 0, 1.0], "rot": [0, -0.9, 0], "scale": [1, 1, 1] }],
+      "tracks": [
+        { "time": 0, "animation": "idle", "expression": "happy" },
+        { "time": 0.8, "animation": "talk", "expression": "surprised" },
+        { "time": 2, "animation": "idle", "expression": "happy" }
+      ]
+    }
+  ]
+}

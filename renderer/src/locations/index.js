@@ -7,6 +7,7 @@ import sabana from './sabana.js';
 import kuburan from './kuburan.js';
 import ruangTamu from './ruang-tamu.js';
 import warkop from './warkop.js';
+import ruangKerja from './ruang-kerja.js';
 import rumahSenja from './rumah-senja.js';
 
 export const LOCATION_LIBRARY = {
@@ -15,5 +16,6 @@ export const LOCATION_LIBRARY = {
   'kuburan': kuburan,
   'ruang-tamu': ruangTamu,
   'warkop': warkop,
+  'ruang-kerja': ruangKerja,
   'rumah-senja': rumahSenja,
 };

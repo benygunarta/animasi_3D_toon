@@ -13,6 +13,8 @@ import shot_pesugihan_kuntilanak from './pesugihan-kuntilanak.js';
 import shot_pesugihan_orbit_kneel from './pesugihan-orbit-kneel.js';
 import shot_warkop_wide from './warkop-wide.js';
 import shot_warkop_two_shot from './warkop-two-shot.js';
+import shot_ruang_kerja_overview from './ruang-kerja-overview.js';
+import shot_ruang_kerja_hero from './ruang-kerja-hero.js';
 
 import shot_ep01_s01_wide from './ep01-s01-wide.js';
 import shot_ep01_s01_medium from './ep01-s01-medium.js';
@@ -43,6 +45,8 @@ export const CAMERA_LIBRARY = {
   'pesugihan-orbit-kneel': shot_pesugihan_orbit_kneel,
   'warkop-wide': shot_warkop_wide,
   'warkop-two-shot': shot_warkop_two_shot,
+  'ruang-kerja-overview': shot_ruang_kerja_overview,
+  'ruang-kerja-hero': shot_ruang_kerja_hero,
   'ep01-s01-wide': shot_ep01_s01_wide,
   'ep01-s01-medium': shot_ep01_s01_medium,
   'ep01-s02-wide': shot_ep01_s02_wide,

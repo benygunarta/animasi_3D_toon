@@ -249,3 +249,93 @@ export function resolveFactory(assetId, source) {
 `;
 writeFileSync(join(srcDir, 'assets.js'), assetsJs);
 console.log('src/assets.js ditulis (' + assetsJs.length + ' karakter)');
+
+// ---------- assets-room.js (set ruang tamu-kerja minimalis) ----------
+const roomText = readFileSync(join(refsDir, 'ruang_tamu_kerja_minimalis_3d.html'), 'utf8');
+const roomStart = roomText.indexOf('function createParquetTexture()');
+const roomEnd = roomText.indexOf('function buildLighting()');
+if (roomStart < 0 || roomEnd < 0) throw new Error('Penanda bagian set ruang kerja tidak ditemukan');
+const roomSegment = roomText.slice(roomStart, roomEnd).trim();
+const roomJs = `// GENERATED oleh scripts/extract-sources.mjs dari references/ruang_tamu_kerja_minimalis_3d.html.
+// Set tunggal ruang tamu + ruang kerja minimalis: tekstur prosedural kanvas dan builder per bagian
+// (arsitektur, sofa, meja, lampu, tanaman, rak) disalin apa adanya; helper material/outline diadaptasi
+// ke sistem bersama skill (satu gradientMap 3-langkah dan satu outlineMat hull untuk semua aset).
+// Lampu titik bawaan builder (floor/desk) dipertahankan pada intensitas bawaannya; mode lighting
+// siang/senja/malam file sumber tidak ikut (pengaturan cahaya adegan lewat rig lighting controller).
+import * as THREE from 'three';
+
+let scene = null;
+let sharedGradientMap = null;
+let sharedOutlineMat = null;
+let toonGradientMap = null;
+const stylizedMaterials = [];
+const outlineMeshes = [];
+const animatedLeaves = [];
+let isToonEnabled = true;
+let floorLampLight, deskLampLight, windowGlowLight;
+let floorLampBulbMat, deskLampBulbMat, monitorScreenMat;
+let sunShaftMesh, sunShaftMat;
+let frontWallGroup, rightWallGroup, backWallGroup, leftWallGroup;
+
+export function setRoomMaterials(gradientMap, outlineMat) {
+  sharedGradientMap = gradientMap;
+  toonGradientMap = gradientMap;
+  sharedOutlineMat = outlineMat;
+}
+
+function createStylizedMaterial(options) {
+  const toonMat = new THREE.MeshToonMaterial({
+    color: options.color,
+    map: options.map || null,
+    gradientMap: sharedGradientMap,
+    side: options.side || THREE.FrontSide,
+    transparent: options.transparent || false,
+    opacity: options.opacity !== undefined ? options.opacity : 1,
+  });
+  const entry = { toonMat, meshes: [] };
+  stylizedMaterials.push(entry);
+  return {
+    get active() { return toonMat; },
+    register(mesh) {
+      entry.meshes.push(mesh);
+      mesh.material = toonMat;
+      return mesh;
+    },
+  };
+}
+
+function addToonOutline(mesh, thickness = 0.018, colorHex = 0x231d19) {
+  if (!mesh || !mesh.geometry) return null;
+  const outline = new THREE.Mesh(mesh.geometry, sharedOutlineMat);
+  outline.userData.isOutline = true;
+  outline.userData.noOutline = true;
+  outline.visible = isToonEnabled;
+  mesh.add(outline);
+  outlineMeshes.push(outline);
+  return outline;
+}
+
+` + roomSegment + `
+
+export function buildRuangTamuKerja() {
+  const root = new THREE.Group();
+  scene = root;
+  buildPlatformAndArchitecture();
+  buildSofaAndLounge();
+  buildTables();
+  buildLamps();
+  buildPlants();
+  buildShelfAndArtwork();
+  // Mode cutaway permanen untuk renderer: dinding depan & kanan disembunyikan
+  // (di file sumbernya ini toggle UI applyWallVisibility) agar kamera bisa melihat interior.
+  if (frontWallGroup) frontWallGroup.visible = false;
+  if (rightWallGroup) rightWallGroup.visible = false;
+  return root;
+}
+
+export function getAnimatedLeaves() {
+  return animatedLeaves;
+}
+`;
+writeFileSync(join(srcDir, 'assets-room.js'), roomJs);
+console.log('src/assets-room.js ditulis (' + roomJs.length + ' karakter)');
