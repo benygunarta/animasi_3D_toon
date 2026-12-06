@@ -19,7 +19,7 @@ const rendererRoot = join(dirname(fileURLToPath(import.meta.url)), '..');
 const args = process.argv.slice(2);
 const files = args.length > 0 ? args : [
   'scenes/sample.json', 'scenes/sample-sit.json', 'scenes/sample-fauna.json',
-  'scenes/sample-warkop.json', 'scenes/pesugihan-3d.json',
+  'scenes/sample-warkop.json', 'scenes/pesugihan-3d.json', 'scenes/sample-ride.json',
 ];
 
 const BACKDROPS = new Set(['day', 'sunset', 'night', 'mist', 'greenscreen']);
@@ -29,6 +29,16 @@ const PARTICLE_MODES = new Set(['auto', 'sparkles', 'confetti', 'anger', 'tears'
 const CHAR_EXPRESSIONS = new Set(['happy', 'surprised', 'angry', 'sad', 'creepy', 'laugh', 'love', 'playful', 'scared', 'suspicious', 'sleepy', 'dizzy', 'disgusted']);
 const RIGS = new Set(['studio_clean', 'day_soft', 'golden_hour', 'night_moody', 'horror', 'noir', 'neon', 'greenscreen_even']);
 const normAngle = (a) => Math.atan2(Math.sin(a), Math.cos(a));
+// Titik duduk kendaraan (koordinat lokal factory) — HARUS sama dengan SEAT_MOUNTS di src/controller.js.
+const SEAT_MOUNTS = {
+  motor: {
+    driver: { seatTopY: 1.32, pos: [0, 0, 0.02] },
+    passenger: { seatTopY: 1.32, pos: [0, 0, -0.7] },
+  },
+};
+// Kabin factory-nya padat tanpa interior: karakter "di dalam" akan menembus atap/kaca.
+const OPAQUE_CABIN = new Set(['sedan', 'suv', 'bus', 'truk', 'helikopter', 'pesawat']);
+const SEATED_ANIMS = new Set(['sit', 'ride', 'ride_talk']);
 
 let anyFail = false;
 
@@ -102,12 +112,98 @@ for (const file of files) {
     }
   }
 
+  // Pose objek pada t (untuk mount & cek jok).
+  const objPoseAt = (o, t) => {
+    const st = evaluateTrack(o.keyframes?.length ? o.keyframes : [{ time: 0, pos: o.pos || [0, 0, 0], rot: o.rot || [0, 0, 0], scale: o.scale || [1, 1, 1] }], t);
+    return { pos: st?.pos || [0, 0, 0], rotY: st?.rot ? st.rot[1] : 0, scale: st?.scale || [1, 1, 1] };
+  };
+  const proportionsOf = (c) => {
+    const cfg = { ...(CASTS[c.castId]?.config || {}), ...(c.config || {}) };
+    return computeProportions({ gender: cfg.gender || 'laki', age: cfg.age || 'dewasa', bodyType: cfg.bodyType || 'normal' });
+  };
+  // Posisi dunia karakter bermount pada t — meniru perhitungan controller (SEAT_MOUNTS).
+  const mountPoseAt = (c, t) => {
+    const m = c.mount;
+    if (!m) return null;
+    const matches = merged.objects.filter((o) => o.assetId === m.assetId);
+    const target = matches[m.index || 0];
+    if (!target) return null;
+    const op = objPoseAt(target, t);
+    let local = null;
+    if (Array.isArray(m.offset)) {
+      local = m.offset;
+    } else {
+      const preset = SEAT_MOUNTS[m.assetId]?.[m.seat || 'driver'];
+      if (preset) {
+        const pr = proportionsOf(c);
+        const sitOffset = pr.heightScale * (pr.legLength * 0.54 + 0.12);
+        local = [preset.pos[0], preset.seatTopY + (0.04 - sitOffset) / (op.scale[1] || 1), preset.pos[2]];
+      }
+    }
+    if (!local) return null;
+    const [lx, ly, lz] = [local[0] * op.scale[0], local[1] * op.scale[1], local[2] * op.scale[2]];
+    const cos = Math.cos(op.rotY), sin = Math.sin(op.rotY);
+    return {
+      xz: [op.pos[0] + lx * cos + lz * sin, op.pos[2] - lx * sin + lz * cos],
+      y: op.pos[1] + ly,
+      rotY: op.rotY + (m.rotY || 0),
+    };
+  };
+
   // Arah hadap dialog: pada saat dua karakter sama-sama 'talk', selisih rotY terhadap arah ke pasangan.
   const poseAt = (c, t) => {
+    const mp = mountPoseAt(c, t);
+    if (mp) return { pos: [mp.xz[0], mp.y, mp.xz[1]], rotY: mp.rotY };
     const st = evaluateTrack(c.keyframes?.length ? c.keyframes : [{ time: 0, pos: c.pos || [0, 0, 0], rot: c.rot || [0, 0, 0], scale: [1, 1, 1] }], t);
     return { pos: st?.pos || [0, 0, 0], rotY: st?.rot ? st.rot[1] : 0 };
   };
   const animAt = (c, t) => activeStepTrack((c.tracks || []).slice().sort((a, b) => a.time - b.time), t)?.animation || 'idle';
+
+  // Staging kendaraan: mount harus menunjuk kendaraan yang ada; preset jok harus dikenal;
+  // kabin opaque tidak boleh dipakai interior; pose duduk manual harus tepat di jok motor.
+  for (const c of chars) {
+    const label = c.castId || 'karakter';
+    if (c.mount) {
+      const matches = merged.objects.filter((o) => o.assetId === c.mount.assetId);
+      if (!matches.length) errors.push(`${label}: mount assetId tidak ada di scene: ${c.mount.assetId}`);
+      else if (!Array.isArray(c.mount.offset) && !SEAT_MOUNTS[c.mount.assetId]?.[c.mount.seat || 'driver']) {
+        warnings.push(`${label}: preset jok tidak dikenal untuk ${c.mount.assetId} — pakai "offset" lokal manual`);
+      }
+      if (OPAQUE_CABIN.has(c.mount.assetId)) {
+        warnings.push(`${label}: mount ke kabin opaque (${c.mount.assetId}) — factory tanpa interior, karakter menembus atap/kaca; pakai motor atau staging eksterior`);
+      }
+    }
+    const seatTimes = [...new Set((c.tracks || []).map((tr) => tr.time))].sort((a, b) => a - b);
+    for (const t of seatTimes) {
+      const anim = animAt(c, t);
+      if (!SEATED_ANIMS.has(anim)) continue;
+      const pose = poseAt(c, t);
+      if (!c.mount) {
+        let best = null;
+        for (const o of merged.objects.filter((x) => x.assetId === 'motor')) {
+          const op = objPoseAt(o, t);
+          const pr = proportionsOf(c);
+          const sitOffset = pr.heightScale * (pr.legLength * 0.54 + 0.12);
+          for (const preset of Object.values(SEAT_MOUNTS.motor)) {
+            const ly = preset.seatTopY + (0.04 - sitOffset) / (op.scale[1] || 1);
+            const lx = preset.pos[0] * op.scale[0], lz = preset.pos[2] * op.scale[2], wy = ly * op.scale[1];
+            const cos = Math.cos(op.rotY), sin = Math.sin(op.rotY);
+            const exp = [op.pos[0] + lx * cos + lz * sin, op.pos[1] + wy, op.pos[2] - lx * sin + lz * cos];
+            const d = Math.hypot(pose.pos[0] - exp[0], pose.pos[2] - exp[2]);
+            if (!best || d < best.d) best = { d, dy: Math.abs(pose.pos[1] - exp[1]) };
+          }
+        }
+        if (best && (best.d > 0.45 || best.dy > 0.22)) {
+          warnings.push(`t=${t}s: ${label} pose ${anim} tanpa mount dan tidak tepat di jok motor (jarak ${best.d.toFixed(2)}m, selisih tinggi ${best.dy.toFixed(2)}m) — pakai "mount" agar ikut kendaraan`);
+        }
+      }
+      for (const o of merged.objects.filter((x) => OPAQUE_CABIN.has(x.assetId))) {
+        const op = objPoseAt(o, t);
+        const d = Math.hypot(pose.pos[0] - op.pos[0], pose.pos[2] - op.pos[2]);
+        if (d < 2.2) warnings.push(`t=${t}s: ${label} duduk di dekat kabin opaque (${o.assetId}) — karakter akan menembus atap/kaca; pindah ke motor/eksterior`);
+      }
+    }
+  }
   for (let i = 0; i < chars.length; i++) {
     for (let j = i + 1; j < chars.length; j++) {
       const a = chars[i], b = chars[j];
@@ -127,14 +223,39 @@ for (const file of files) {
     }
   }
 
+  // Jarak dialog: saat salah satu bicara (talk/ride_talk), jarak antar-origin harus masuk akal.
+  // Normal 1,4–2,4m; <0,65 badan menembus; >3,4 terlalu jauh untuk dialog biasa (harus wide/teriak).
+  // Pasangan yang sama-sama menumpang kendaraan yang sama dikecualikan (jarak duduk tandem).
+  for (let i = 0; i < chars.length; i++) {
+    for (let j = i + 1; j < chars.length; j++) {
+      const a = chars[i], b = chars[j];
+      if (a.mount && b.mount && a.mount.assetId === b.mount.assetId) continue;
+      const times = new Set();
+      for (const c of [a, b]) for (const tr of c.tracks || []) times.add(tr.time);
+      for (const t of [...times].sort((x, y) => x - y)) {
+        const talking = ['talk', 'ride_talk'].includes(animAt(a, t)) || ['talk', 'ride_talk'].includes(animAt(b, t));
+        if (!talking) continue;
+        const pa = poseAt(a, t), pb = poseAt(b, t);
+        const d = Math.hypot(pa.pos[0] - pb.pos[0], pa.pos[2] - pb.pos[2]);
+        const la = a.castId || 'karakter', lb = b.castId || 'karakter';
+        if (d < 0.65) warnings.push(`t=${t}s: ${la}–${lb} terlalu dekat untuk dialog (${d.toFixed(2)}m) — badan akan menembus; renggangkan ke ≥0,7m (normal 1,4–2,4m)`);
+        else if (d > 3.4) warnings.push(`t=${t}s: ${la}–${lb} terlalu jauh untuk dialog biasa (${d.toFixed(2)}m) — pakai shot wide/teriak atau rapatkan ke ≤3,4m`);
+      }
+    }
+  }
+
   // Framing visual: proyeksikan kepala karakter ke frame kamera pada sampel tiap shot.
   // Pembicara/pelaku (talk/eat/fight/cry) harus di dalam frame; kepala tidak boleh terpotong di tengah shot.
   const frameShots = shots.length ? shots : (scene.cameraKeyframes ? [{ time: 0, end: scene.duration || 8, cameraKeyframes: scene.cameraKeyframes }] : []);
   const aspect = (scene.width || 1080) / (scene.height || 1920);
   const heightOf = (c) => {
-    const cfg = { ...(CASTS[c.castId]?.config || {}), ...(c.config || {}) };
-    const p = computeProportions({ gender: cfg.gender || 'laki', age: cfg.age || 'dewasa', bodyType: cfg.bodyType || 'normal' });
+    const p = proportionsOf(c);
     return p.heightScale * ((p.legLength + 0.12) + 0.05 + p.torsoHeight * 0.96 + (0.56 + 0.58) * p.headScale);
+  };
+  // Tinggi di atas origin saat duduk/berkendara (pinggul turun -legLength×0,46×heightScale).
+  const seatedTopOf = (c) => {
+    const p = proportionsOf(c);
+    return p.heightScale * (p.legLength * 0.54 + 0.12) + p.heightScale * (p.torsoHeight * 0.96 + (0.56 + 0.58) * p.headScale);
   };
   for (const shot of frameShots) {
     const t0 = shot.time ?? 0;
@@ -151,13 +272,14 @@ for (const file of files) {
       const isMid = Math.abs(t - (t0 + t1) / 2) < 0.01;
       for (const c of chars) {
         const pose = poseAt(c, t);
-        const h = heightOf(c);
+        const anim = animAt(c, t);
+        const seated = SEATED_ANIMS.has(anim);
+        const h = seated ? seatedTopOf(c) : heightOf(c);
         const label = c.castId || 'karakter';
-        const headC = new THREE.Vector3(pose.pos[0], pose.pos[1] + h * 0.82, pose.pos[2]).project(cam);
+        const headC = new THREE.Vector3(pose.pos[0], pose.pos[1] + h * (seated ? 0.94 : 0.82), pose.pos[2]).project(cam);
         const headT = new THREE.Vector3(pose.pos[0], pose.pos[1] + h, pose.pos[2]).project(cam);
         if (isMid && Math.abs(headC.x) <= 1.1 && Math.abs(headC.y) <= 1.1 && headT.y > 1.02) warnings.push(`t=${t.toFixed(1)}s: kepala ${label} terpotong di tengah shot`);
-        const anim = animAt(c, t);
-        if (['talk', 'eat', 'fight', 'cry'].includes(anim) && (Math.abs(headC.x) > 1.12 || Math.abs(headC.y) > 1.12 || headC.z > 1)) {
+        if (['talk', 'eat', 'fight', 'cry', 'ride_talk'].includes(anim) && (Math.abs(headC.x) > 1.12 || Math.abs(headC.y) > 1.12 || headC.z > 1)) {
           warnings.push(`t=${t.toFixed(1)}s: ${label} sedang ${anim} tapi di luar frame`);
         }
       }

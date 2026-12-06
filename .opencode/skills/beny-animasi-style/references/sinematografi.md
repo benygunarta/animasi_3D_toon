@@ -94,6 +94,9 @@ Prinsip pakai:
 - [ ] Satu rig lighting bernama per adegan; arah key konsisten antar-shot; rim memisahkan subjek dari latar
 - [ ] Tidak ada highlight pecah di kulit/putih mata pada still wajah terdekat
 - [ ] Fog/atmosfer hanya untuk wide luar ruang; interior bersih dari partikel/kabut
+- [ ] Jarak dialog masuk zona (§10.1: normal 1,4–2,4 m, <0,65 dilarang) dan hadap `atan2` ke pasangan
+- [ ] Pengendara memakai `mount` + pose `ride`/`ride_talk`; tidak ada karakter di dalam kabin opaque (§10.2)
+- [ ] Daftar bocor §10.3 diperiksa di stills awal–tengah–akhir tiap shot; masking kamera hanya untuk keterbatasan inheren set
 
 ## 8. Tempat latar (location) — menyusun set pertunjukan
 
@@ -160,3 +163,63 @@ Mencegah kesalahan visual (dijaga validator + stills):
 - Pembicara/pelaku aktif (`talk/eat/fight/cry`) harus di dalam frame — validator menghitung proyeksi kepala mereka dari kamera tiap shot; temuan "di luar frame" harus diperbaiki lewat penempatan kamera atau track, bukan diabaikan.
 - Kepala tidak terpotong di tengah shot (validator menandai kepala yang setengah masuk frame); keluar-masuk frame yang disengaja hanya di tepi shot (transisi jalan masuk/keluar), tidak di tengah.
 - Terakhir, periksa stills pada **titik potong** (frame pertama & terakhir tiap shot), bukan hanya tengah shot — kesalahan kontinuitas (hadapan, arah gerak, lompatan posisi) paling terlihat di sambungan antar-shot.
+
+## 10. Staging terukur: jarak dialog, posisi kendaraan, anti-bocor visual
+
+Staging yang benar dihitung dari geometri rig dan factory, bukan dites dari still lalu digeser kira-kira. Validator (`scripts/validate-scene.mjs`) menjaga angka-angkanya; stills tetap jadi gerbang terakhir.
+
+### 10.1 Jarak dialog antar-karakter
+
+Jarak diukur **origin ke origin** (titik kaki di keyframe) dan berlaku untuk pasangan yang satu bicara (`talk`/`ride_talk`) dan pasangannya mendengarkan, bukan hanya saat dua-duanya bicara. Di dunia rig ini (pinggul dewasa ±1,04):
+
+| Zona | Jarak | Pakai untuk | Catatan kamera |
+|---|---|---|---|
+| Terlalu dekat | **< 0,65 m** | — | Badan/bahu menembus; validator menandai. Kecuali pelukan/berantem yang memang kontak. |
+| Akrab | 0,7–1,2 m | bisik, momen emosional dekat, anak ke orang tua | Shot profil berdua atau over-shoulder; wajah lawan mengisi frame |
+| **Normal** | **1,4–2,4 m** | dialog biasa (default semua scene) | Two-shot berjenjang kedalaman (§2), medium bergantian |
+| Formal/jauh | 2,6–3,4 m | interogasi, jarak kuasa, antre meja | Wajib shot wide/MWS agar keduanya tetap terbaca |
+| Antar-ruang | > 3,4 m | teriak, panggilan dari jauh | Validator menandai bila dipakai dialog biasa; hanya masuk akal sebagai wide atau memang berteriak |
+
+Aturan pakai:
+- **Arah hadap tetap dari posisi pasangan** (`rotY = atan2(dx, dz)`, cheat maks ~35% ke kamera, §4) — jarak benar tapi hadap salah tetap terlihat bicara ke ruang kosong.
+- **Meja/perabot di antara:** jarak origin dikurangi kedalaman perabot (meja 0,6–0,9 m) — orang yang duduk berhadapan across-meja biasanya ber-origin 1,6–2,2 m; yang berdiri di ujung meja yang sama 1,4–2,0 m.
+- **Anak–dewasa:** pertahankan zona normal, tetapi kamera eye-level ke anak (dewasa sedikit di atas frame natural) — jangan rapatkan jarak hanya demi wajah anak.
+- **Kesesuaian dengan ukuran shot:** di 9:16 lebar frame sempit — two-shot pada jarak 2,4 m sudah butuh minimal MWS; untuk close-up seorang pembicara, pasangan cukup jadi foreground over-shoulder di tepi frame, bukan dipaksa utuh berdua.
+- **Bergerak saat dialog:** keyframe kedua karakter harus menjaga jarak zona yang sama sepanjang track (validator memeriksa di setiap titik track `talk`); mendekat/menjauh hanya sebagai beat yang disengaja (mendekat = akrab/mengancam, menjauh = menolak).
+
+### 10.2 Posisi duduk di kendaraan (motor & mobil)
+
+**Prinsip: pengendara tidak ditaruh dengan keyframe manual.** Scene memakai field `mount` pada karakter — controller menghitung posisi dari pose kendaraan pada frame yang sama, jadi pengendara ikut bergerak dan berputar bersama kendaraan dan tidak pernah tertinggal dari joknya:
+
+```json
+{ "castId": "dito",  "mount": { "assetId": "motor", "seat": "driver" },
+  "tracks": [{ "time": 0, "animation": "ride", "expression": "happy" }] },
+{ "castId": "maya",  "mount": { "assetId": "motor", "seat": "passenger" },
+  "tracks": [{ "time": 0, "animation": "ride_talk", "expression": "happy" }] }
+```
+
+- **Preset jok terdaftar hanya `motor`:** `driver` di z lokal 0,02 dan `passenger` di −0,70 (jok factory: alas `y = 1,24 ± 0,08` → permukaan 1,32, menjangkau z −0,725…0,225; stang di z = 0,65, y = 1,52). Jarak driver–penumpang sengaja selebar jok agar kepala tidak bertumpuk dari kamera samping.
+- **Pose:** `ride` (tangan ke stang, badan condong) untuk pengendara diam/berimpresi, `ride_talk` untuk yang berbicara sambil berkendara, `sit` hanya untuk duduk di kursi/meja biasa. Animasi `talk` berdiri tidak boleh dipakai di kendaraan (kaki lurus menembus bodi).
+- **Rumus manual (hanya bila terpaksa tanpa mount):** origin karakter = permukaan jok − offset duduk, dengan offset = `heightScale × (legLength×0,54 + 0,12)`: **dewasa 0,62, tua 0,52, anak 0,33** (semua × scale keyframe karakter), ditambah 0,04 agar pinggul tidak menembus jok. Posisi XZ = transformasi titik jok lokal oleh pos/rotY/scale kendaraan. Keyframe pengendara lalu **wajib meniru lintasan kendaraan** — satu frame meleset dan pengendara terlihat meluncur dari jok (bocor desync, §10.3). Karena itu mount adalah jalur baku.
+- **Offset bebas:** `"mount": { "assetId": "motor", "offset": [x, y, z], "rotY": 0 }` bila preset tidak cocok (koordinat lokal kendaraan, sebelum scale penempatan); `"index"` memilih kendaraan ke-n bila ada motor yang sama lebih dari satu.
+- **Mobil (sedan/SUV/bus/truk) dan kabin lain TIDAK bisa dinaiki karakter:** factory-nya memakai kotak kaca padat tanpa interior dan tanpa kursi — karakter di dalamnya menembus atap/kaca dan selalu terlihat sebagai bocor dari sudut mana pun. Validator menandai duduk/mount di kendaraan ini. Pilihan staging yang sah: (a) kendaraan udara/darat sebagai properti eksterior/lalu-lintas latar, karakter di luarnya; (b) dialog saat berkendara memakai **motor**; (c) dialog di dalam mobil hanya bila kelak ada factory kabin cutaway beneran — jangan dipaksa dengan kabin padat.
+- **Verifikasi wajib:** still medium dari samping pada awal–tengah–akhir lintasan kendaraan: pinggul menapak jok (tidak melayang, tidak tenggelam), paha di sisi bodi, kaki di belakang fairing/pijakan, tangan pengendara di area stang. Scene bukti: `scenes/sample-ride.json` (motor bergerak, dua pengendara bermount).
+
+### 10.3 Bocor visual & menutupnya dengan sinematografi
+
+*Bocor visual* = cacat yang seharusnya tidak terlihat penonton: kontak hilang (melayang/menembus), tepi set terlihat (lantai putus, dinding hilang, void), geometri belum jadi terlihat (kabin padat, atap tembus), dan objek lepas dari pasangannya saat bergerak (desync mount). Urutan penanganannya wajib:
+
+1. **Perbaiki penyebabnya dulu** — posisi, mount, kontak kaki/jok, menambah dinding/dasar. Kamera **tidak** boleh dipakai menyembunyikan kesalahan staging yang bisa diperbaiki (mis. pengendara manual yang meleset).
+2. **Masking dengan kamera hanya untuk keterbatasan inheren set:** dinding depan interior cutaway, tepi lantai platform, kabin padat, dan rentang orbit yang terbatas. Tekniknya:
+
+| Teknik | Menutup bocor apa | Caranya | Batasannya |
+|---|---|---|---|
+| Batasi sektor kamera | dinding hilang, sisi set terbuka | Kamera hanya dari sisi terbuka (interior cutaway); rentang `orbit_arc` dibatasi dan tidak pernah menyeberang ke sisi tertutup | Sudut dari luar sisi tertutup = dilarang total untuk set cutaway |
+| Perketat frame | tepi lantai/dinding di pinggir frame | Naikkan ukuran shot (wide→medium) sesaat untuk beat yang berisiko, kembalikan ke wide sesudahnya hanya bila aman | Wajah tetap di zona aman; jangan rapatkan sampai kepala terpotong |
+| Foreground occluder | sambungan lantai-dinding, kaki objek, jarak jok | Meja, pintu, tanaman, atau bahu karakter ditaruh di antara kamera dan zona bocor (foreground framing §2) | Tidak boleh menutupi wajah pembicara atau titik kontak kunci (tangan ke props) |
+| Sudut rendah/eye-level | celah di bawah perabot & tepi lantai | Kamera setinggi mata atau sedikit rendah menyembunyikan garis lantai putus di belakang furnitur | Hindari bird/high-angle untuk set yang belum selesai — dari atas semua yang hilang terlihat |
+| Gerakan & transisi | pop-in, perpindahan sisi set | Jangan pan/orbit melintasi tepi set; pindah sisi lewat `cut`/`whip` (blur transisi menutupi sambungan); potong pada puncak aksi | Whip hanya sesaat; drift pelan melintasi tepi set tetap memperlihatkan bocor |
+| Kedalaman & cahaya | tepi jauh dan geometri kasar | Fog tipis/backdrop senada untuk tepi jauh (bukan wajah), rim/backlight sehingga objek kasar terbaca siluet (horror/noir) | Fog tidak boleh membasuh subjek; siluet tidak cocok untuk beat ceria |
+| Bodi kendaraan menutupi sambungan | kontak pinggul–jok, kaki di pijakan | Shot samping/tiga-perempat dari sisi fairing yang menutupi pertemuan pinggul-jok dan kaki; hindari sudut sangat rendah dari bawah dan top-down ke kabin | Dari atas, kabin padat dan kepala yang menumpuk tetap terlihat — sudut itu dilarang untuk adegan berkendara dialog |
+
+3. **Protokol verifikasi per shot:** stills di awal, tengah, dan akhir tiap shot (bukan hanya tengah), plus satu still dari sudut ekstrem rentang gerak kamera. Periksa daftar ini pada tiap still: kontak kaki/jok, tepi lantai & dinding, atap/kaca kendaraan, tangan ke props/stang, dan apakah ada objek yang hilang dari frame di tengah shot. Validator menjaga jarak dialog, mount, dan posisi jok secara angka; daftar periksa still menjaga sisanya.

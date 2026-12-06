@@ -1,0 +1,47 @@
+{
+  "version": "1.0-ext",
+  "width": 1080,
+  "height": 1920,
+  "fps": 30,
+  "duration": 6,
+  "background": { "preset": "#bfe3f5", "fogDensity": 0.006 },
+  "ground": { "color": "#4ade80", "radius": 30 },
+  "renderer": { "toneMapping": "aces", "exposure": 1.05, "outlineThickness": 0.032 },
+  "lighting": "day_soft",
+  "objects": [
+    {
+      "assetId": "motor",
+      "source": "studio",
+      "color": "#b91c1c",
+      "accentColor": "#facc15",
+      "keyframes": [
+        { "time": 0, "pos": [-3, 0, 0], "rot": [0, 1.5708, 0], "scale": [0.85, 0.85, 0.85] },
+        { "time": 6, "pos": [3, 0, 0], "rot": [0, 1.5708, 0], "scale": [0.85, 0.85, 0.85] }
+      ]
+    }
+  ],
+  "characters": [
+    {
+      "castId": "dito",
+      "mount": { "assetId": "motor", "seat": "driver" },
+      "keyframes": [{ "time": 0, "pos": [0, 0, 0], "rot": [0, 0, 0], "scale": [1, 1, 1] }],
+      "tracks": [
+        { "time": 0, "animation": "ride", "expression": "happy" },
+        { "time": 3, "animation": "ride_talk", "expression": "happy" }
+      ]
+    },
+    {
+      "castId": "maya",
+      "mount": { "assetId": "motor", "seat": "passenger" },
+      "keyframes": [{ "time": 0, "pos": [0, 0, 0], "rot": [0, 0, 0], "scale": [1, 1, 1] }],
+      "tracks": [
+        { "time": 0, "animation": "ride", "expression": "happy" },
+        { "time": 1.5, "animation": "ride_talk", "expression": "surprised" }
+      ]
+    }
+  ],
+  "cameraKeyframes": [
+    { "time": 0, "pos": [-5.2, 2.4, 6.6], "target": [-3, 1.35, 0], "fov": 45 },
+    { "time": 6, "pos": [0.8, 2.4, 6.6], "target": [3, 1.35, 0], "fov": 45 }
+  ]
+}

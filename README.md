@@ -35,11 +35,12 @@ renderer/
 ├── scenes/
 │   ├── sample.json              # contoh multi-shot: kelas — wide → close-up Dito → orbit Maya/Dito
 │   ├── sample-sit.json          # contoh: Sari duduk di meja (pose sit) → close-up Dito
+│   ├── sample-ride.json         # contoh berkendara: driver+penumpang bermount di motor bergerak (pose ride/ride_talk)
 │   └── sample-fauna.json        # contoh fauna: singa/jerapah/merak/penguin (source fauna) + orbit
 ├── scripts/
 │   ├── extract-sources.mjs      # generate src/character.js & src/assets.js dari file kanonis skill
 │   ├── split-cameras.mjs        # pecah shot inline scene menjadi file per-sudut di src/cameras/
-│   ├── validate-scene.mjs       # validasi scene: aset/cast dikenal, cakupan shot, melayang, hadap dialog
+│   ├── validate-scene.mjs       # validasi scene: aset/cast dikenal, cakupan shot, melayang, hadap & jarak dialog, mount/jok kendaraan, framing
 │   └── render.mjs               # CLI render still/frame -> PNG -> ffmpeg MP4
 └── src/
     ├── main.js                  # scene builder + window.__setTime(t) deterministik

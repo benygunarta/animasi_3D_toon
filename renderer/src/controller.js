@@ -5,7 +5,7 @@
 import * as THREE from 'three';
 import {
   createToonGradientTexture, createCartoonOutlineMaterial,
-  buildCharacterRig, createSharedGeometries,
+  buildCharacterRig, createSharedGeometries, computeProportions,
 } from './character.js';
 import { resolveFactory, setSharedToonMaterials, applyInvertedOutlines, setFaunaExpression } from './assets.js';
 import { ExtraFactories } from './assets-extra.js';
@@ -53,6 +53,22 @@ function resolveSceneShots(shots) {
 }
 
 const LENS_FOV = { wide: 62, normal: 42, tele: 26 };
+
+// Titik duduk kendaraan (koordinat lokal factory, sebelum scale penempatan).
+// seatTopY = permukaan jok; pos = [x, dihitung, z] posisi origin karakter (bukan pinggul).
+// Y origin dihitung di poseCharacter: seatTopY + (0.04 − sitOffset) / scaleY kendaraan,
+// dengan sitOffset = heightScale×(legLength×0,54 + 0,12) — tinggi pinggul pose duduk
+// di atas origin karakter. offset pinggul +0,04 supaya pinggul tidak menembus jok.
+// Motor (factory studio): jok box y=1,24±0,08 (atas 1,32) menjangkau z −0,725..0,225;
+// stang di z=0,65. Driver duduk agak ke depan, penumpang di belakangnya.
+// JANGAN tambah sedan/suv/bus/truk di sini: kabin factory-nya padat tanpa interior
+// (karakter di dalamnya menembus atap/kaca) — mobil hanya properti eksterior (lihat sinematografi.md §10.2).
+const SEAT_MOUNTS = {
+  motor: {
+    driver: { seatTopY: 1.32, pos: [0, 0, 0.02] },
+    passenger: { seatTopY: 1.32, pos: [0, 0, -0.7] },
+  },
+};
 
 // Palet partikel fauna (dari dynamic_expression_motion_export_code_sync.html):
 // mode -> warna/ukuran/kecepatan vertikal/sebaran. `auto` memetakan dari ekspresi objek.
@@ -476,6 +492,41 @@ export function createSceneController(sceneJsonIn, canvas) {
       if (st.pos) state.holder.position.set(...st.pos);
       if (st.rot) state.holder.rotation.set(...st.rot);
       if (st.scale) state.holder.scale.set(...st.scale);
+    }
+    // Mount kendaraan: karakter menempel ke objek — posisinya dihitung dari pose
+    // objek PEMILIK pada frame ini (bukan dari keyframe sendiri), jadi pengendara
+    // selalu ikut bergerak/berputar bersama kendaraan. Dipakai minimal:
+    //   "mount": { "assetId": "motor", "seat": "driver" | "passenger" }
+    // atau offset lokal bebas: { "assetId": "motor", "offset": [x, y, z], "rotY": 0 }.
+    // "index" memilih kendaraan ke-n bila ada beberapa asetId yang sama.
+    // Objek target sudah dipose lebih dulu pada frame ini (loop poseObject sebelum poseCharacter).
+    const mount = state.entry.mount;
+    if (mount && Array.isArray(objectStates)) {
+      const targets = objectStates.filter((o) => o.entry.assetId === mount.assetId);
+      const target = targets[mount.index || 0];
+      if (target) {
+        target.holder.updateMatrixWorld(true);
+        let local = null;
+        if (Array.isArray(mount.offset)) {
+          local = mount.offset;
+        } else {
+          const preset = SEAT_MOUNTS[mount.assetId]?.[mount.seat || 'driver'];
+          if (preset) {
+            const pr = computeProportions({
+              gender: state.config.gender || 'laki',
+              age: state.config.age || 'dewasa',
+              bodyType: state.config.bodyType || 'normal',
+            });
+            const sitOffset = pr.heightScale * (pr.legLength * 0.54 + 0.12);
+            const vehScaleY = target.holder.scale.y || 1;
+            local = [preset.pos[0], preset.seatTopY + (0.04 - sitOffset) / vehScaleY, preset.pos[2]];
+          }
+        }
+        if (local) {
+          state.holder.position.copy(target.holder.localToWorld(new THREE.Vector3(...local)));
+          state.holder.rotation.set(0, target.holder.rotation.y + (mount.rotY || 0), 0);
+        }
+      }
     }
   }
 

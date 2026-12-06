@@ -95,6 +95,22 @@ export class CharacterPose {
       lArmX = -0.45; rArmX = -0.45;
       lArmZ = 0.22; rArmZ = -0.22;
       headYaw = Math.sin(t * 1.4) * 0.12;
+    } else if (anim === 'ride' || anim === 'ride_talk') {
+      // Mengendarai motor: kaki seperti duduk (paha ke depan), badan condong ke stang,
+      // lengan ke depan-bawah mendekati grip. ride_talk = sama + mulut bicara (penumpang/driver dialog).
+      rootY = -p.legLength * 0.46 * p.heightScale;
+      bodyPitch += 0.32;
+      headPitch -= 0.22;
+      lLegX = -1.35; rLegX = -1.35;
+      lArmX = -0.88; rArmX = -0.88;
+      lArmZ = 0.16; rArmZ = -0.16;
+      if (anim === 'ride_talk') {
+        const syllable = Math.abs(Math.sin(t * 13.5) * Math.cos(t * 5.2));
+        talkingVisible = true;
+        talkingScale = [0.075 + syllable * 0.03, 0.015 + syllable * 0.075, 0.045];
+        mouthMode = 'direct'; mouthY = 1 + syllable * 0.25;
+        headYaw = Math.sin(t * 2.2) * 0.1;
+      }
     } else if (anim === 'eat') {
       const chew = Math.abs(Math.sin(t * 7.5));
       const feed = (Math.sin(t * 3.2) + 1) * 0.5;
