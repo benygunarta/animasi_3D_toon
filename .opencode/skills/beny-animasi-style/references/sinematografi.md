@@ -358,3 +358,30 @@ Kesalahan yang dicegah:
 - Kaki terpotong tak disengaja di tengah medium shot yang seharusnya utuh — terlihat seperti kesalahan framing, bukan keputusan.
 
 **Tag framing eksplisit (opsional, dianjurkan untuk shot kunci):** shot boleh memuat `"framing": "full-body" | "feet"` dan `"subject": <castId|indeks>` (default karakter pertama). Validator kemudian memeriksa pada tengah shot: `full-body` → kepala dan kaki subjek harus sama-sama di dalam frame; `feet` → kaki subjek harus di dalam frame. Tanpa tag, perilaku lama tetap berlaku (hanya kepala terpotong dan pembicara di luar frame yang diperiksa). Scene bukti: `scenes/sample-kaki.json` — shot 1 `full-body` mengikuti karakter berjalan, cut ke shot 2 `feet` mengikuti langkahnya dari dekat.
+
+## 18. Cakupan narasi Gubuk Pemujaan (flashback Bayu) — yang skill belum punya
+
+Analisis naskah lanjutan EP01 (Bayu menceritakan temuannya di gubuk, jauh kemudian) terhadap skill. Format status sama dengan §11.
+
+| Beat narasi | Status | Keterangan |
+|---|---|---|
+| "Baru Bayu ceritakan kepadaku jauh kemudian" — cerita di dalam cerita | ❌ | **Nested frame tale belum terdata**: §12 baru mengatur satu lapis flashback. Di sini ada penutur masa kini (Bayu bercerita kepada Yuda) yang gambarnya bergantian dengan masa lalu yang diceritakan; atribusi dialog di dalamnya juga berlapis (pertanyaan Yuda ditujukan ke Kyai di masa lalu, atau ke Bayu di masa kini?) — keputusan penempatannya belum punya aturan |
+| Gubuk Pemujaan di tepi ladang kering | ❌ data | **Belum ada factory gubuk** di katalog (hanya rumah/gubuk-dekorasi di set lain) dan belum ada file lokasi `gubuk-pemujaan`. Basis terdekat: `ladang-sumur` untuk tepian ladang keringnya |
+| Pintu tidak terkunci | ❌ | Keadaan "tidak terkunci" tidak terlihat — terjemahan visualnya pintu yang sudah terbuka/ajar. **Pintu articulated yang bisa dibuka + shot melintasi ambang pintu** belum terdata (tidak ada aset pintu yang bergerak di katalog) |
+| Cahaya hijau samar menyala tanpa lampu | ❌ teknik | 🟡 rig kustom bisa diwarnai hijau lewat override lighting §5, tetapi **teknik cahaya tanpa sumber** (glow hijau dari dalam gubuk, spill lewat celah pintu, tanpa properti lampu yang bisa ditunjuk) belum tertulis; belum ada rig hijau di tabel §5 |
+| Kyai Gemblung menyapa sambil berdiri; langkahnya tidak berbunyi | 🟡 / ❌ | **Cast Kyai Gemblung belum terdata** (belum ada di cast bible — persetujuan cast baru diperlukan, sama seperti Yuda/Bayu/Rukiyah di §11). "Sudah berdiri di sana" saat kamera tiba tertutup logika reveal §9, tetapi **entrance tanpa langkah** sebagai teknik tersendiri belum tertulis; pose `haunt` yang melayang tidak cocok untuk kesan ini |
+| Dialog bujukan ("satu pengorbanan kecil… harus dipilih sendiri") | ✅ / ❌ | Blocking, jarak, dan medium bergantian sudah tertutup (§9–§10). Belum terdata: **pengulangan staccato** ("Bukan paksaan. Bukan ancaman. Keputusan sendiri.") — tiga beat pendek satu pembicara dengan jeda penekanan |
+| Membuka buku tua; membalik halaman pelan | ❌ data + teknik | Buku di katalog hanya dekorasi statis di dalam set kelas; **tidak ada prop buku tunggal yang bisa dibuka**, dan **aksi membuka/membalik halaman** (artikulasi) belum ada tekniknya. Altar/sesajen/dupa/lilin sebagai properti ritual juga belum ada factory-nya; asap dupa (wisp tipis dari satu titik) berbeda dari `groundMist` dan belum terdata |
+| Halaman samar, kalimat terasa nyata; nama Sari–Bayu–Yuda muncul, lalu "Tumbal" | ❌ | **Teks terbaca di dalam insert belum terdata**: tidak ada teknik tekstur teks prosedural untuk halaman (nama keluarga + kata terakhir), tidak ada aturan jarak terbaca tanpa DOF (§6), dan **reveal teks bertahap** (nama satu-satu, kata terakhir paling bawah sebagai klimaks insert) belum punya aturan kamera (push-in menyusuri baris) |
+| "Membuat saya menoleh, berhenti bernapas sejenak" | 🟡 | Beku/hening tertutup §13. **Menoleh tajam** belum terjamin rig-nya: `headYaw` pose hanya osilasi kecil; workaround-nya (putar rotY seluruh badan via keyframe) belum tertulis sebagai teknik resmi |
+| Suasana gubuk remang hijau keseluruhan | 🟡 | Interior `rumah-senja` dan rig `horror` bisa jadi basis warna, tetapi set ritualnya sendiri (interior gubuk + cahaya hijau tanpa sumber) belum ada sebagai lokasi |
+
+**Daftar yang perlu dibuat berikutnya (prioritas):**
+1. Grammar nested frame tale: adegan penutur (masa kini) ↔ flashback yang diceritakan, termasuk aturan atribusi dialog lapis ganda.
+2. Factory + lokasi baru: `gubuk_pemujaan` (eksterior ladang kering + interior cutaway, pintu articulated yang bisa dibuka sebagian), prop `buku_tua` mandiri yang bisa dibuka/dibalik halamannya, dan properti ritual (altar kecil, sesajen, dupa).
+3. Teknik cahaya tanpa sumber: rig hijau samar + spill cahaya dari celah pintu sebagai penanda lokasi, tanpa properti lampu.
+4. Teknik teks dalam insert: tekstur halaman prosedural (nama + kata kunci), jarak terbaca tanpa DOF, dan reveal baris bertahap dengan push-in.
+5. Cast baru (perlu persetujuan cast bible): Kyai Gemblung — menyusul Yuda, Bayu, Nenek Rukiyah dari §11.
+6. Teknik kecil yang belum tertulis: entrance tanpa langkah, menoleh tajam via rotY badan, dan jeda pengulangan staccato pada dialog.
+
+Yang **sudah** tertutup untuk narasi ini: flashback satu lapis (§12), dialog berhadapan + jarak (§10.1), reaksi beku (§13), horror/dingin sebagai basis suasana (§5–§6), dan ladang kering sebagai basis lokasi (`ladang-sumur`).
