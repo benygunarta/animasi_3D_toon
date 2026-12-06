@@ -1,0 +1,30 @@
+{
+  "version": "1.0-ext",
+  "width": 1080, "height": 1920, "fps": 30, "duration": 6,
+  "location": "gubuk-pemujaan",
+  "renderer": { "toneMapping": "aces", "exposure": 1.0, "outlineThickness": 0.032 },
+  "narrationCues": [
+    { "t": 1, "character": "Kyai Gemblung", "onScreen": true, "text": "Kyai Gemblung menyapa sambil berdiri di depan tangga gubuk." }
+  ],
+  "characters": [
+    {
+      "config": { "name": "Kyai Gemblung", "gender": "laki", "age": "tua", "bodyType": "kurus", "skinColor": "#e8c39e", "hairColor": "#e2e8f0", "hairStyle": "auto", "expression": "creepy", "shirtColor": "#14532d", "pantsColor": "#1c1917", "shoeColor": "#111827", "hasGlasses": false, "hasCane": false },
+      "vibe": "normal",
+      "keyframes": [{ "time": 0, "pos": [0.38, 0.16, 3.3], "rot": [0, 0, 0], "scale": [1, 1, 1] }],
+      "tracks": [
+        { "time": 0, "animation": "idle", "expression": "creepy" },
+        { "time": 1, "animation": "talk", "expression": "creepy" },
+        { "time": 3, "animation": "talk", "expression": "creepy" }
+      ]
+    },
+    {
+      "config": { "name": "Bayu", "gender": "laki", "age": "dewasa", "bodyType": "kurus", "skinColor": "#e0ac69", "hairColor": "#27272a", "hairStyle": "auto", "expression": "suspicious", "shirtColor": "#44403c", "pantsColor": "#292524", "shoeColor": "#111827", "hasGlasses": false, "hasCane": false },
+      "keyframes": [{ "time": 0, "pos": [0.38, 0.16, 5.2], "rot": [0, 3.1416, 0], "scale": [1, 1, 1] }],
+      "tracks": [
+        { "time": 0, "animation": "idle", "expression": "suspicious" },
+        { "time": 3, "animation": "idle", "expression": "scared" }
+      ]
+    }
+  ],
+  "shots": ["gubuk-establishing", "gubuk-hero"]
+}

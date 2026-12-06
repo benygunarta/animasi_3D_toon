@@ -10,6 +10,8 @@ import {
 import { resolveFactory, setSharedToonMaterials, applyInvertedOutlines, setFaunaExpression } from './assets.js';
 import { ExtraFactories } from './assets-extra.js';
 import { buildRuangTamuKerja, setRoomMaterials, getAnimatedLeaves } from './assets-room.js';
+import { buildGubukTua, setGubukMaterials, getGubukAnimated } from './assets-gubuk.js';
+import { buildBukuTua, setBukuMaterials, getBukuAnimated } from './assets-book.js';
 import { CASTS } from './cast.js';
 import { CharacterPose } from './pose.js';
 import { evaluateTrack, activeStepTrack } from './timeline.js';
@@ -377,6 +379,10 @@ export function createSceneController(sceneJsonIn, canvas) {
     let group;
     if (entry.assetId === 'ruang_tamu_kerja') {
       group = buildRuangTamuKerja();
+    } else if (entry.assetId === 'gubuk_tua') {
+      group = buildGubukTua();
+    } else if (entry.assetId === 'buku_tua') {
+      group = buildBukuTua();
     } else {
       const factory = ExtraFactories[entry.assetId] || resolveFactory(entry.assetId, entry.source);
       if (!factory) throw new Error('Asset tidak ditemukan: ' + entry.assetId + (entry.source ? ' (source: ' + entry.source + ')' : ''));
@@ -436,6 +442,119 @@ export function createSceneController(sceneJsonIn, canvas) {
         leafGrp.rotation.z = Math.sin(t * 1.4 + index * 1.7) * 0.025;
         leafGrp.rotation.x = Math.cos(t * 1.1 + index) * 0.018;
       });
+    }
+    if (state.entry.assetId === 'gubuk_tua') {
+      // Animasi set gubuk sebagai fungsi t murni (versi loop asalnya akumulatif per frame):
+      // lentera bergoyang + flicker, daun rumput bergoyang, asap cerobong naik berputar (§11A sumber,
+      // tip cerobong di (-1.02, 3.92, -1.12)), kunang-kunang melayang (§11B sumber).
+      const G = getGubukAnimated();
+      if (G) {
+        G.lanternBodyGroup.rotation.z = Math.sin(t * 1.9) * 0.065;
+        G.lanternBodyGroup.rotation.x = Math.cos(t * 1.45) * 0.04;
+        const flicker = Math.sin(t * 14.0) * 0.16 + Math.cos(t * 23.5) * 0.1 + Math.sin(t * 5.2) * 0.18;
+        G.lanternLight.intensity = Math.max(0.6, 3.4 + flicker);
+        G.lanternGlass.material.emissiveIntensity = 1.8 + flicker * 0.55;
+        for (const item of G.swayingFoliage) {
+          item.mesh.rotation.z = Math.sin(t * 1.6 + item.phase) * item.amp;
+          item.mesh.rotation.x = Math.cos(t * 1.2 + item.phase) * item.amp * 0.7;
+        }
+        for (const sp of G.smokePuffs) {
+          const p = (sp.progress + t * sp.speed) % 1;
+          sp.mesh.position.set(
+            -1.02 + Math.sin(p * 4.5 + sp.wobbleOffset) * 0.22 + p * 0.65,
+            3.92 + p * 2.75,
+            -1.12 + Math.cos(p * 3.8 + sp.wobbleOffset) * 0.18 - p * 0.25,
+          );
+          sp.mesh.scale.setScalar(Math.max(0.05, 0.35 + Math.sin(p * Math.PI) * 1.15));
+          sp.mesh.rotation.y = t * 0.8 + sp.wobbleOffset;
+          sp.mesh.rotation.x = t * 0.5;
+        }
+        const ffPos = G.fireflyGeo.attributes.position.array;
+        for (let fi = 0; fi < G.fireflySeeds.length; fi++) {
+          const s = G.fireflySeeds[fi];
+          ffPos[fi * 3] = s.baseX + Math.sin(t * s.speed + s.phase) * s.radius;
+          ffPos[fi * 3 + 1] = s.baseY + Math.cos(t * s.speed * 0.8 + s.phase) * (s.radius * 0.75);
+          ffPos[fi * 3 + 2] = s.baseZ + Math.sin(t * s.speed * 1.1 + s.phase * 1.5) * s.radius;
+        }
+        G.fireflyGeo.attributes.position.needsUpdate = true;
+      }
+    }
+    if (state.entry.assetId === 'buku_tua') {
+      // Buku berartikulasi sebagai fungsi t murni dari bookTimeline entri objek:
+      // [{time, action:'open'|'close'|'flip'}] — buka/tutup mendekati target secara
+      // eksponensial (rate 5,2 sama seperti loop sumber), balik halaman 1/1,45 dtk dengan
+      // lengkung prosedural dari posisi dasar. Tanpa timeline: buku terbuka statis.
+      const Bk = getBukuAnimated();
+      if (Bk) {
+        const events = (state.entry.bookTimeline?.length ? [...state.entry.bookTimeline] : [{ time: 0, action: 'open' }]).sort((a, b) => a.time - b.time);
+        let prog = 0, target = 0, lastT = 0;
+        const flips = [];
+        for (const ev of events) {
+          if (ev.time > t) break;
+          prog = target + (prog - target) * Math.exp(-5.2 * (ev.time - lastT));
+          lastT = ev.time;
+          if (ev.action === 'open') target = 1;
+          else if (ev.action === 'close') target = 0;
+          else if (ev.action === 'flip') { target = 1; flips.push(ev.time); }
+        }
+        prog = target + (prog - target) * Math.exp(-5.2 * (t - lastT));
+        const openAngle = prog * (Math.PI * 0.96);
+        Bk.frontCoverPivot.rotation.z = openAngle;
+        Bk.upperPagePivot.rotation.z = openAngle;
+        // Perbaikan porting: pivot sampul sumber lebih tinggi dari blok halaman sehingga
+        // sampul yang terbuka mendarat DI ATAS halaman kiri. Turunkan pivot sampul sejiring
+        // membuka agar sampul mendarat di bawah blok halaman (seperti buku asli).
+        Bk.frontCoverPivot.position.y = 0.3825 - prog * 0.2;
+        Bk.claspPivot.rotation.z = Math.min(1.0, prog * 4.0) * 0.75;
+        const FLIP_DUR = 1 / 1.45;
+        const spreadsLen = Bk.pageTextures.length;
+        const completedFlips = flips.filter((ft) => t >= ft + FLIP_DUR).length;
+        const activeIdx = flips.findIndex((ft) => t >= ft && t < ft + FLIP_DUR);
+        const posArr = Bk.flipGeo.attributes.position.array;
+        if (activeIdx >= 0) {
+          const p = Math.min(1.0, (t - flips[activeIdx]) * 1.45);
+          const easeP = p < 0.5 ? 2 * p * p : 1 - Math.pow(-2 * p + 2, 2) / 2;
+          Bk.flipPagePivot.rotation.z = easeP * (Math.PI * 0.96);
+          Bk.flipPagePivot.visible = true;
+          const bendStrength = Math.sin(p * Math.PI) * 0.24;
+          for (let vi = 0; vi < posArr.length; vi += 3) {
+            const normX = Bk.flipBasePos[vi] / (Bk.pageBlockW - 0.03);
+            posArr[vi + 1] = Bk.flipBasePos[vi + 1] + Math.sin(normX * Math.PI) * bendStrength;
+          }
+          Bk.flipGeo.attributes.position.needsUpdate = true;
+          Bk.flipGeo.computeVertexNormals();
+          const startSpread = activeIdx % spreadsLen;
+          Bk.flipMat.map = Bk.pageTextures[startSpread].right;
+          Bk.flipMat.needsUpdate = true;
+          Bk.rightPageMat.map = Bk.pageTextures[(startSpread + 1) % spreadsLen].right;
+          Bk.rightPageMat.needsUpdate = true;
+          Bk.leftPageMat.map = Bk.pageTextures[startSpread].left;
+          Bk.leftPageMat.needsUpdate = true;
+        } else {
+          Bk.flipPagePivot.visible = false;
+          const spread = completedFlips % spreadsLen;
+          Bk.leftPageMat.map = Bk.pageTextures[spread].left;
+          Bk.rightPageMat.map = Bk.pageTextures[spread].right;
+          Bk.leftPageMat.needsUpdate = true;
+          Bk.rightPageMat.needsUpdate = true;
+        }
+        const flicker = Math.sin(t * 15.0) * 0.18 + Math.cos(t * 24.0) * 0.12 + Math.sin(t * 6.0) * 0.15;
+        Bk.candleLight.intensity = Math.max(0.4, 3.8 + flicker);
+        Bk.flameMesh.scale.set(
+          1.0 + Math.sin(t * 18.0) * 0.08,
+          1.0 + Math.cos(t * 14.0) * 0.14,
+          1.0 + Math.sin(t * 18.0) * 0.08,
+        );
+        Bk.flameMesh.rotation.z = Math.sin(t * 9.0) * 0.08;
+        const dPos = Bk.dustGeo.attributes.position.array;
+        for (let di = 0; di < Bk.dustSeeds.length; di++) {
+          const s = Bk.dustSeeds[di];
+          dPos[di * 3] = s.baseX + Math.sin(t * s.speed + s.phase) * s.amp;
+          dPos[di * 3 + 1] = s.baseY + Math.cos(t * s.speed * 0.8 + s.phase) * (s.amp * 0.75);
+          dPos[di * 3 + 2] = s.baseZ + Math.sin(t * s.speed * 1.1 + s.phase) * s.amp;
+        }
+        Bk.dustGeo.attributes.position.needsUpdate = true;
+      }
     }
     if (state.animFn) {
       if (t < state.lastAnimT - 1e-9) { rebuildObject(state); poseObject(state, t); return; }
@@ -572,6 +691,8 @@ export function createSceneController(sceneJsonIn, canvas) {
   geometries = createSharedGeometries();
   setSharedToonMaterials(gradientMap, sharedOutlineMat);
   setRoomMaterials(gradientMap, sharedOutlineMat);
+  setGubukMaterials(gradientMap, sharedOutlineMat);
+  setBukuMaterials(gradientMap, sharedOutlineMat);
 
   const groundMesh = threeScene.getObjectByName('__ground__');
   if (groundMesh) groundMesh.material.gradientMap = gradientMap, groundMesh.material.needsUpdate = true;

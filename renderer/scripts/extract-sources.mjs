@@ -339,3 +339,184 @@ export function getAnimatedLeaves() {
 `;
 writeFileSync(join(srcDir, 'assets-room.js'), roomJs);
 console.log('src/assets-room.js ditulis (' + roomJs.length + ' karakter)');
+
+// ---------- assets-gubuk.js (gubuk tua diorama) ----------
+const gubukText = readFileSync(join(refsDir, 'gubuk_tua_3d_toon_shader.html'), 'utf8');
+const gubukSlice = (startMarker, endMarker, inclusive = true) => {
+  const s = gubukText.indexOf(startMarker);
+  if (s < 0) throw new Error('Penanda gubuk tidak ditemukan: ' + startMarker);
+  const e = gubukText.indexOf(endMarker, s);
+  if (e < 0) throw new Error('Penanda akhir gubuk tidak ditemukan: ' + endMarker);
+  return gubukText.slice(s, inclusive ? e + endMarker.length : e).trim();
+};
+const gubukRng = gubukSlice('function createRNG(seed = 2026)', "const container = document.getElementById('canvas-container');", false)
+  .replace('const rand = createRNG(1337);', 'let rand = createRNG(1337);');
+const gubukGrain = gubukSlice('function createStylizedGrainTexture()', 'const grainMap = createStylizedGrainTexture();')
+  .replace('const grainMap = createStylizedGrainTexture();', 'grainMap = createStylizedGrainTexture();');
+const gubukPalette = gubukSlice('// Color Palette Helpers (Weathered Wood, Rust, Moss, Stone)', '// 4. LIGHTING RIG & ATMOSPHERIC MOODS', false);
+let gubukMain = gubukSlice('// 5. BUILD THE DIORAMA BASE & TERRAIN (Mossy Earth, Rocks, Steps)', 'scene.add(fireflies);');
+gubukMain = gubukMain
+  .replace('scene.add(worldGroup);', 'root.add(worldGroup);')
+  .replace('scene.add(puff);', 'root.add(puff);')
+  .replace('scene.add(fireflies);', 'root.add(fireflies);');
+const gubukJs = `// GENERATED oleh scripts/extract-sources.mjs dari references/gubuk_tua_3d_toon_shader.html.
+// Set tunggal diorama gubuk tua di atas pulau tanah: platform panggung, dinding papan miring
+// dengan pintu ajar & jendela rusak, atap seng patchwork, lentera minyak (PointLight), tempayan,
+// pagar, pohon bengkok, asap cerobong, dan kunang-kunang — builder disalin apa adanya;
+// helper material diadaptasi ke sistem bersama skill (gradientMap 3-langkah + outlineMat controller).
+// Mode mood sore/malam/pagi dan orbit kamera file sumber tidak ikut — suasana adegan lewat rig
+// lighting controller; animasi lentera/asap/kunang diterapkan ulang sebagai fungsi t murni di controller.
+import * as THREE from 'three';
+
+let sharedGradientMap = null;
+let sharedOutlineMat = null;
+let grainMap = null;
+let gubukRefs = null;
+const lanternLight = new THREE.PointLight(0xff922b, 3.4, 7.5, 1.6);
+
+export function setGubukMaterials(gradientMap, outlineMat) {
+  sharedGradientMap = gradientMap;
+  sharedOutlineMat = outlineMat;
+  if (!grainMap) grainMap = createStylizedGrainTexture();
+}
+
+function createToonMesh(geometry, colorHex, options = {}) {
+  const {
+    useGrain = false,
+    emissive = 0x000000,
+    emissiveIntensity = 0,
+    castShadow = true,
+    receiveShadow = true,
+    transparent = false,
+    opacity = 1.0,
+    side = THREE.FrontSide,
+  } = options;
+  const mesh = new THREE.Mesh(geometry, new THREE.MeshToonMaterial({
+    color: colorHex,
+    gradientMap: sharedGradientMap,
+    map: useGrain ? grainMap : null,
+    emissive,
+    emissiveIntensity,
+    transparent,
+    opacity,
+    side,
+  }));
+  mesh.castShadow = castShadow;
+  mesh.receiveShadow = receiveShadow;
+  return mesh;
+}
+
+${gubukRng}
+
+${gubukGrain}
+
+${gubukPalette}
+
+export function buildGubukTua() {
+  rand = createRNG(1337);
+  const root = new THREE.Group();
+
+${gubukMain}
+
+  gubukRefs = { lanternBodyGroup, lanternGlass: lGlass, lanternLight, swayingFoliage, smokePuffs, fireflySeeds, fireflyGeo, fireflyMat };
+  return root;
+}
+
+export function getGubukAnimated() {
+  return gubukRefs;
+}
+`;
+writeFileSync(join(srcDir, 'assets-gubuk.js'), gubukJs);
+console.log('src/assets-gubuk.js ditulis (' + gubukJs.length + ' karakter)');
+
+// ---------- assets-book.js (buku tua antik di atas meja pedestal) ----------
+const bookText = readFileSync(join(refsDir, 'buku_tua_antik_3d_toon_shader.html'), 'utf8');
+const bookSlice = (startMarker, endMarker, inclusive = true) => {
+  const s = bookText.indexOf(startMarker);
+  if (s < 0) throw new Error('Penanda buku tidak ditemukan: ' + startMarker);
+  const e = bookText.indexOf(endMarker, s);
+  if (e < 0) throw new Error('Penanda akhir buku tidak ditemukan: ' + endMarker);
+  return bookText.slice(s, inclusive ? e + endMarker.length : e).trim();
+};
+const bookRng = bookSlice('function createRNG(seed = 4096)', "const container = document.getElementById('canvas-container');", false)
+  .replace('const rand = createRNG(777);', 'let rand = createRNG(777);');
+const bookTextures = bookSlice('function createLeatherTexture()', '// 4. STYLIZED TOON MATERIAL & INK OUTLINE FACTORY', false);
+let bookMain = bookSlice('// 6. WOODEN DESK PEDESTAL & SUPPORTING STUDY PROPS (INKWELL, QUILL, CANDLE)', 'scene.add(dustParticles);');
+bookMain = bookMain
+  .replace('scene.add(worldGroup);', 'root.add(worldGroup);')
+  .replace('scene.add(dustParticles);', 'root.add(dustParticles);');
+bookMain = bookMain
+  .replace(/const btnToggleBook = document\.getElementById\('btn-toggle-book'\);\n    const bookActionLabel = document\.getElementById\('book-action-label'\);\n    const btnFlipPage = document\.getElementById\('btn-flip-page'\);\n    const pageIndicator = document\.getElementById\('page-indicator'\);/, '// (DOM HUD buku dibuang dalam porting renderer — interaksi via bookTimeline di controller)')
+  .replace(/function updateBookUI\(\) \{[\s\S]*?\n    \}/, 'function updateBookUI() {}')
+  .replace("btnToggleBook.addEventListener('click', toggleBookOpen);\n    btnFlipPage.addEventListener('click', triggerPageFlip);", '');
+{
+  const rayStart = bookMain.indexOf('// Raycaster to allow clicking');
+  const rayEnd = bookMain.indexOf('// =========================================================================\n    // 9. FLOATING GOLDEN DUST MOTES');
+  if (rayStart < 0 || rayEnd < 0 || rayEnd <= rayStart) throw new Error('Blok raycaster buku tidak ditemukan');
+  bookMain = bookMain.slice(0, rayStart) + bookMain.slice(rayEnd);
+}
+const bookJs = `// GENERATED oleh scripts/extract-sources.mjs dari references/buku_tua_antik_3d_toon_shader.html.
+// Buku tua antik berartikulasi di atas meja pedestal (+ lilin, tinta bulu, dust motes):
+// sampul depan berengsel, blok halaman, halaman membalik dengan lengkung prosedural,
+// dan tekstur perkamen kanvas (3 desain spread) disalin apa adanya; helper material
+// diadaptasi ke sistem bersama skill. Interaksi HUD/klik file sumber dibuang —
+// buka/tutup/balik halaman dikendalikan controller lewat field bookTimeline pada entri objek
+// (animasi deterministik sebagai fungsi t). Mode mood file sumber tidak ikut (rig controller).
+import * as THREE from 'three';
+
+let sharedGradientMap = null;
+let sharedOutlineMat = null;
+let toonGradientMap = null;
+let bookRefs = null;
+const candleLight = new THREE.PointLight(0xff9429, 3.8, 8.5, 1.5);
+
+export function setBukuMaterials(gradientMap, outlineMat) {
+  sharedGradientMap = gradientMap;
+  toonGradientMap = gradientMap;
+  sharedOutlineMat = outlineMat;
+}
+
+function createToonMesh(geometry, colorHex, options = {}) {
+  const {
+    map = null,
+    emissive = 0x000000,
+    emissiveIntensity = 0,
+    castShadow = true,
+    receiveShadow = true,
+    side = THREE.FrontSide,
+  } = options;
+  const mesh = new THREE.Mesh(geometry, new THREE.MeshToonMaterial({
+    color: colorHex,
+    gradientMap: sharedGradientMap,
+    map,
+    emissive,
+    emissiveIntensity,
+    side,
+  }));
+  mesh.castShadow = castShadow;
+  mesh.receiveShadow = receiveShadow;
+  return mesh;
+}
+
+${bookRng}
+
+${bookTextures}
+
+export function buildBukuTua() {
+  rand = createRNG(777);
+  const root = new THREE.Group();
+  candleLight.position.set(-1.65, 1.15, -1.05);
+  root.add(candleLight);
+
+${bookMain}
+
+  bookRefs = { frontCoverPivot, upperPagePivot, claspPivot, flipPagePivot, flipGeo, flipBasePos, pageBlockW, rightPageMat, leftPageMat, flipMat, pageTextures, flameMesh, candleLight, dustSeeds, dustGeo, dustMat };
+  return root;
+}
+
+export function getBukuAnimated() {
+  return bookRefs;
+}
+`;
+writeFileSync(join(srcDir, 'assets-book.js'), bookJs);
+console.log('src/assets-book.js ditulis (' + bookJs.length + ' karakter)');

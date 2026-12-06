@@ -40,7 +40,9 @@ renderer/
 │   ├── sample-sumur-diam.json   # contoh anti-reveal: satu shot diam di sumur, sumber suara di luar frame (§13)
 │   ├── sample-run.json          # contoh walk→run: kecepatan lintasan disamakan ke langkah (2,23→4,95 m/s), kamera mengikuti (§14)
 │   ├── sample-sebut.json        # contoh cue narasi: disebut tampil (onScreen) vs disebut off-screen disengaja (§15)
-│   └── sample-kaki.json         # contoh pilihan framing: full-body → shoot kaki, keduanya bertag & terverifikasi (§17)
+│   ├── sample-kaki.json         # contoh pilihan framing: full-body → shoot kaki, keduanya bertag & terverifikasi (§17)
+│   ├── sample-gubuk.json        # contoh set gubuk_tua: Kyai menyapa di depan tangga (lokasi gubuk-pemujaan)
+│   └── sample-buku.json         # contoh buku_tua: tertutup → terbuka → halaman membalik via bookTimeline
 │   └── sample-fauna.json        # contoh fauna: singa/jerapah/merak/penguin (source fauna) + orbit
 ├── scripts/
 │   ├── extract-sources.mjs      # generate src/character.js & src/assets.js dari file kanonis skill
@@ -55,6 +57,8 @@ renderer/
     ├── cameras/                 # satu file per sudut kamera (10 sudut) + index.js registry; scene menyebut namanya di "shots"
     ├── locations/               # satu file per tempat latar (kelas, sabana, kuburan, ruang-tamu, ruang-kerja, warkop, rumah-senja) + registry; scene menyebutnya lewat "location"
     ├── assets-room.js           # GENERATED: set ruang tamu-kerja minimalis (builder diekstrak dari file sumbernya)
+    ├── assets-gubuk.js          # GENERATED: set gubuk tua diorama (builder diekstrak dari file sumbernya)
+    ├── assets-book.js           # GENERATED: buku tua antik berartikulasi (builder diekstrak dari file sumbernya)
     ├── pose.js                  # mesin pose 14 mode (simulasi langkah tetap 1/60s)
     └── timeline.js              # evaluateTrack smoothStep + track langkah animasi/ekspresi
 ```
