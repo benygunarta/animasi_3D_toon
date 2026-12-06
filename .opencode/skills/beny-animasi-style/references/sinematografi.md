@@ -339,3 +339,22 @@ Aturan pakai follow:
 - **Mengikuti pengendara kendaraan:** `follow.character` menunjuk karakter bermount (§10.2) — kamera ikut posenya per frame, sama persis dengan mengikuti pejalan kaki. Untuk dua pengendara, ikuti satu (biasanya pengemudi) dan biarkan penumpang di posisi relatif alaminya.
 - **Batasnya jujur:** follow menempel pada origin karakter (titik kaki); tidak ada smoothing inersial selain `lag`, dan tidak ada colission avoidance — offset yang menabrak properti adalah kesalahan staging yang harus dicegah dari stills (§10.3), bukan disembunyikan renderer.
 - **Validator mencerminkan follow yang sama** saat memproyeksikan framing dan cue narasi (§15): follow yang menunjuk karakter tidak ada ditandai. Scene bukti: `scenes/sample-run.json` kini memakai `follow` (sebelumnya keyframe kamera manual yang hasilnya identik).
+
+## 17. Memilih shoot kaki vs shoot seluruh badan
+
+Pilihannya bukan soal selera, melainkan **informasi apa yang harus dibaca penonton pada beat itu** — kaki hanya membawa langkah/kontak tanah, seluruh badan membawa emosi + aksi sekaligus:
+
+| Kebutuhan beat | Pilihan | Alasan |
+|---|---|---|
+| Jejak di tanah, langkah ragu di ambang pintu, menginjak lumpur/air, sepatu kotor/baru, kaki berhenti mendadak | **Shoot kaki** (CU kaki sejajar lutut ke bawah; `framing: "feet"`) | Detailnya hanya terbaca dari dekat; seluruh badan akan membuatnya hilang |
+| Lari/kejar, jatuh, masuk–keluar ruangan, reveal kostum/postur, bahasa tubuh utuh | **Shoot seluruh badan** (`framing: "full-body"`, MWS/wide) | Emosi dan gerakan harus terbaca bersama wajah; kaki saja kehilangan konteksnya |
+| Dialog, ekspresi, reaksi | Medium/close-up atas (§9) — kaki tidak perlu | Wajah adalah informasinya; potong di pinggang ke atas adalah pilihan sah, bukan kesalahan |
+| Reveal bertahap (datangnya seseorang, ancaman mendekat) | Kaki dulu → **cut/tilt naik** ke seluruh badan/wajah | Urutan show-then-react (§9): penonton membaca langkahnya dulu, baru orangnya |
+| Kontak kaki menjejak saat berlari/berjalan | Kaki boleh dominan sesaat di fase langkah ekstrem, dari still profil (§14) | Di sini shoot kaki adalah alat verifikasi kontak, bukan shot utama |
+
+Kesalahan yang dicegah:
+- Shoot kaki untuk dialog — wajah hilang, penonton kehilangan pembicara.
+- Seluruh badan untuk detail kecil (jejak babi, sobekan sepatu) — detailnya tidak terbaca di 9:16.
+- Kaki terpotong tak disengaja di tengah medium shot yang seharusnya utuh — terlihat seperti kesalahan framing, bukan keputusan.
+
+**Tag framing eksplisit (opsional, dianjurkan untuk shot kunci):** shot boleh memuat `"framing": "full-body" | "feet"` dan `"subject": <castId|indeks>` (default karakter pertama). Validator kemudian memeriksa pada tengah shot: `full-body` → kepala dan kaki subjek harus sama-sama di dalam frame; `feet` → kaki subjek harus di dalam frame. Tanpa tag, perilaku lama tetap berlaku (hanya kepala terpotong dan pembicara di luar frame yang diperiksa). Scene bukti: `scenes/sample-kaki.json` — shot 1 `full-body` mengikuti karakter berjalan, cut ke shot 2 `feet` mengikuti langkahnya dari dekat.

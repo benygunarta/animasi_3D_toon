@@ -21,7 +21,7 @@ const files = args.length > 0 ? args : [
   'scenes/sample.json', 'scenes/sample-sit.json', 'scenes/sample-fauna.json',
   'scenes/sample-warkop.json', 'scenes/pesugihan-3d.json', 'scenes/sample-ride.json',
   'scenes/sample-flashback.json', 'scenes/sample-sumur-diam.json', 'scenes/sample-run.json',
-  'scenes/sample-sebut.json',
+  'scenes/sample-sebut.json', 'scenes/sample-kaki.json',
 ];
 
 const BACKDROPS = new Set(['day', 'sunset', 'night', 'mist', 'greenscreen']);
@@ -312,7 +312,7 @@ for (const file of files) {
 
   // Framing visual: proyeksikan kepala karakter ke frame kamera pada sampel tiap shot.
   // Pembicara/pelaku (talk/eat/fight/cry) harus di dalam frame; kepala tidak boleh terpotong di tengah shot.
-  const frameShots = shots.length ? shots : (scene.cameraKeyframes ? [{ time: 0, end: scene.duration || 8, cameraKeyframes: scene.cameraKeyframes, follow: scene.follow }] : []);
+  const frameShots = shots.length ? shots : (scene.cameraKeyframes ? [{ time: 0, end: scene.duration || 8, cameraKeyframes: scene.cameraKeyframes, follow: scene.follow, framing: scene.framing, subject: scene.subject }] : []);
   const aspect = (scene.width || 1080) / (scene.height || 1920);
   const heightOf = (c) => {
     const p = proportionsOf(c);
@@ -378,6 +378,22 @@ for (const file of files) {
         const headC = new THREE.Vector3(pose.pos[0], pose.pos[1] + h * (seated ? 0.94 : 0.82), pose.pos[2]).project(cam);
         const headT = new THREE.Vector3(pose.pos[0], pose.pos[1] + h, pose.pos[2]).project(cam);
         if (isMid && Math.abs(headC.x) <= 1.1 && Math.abs(headC.y) <= 1.1 && headT.y > 1.02) warnings.push(`t=${t.toFixed(1)}s: kepala ${label} terpotong di tengah shot`);
+        // Tag framing eksplisit (sinematografi §17): shot.framing = "full-body" | "feet"
+        // (+ shot.subject = castId/indeks subjek; default karakter pertama).
+        if (isMid && shot.framing) {
+          const isSubject = shot.subject === undefined
+            ? chars.indexOf(c) === 0
+            : (typeof shot.subject === 'number' ? chars.indexOf(c) === shot.subject : c.castId === shot.subject);
+          if (isSubject) {
+            const footP = new THREE.Vector3(pose.pos[0], pose.pos[1] + 0.05, pose.pos[2]).project(cam);
+            if (shot.framing === 'full-body' && (headT.y > 1.02 || footP.y < -1.02)) {
+              warnings.push(`t=${t.toFixed(1)}s: framing full-body tapi ${label} tidak utuh di frame (kepala/kaki keluar) — mundurkan kamera atau ganti tag framing`);
+            }
+            if (shot.framing === 'feet' && (Math.abs(footP.x) > 1.05 || Math.abs(footP.y) > 1.05 || footP.z > 1)) {
+              warnings.push(`t=${t.toFixed(1)}s: framing feet tapi kaki ${label} di luar frame — dekatkan/ikuti kamera ke kaki atau ganti tag`);
+            }
+          }
+        }
         if (['talk', 'eat', 'fight', 'cry', 'ride_talk', 'run'].includes(anim) && (Math.abs(headC.x) > 1.12 || Math.abs(headC.y) > 1.12 || headC.z > 1)) {
           warnings.push(`t=${t.toFixed(1)}s: ${label} sedang ${anim} tapi di luar frame`);
         }

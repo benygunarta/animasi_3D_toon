@@ -1,0 +1,46 @@
+{
+  "version": "1.0-ext",
+  "width": 1080, "height": 1920, "fps": 30, "duration": 6,
+  "background": { "preset": "#bfe3f5", "fogDensity": 0.005 },
+  "ground": { "color": "#8a6f4d", "radius": 30 },
+  "renderer": { "toneMapping": "aces", "exposure": 1.05, "outlineThickness": 0.032 },
+  "lighting": "day_soft",
+  "objects": [
+    { "assetId": "pohon_rindang", "source": "studio", "color": "#14532d", "accentColor": "#16a34a", "keyframes": [{ "time": 0, "pos": [-3, 0, -6], "rot": [0, 0.6, 0], "scale": [1, 1, 1] }] },
+    { "assetId": "pohon_rindang", "source": "studio", "color": "#166534", "accentColor": "#22c55e", "keyframes": [{ "time": 0, "pos": [5, 0, -7], "rot": [0, 1.4, 0], "scale": [1.1, 1.1, 1.1] }] },
+    { "assetId": "semak_batu", "source": "studio", "color": "#4d7c0f", "accentColor": "#a16207", "keyframes": [{ "time": 0, "pos": [0, 0, -3], "rot": [0, 0.9, 0], "scale": [0.9, 0.9, 0.9] }] }
+  ],
+  "characters": [
+    {
+      "config": { "gender": "laki", "age": "dewasa", "bodyType": "kurus", "skinColor": "#e0ac69", "hairColor": "#27272a", "hairStyle": "auto", "expression": "suspicious", "shirtColor": "#dc2626", "pantsColor": "#1e3a8a", "shoeColor": "#f8fafc", "hasGlasses": false, "hasCane": false },
+      "keyframes": [
+        { "time": 0, "pos": [-6, 0, 0], "rot": [0, 1.5708, 0], "scale": [1, 1, 1] },
+        { "time": 3, "pos": [0.69, 0, 0], "rot": [0, 1.5708, 0], "scale": [1, 1, 1] },
+        { "time": 6, "pos": [7.38, 0, 0], "rot": [0, 1.5708, 0], "scale": [1, 1, 1] }
+      ],
+      "tracks": [
+        { "time": 0, "animation": "walk", "expression": "suspicious" }
+      ]
+    }
+  ],
+  "shots": [
+    {
+      "time": 0, "end": 3, "preset": "push_in", "transition": "cut",
+      "framing": "full-body",
+      "follow": { "character": 0 },
+      "cameraKeyframes": [
+        { "time": 0, "pos": [1.4, 1.9, 6.6], "target": [0, 1.5, 0], "fov": 45 },
+        { "time": 3, "pos": [1.4, 1.9, 6.0], "target": [0, 1.5, 0], "fov": 45 }
+      ]
+    },
+    {
+      "time": 3, "end": 6, "preset": "push_in", "transition": "cut",
+      "framing": "feet",
+      "follow": { "character": 0 },
+      "cameraKeyframes": [
+        { "time": 3, "pos": [1.1, 0.8, 3.1], "target": [0, 0.45, 0], "fov": 45 },
+        { "time": 6, "pos": [1.1, 0.8, 2.8], "target": [0, 0.45, 0], "fov": 45 }
+      ]
+    }
+  ]
+}
