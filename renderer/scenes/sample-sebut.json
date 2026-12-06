@@ -1,0 +1,44 @@
+{
+  "version": "1.0-ext",
+  "width": 1080, "height": 1920, "fps": 30, "duration": 5,
+  "background": { "preset": "#d7dee8", "fogDensity": 0.006 },
+  "ground": { "color": "#16a34a", "radius": 30 },
+  "renderer": { "toneMapping": "aces", "exposure": 1.08, "outlineThickness": 0.032 },
+  "narrationCues": [
+    { "t": 0.5, "character": "dito", "onScreen": true, "text": "Dito sudah menunggu sejak pagi." },
+    { "t": 3, "character": "maya", "onScreen": false, "text": "Kata Maya pelan dari samping — ia sudah established di shot 1, jadi boleh off-screen di close-up Dito." }
+  ],
+  "characters": [
+    {
+      "castId": "dito",
+      "keyframes": [{ "time": 0, "pos": [-1.1, 0.2, 0], "rot": [0, 1.5708, 0], "scale": [1, 1, 1] }],
+      "tracks": [
+        { "time": 0, "animation": "talk", "expression": "happy" },
+        { "time": 2.5, "animation": "idle", "expression": "surprised" }
+      ]
+    },
+    {
+      "castId": "maya",
+      "keyframes": [{ "time": 0, "pos": [1.1, 0.2, 0], "rot": [0, -1.5708, 0], "scale": [1, 1, 1] }],
+      "tracks": [
+        { "time": 0, "animation": "idle", "expression": "happy" }
+      ]
+    }
+  ],
+  "shots": [
+    {
+      "time": 0, "end": 2.5, "preset": "push_in", "transition": "cut",
+      "cameraKeyframes": [
+        { "time": 0, "pos": [0, 1.7, 7.6], "target": [0, 1.5, 0], "fov": 45 },
+        { "time": 2.5, "pos": [0, 1.65, 6.8], "target": [0, 1.5, 0], "fov": 45 }
+      ]
+    },
+    {
+      "time": 2.5, "end": 5, "preset": "push_in", "transition": "cut",
+      "cameraKeyframes": [
+        { "time": 2.5, "pos": [0.7, 1.8, 3.0], "target": [-1.1, 1.75, 0], "fov": 42 },
+        { "time": 5, "pos": [0.5, 1.75, 2.6], "target": [-1.1, 1.75, 0], "fov": 42 }
+      ]
+    }
+  ]
+}

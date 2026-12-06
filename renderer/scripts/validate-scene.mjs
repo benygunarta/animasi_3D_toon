@@ -21,6 +21,7 @@ const files = args.length > 0 ? args : [
   'scenes/sample.json', 'scenes/sample-sit.json', 'scenes/sample-fauna.json',
   'scenes/sample-warkop.json', 'scenes/pesugihan-3d.json', 'scenes/sample-ride.json',
   'scenes/sample-flashback.json', 'scenes/sample-sumur-diam.json', 'scenes/sample-run.json',
+  'scenes/sample-sebut.json',
 ];
 
 const BACKDROPS = new Set(['day', 'sunset', 'night', 'mist', 'greenscreen']);
@@ -356,6 +357,50 @@ for (const file of files) {
         if (['talk', 'eat', 'fight', 'cry', 'ride_talk', 'run'].includes(anim) && (Math.abs(headC.x) > 1.12 || Math.abs(headC.y) > 1.12 || headC.z > 1)) {
           warnings.push(`t=${t.toFixed(1)}s: ${label} sedang ${anim} tapi di luar frame`);
         }
+      }
+    }
+  }
+
+  // Cue narasi: penyebutan karakter di narasi tidak otomatis berarti tampil di frame.
+  // Scene boleh mendeklarasikan narrationCues: [{t, character, onScreen, text?}]
+  // onScreen:true  -> karakter wajib di dalam frame pada t itu.
+  // onScreen:false -> off-screen yang disengaja (sudah established / ditahan / masa lalu).
+  // tanpa onScreen -> keputusan belum dibuat, ditandai. (sinematografi.md §15)
+  if (Array.isArray(scene.narrationCues)) {
+    const sortedShots = [...shots].sort((a, b) => a.time - b.time);
+    const camAt = (t) => {
+      if (sortedShots.length) {
+        let shot = sortedShots[0];
+        for (const s of sortedShots) { if (t >= s.time) shot = s; else break; }
+        const st = evaluateTrack(shot.cameraKeyframes, t);
+        return { st, fov: st?.fov ?? (st?.lens ? LENS_FOV[st.lens] : undefined) ?? shot.fov ?? (shot.lens ? LENS_FOV[shot.lens] : 45) };
+      }
+      const st = evaluateTrack(scene.cameraKeyframes, t);
+      return { st, fov: st?.fov ?? (st?.lens ? LENS_FOV[st.lens] : 45) };
+    };
+    for (const cue of scene.narrationCues) {
+      if (typeof cue?.t !== 'number') { warnings.push('cue narasi tanpa field t'); continue; }
+      if (!cue.character) continue;
+      const c = chars.find((x) => x.castId === cue.character || x.config?.name === cue.character);
+      if (!c) { warnings.push(`cue t=${cue.t}s: narasi menyebut "${cue.character}" tapi karakter itu tidak ada di scene.characters`); continue; }
+      if (cue.onScreen === undefined) {
+        warnings.push(`cue t=${cue.t}s: penyebutan ${cue.character} belum diputuskan onScreen true/false (sinematografi §15)`);
+        continue;
+      }
+      if (!cue.onScreen) continue; // off-screen disengaja: bukan kesalahan
+      const { st, fov } = camAt(cue.t);
+      if (!st?.pos) continue;
+      const cam = new THREE.PerspectiveCamera(fov, aspect, 0.1, 300);
+      cam.position.set(...st.pos);
+      cam.lookAt(...(st.target || [0, 1.3, 0]));
+      cam.updateMatrixWorld();
+      const anim = animAt(c, cue.t);
+      const seated = SEATED_ANIMS.has(anim);
+      const h = seated ? seatedTopOf(c) : heightOf(c);
+      const pose = poseAt(c, cue.t);
+      const headC = new THREE.Vector3(pose.pos[0], pose.pos[1] + h * (seated ? 0.94 : 0.82), pose.pos[2]).project(cam);
+      if (Math.abs(headC.x) > 1.12 || Math.abs(headC.y) > 1.12 || headC.z > 1) {
+        warnings.push(`cue t=${cue.t}s: narasi menyebut ${cue.character} (onScreen) tapi karakter di luar frame — tampilkan sekarang atau tandai off-screen disengaja`);
       }
     }
   }

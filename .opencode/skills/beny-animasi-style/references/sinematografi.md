@@ -308,3 +308,16 @@ Validator menandai segmen `walk`/`run` yang rasio kecepatan lintasan rata-ratany
 - **Bicara saat bergerak:** pose `talk` berkaki diam — bergerak > 1 m/s sambil `talk` = selip (validator menandai). Pilihan yang sah: berhenti dulu (cut on action saat berhenti) baru bicara, atau dialog sebagai narasi voiceover menimpa gambar berlari. Aturan yang sama untuk `eat`/`fight` berpindah tempat.
 
 Scene bukti: `scenes/sample-run.json` — segmen walk 2,23 m/s lalu run 4,95 m/s dengan kamera mengikuti pada batas segmen yang sama; validator PASS dan stills fase langkah ekstrem menunjukkan kaki depan menjejak, ayunan penuh, dan badan condong.
+
+## 15. Penyebutan narasi vs kehadiran visual karakter
+
+**Narasi menyebut nama karakter tidak otomatis berarti karakter itu harus muncul di kamera.** Penyebutan (audio) dan kehadiran (visual) adalah dua keputusan terpisah yang diambil dari fungsi beat-nya (§9):
+
+- **Penyebutan pertama karakter penting/baru wajib sambil tampil.** Apabila penonton belum pernah melihat orangnya, penyebutan pertama harus disertai kemunculan visualnya dalam beat yang sama (atau tepat sesudahnya, lihat show/name di bawah) — nama yang diulang-ulang tanpa wajah hanya membingungkan.
+- **Karakter yang sudah established boleh disebut saat kamera di tempat lain.** Voiceover menjembatani perpindahan shot/waktu; wajahnya tidak perlu muncul tiap namanya disebut. Inilah yang membuat narasi mengalir: kamera boleh menahan pendengar, meja, atau jejak babi sementara nama disebut.
+- **Karakter yang sedang ditahan (misteri/ancaman/legenda) sengaja tidak ditampilkan** — penyebutan tanpa wajah adalah bahan anti-reveal (§13). Syaratnya: beri jangkar visual lain (reaksi pendengar, objek miliknya, eyeline ke arah yang disebut), supaya penyebutan tidak menggantung kosong.
+- **Orang yang tidak sedang ada di tempat** (masa lalu, orang yang pergi, nama di surat): filmkan pendengar/reaksinya atau objeknya — jangan memaksa orangnya datang hanya karena disebut. Masa lalu mengikuti jalur flashback (§12), dan tidak semua ingatan perlu difilmkan penuh.
+- **Potong ke wajah tiap nama disebut adalah kesalahan ritme**: satu ide per shot (§9) tetap berlaku; kehadiran visual butuh fungsi shot (konteks/dialog/reaksi/reveal), bukan sekadar cocok-nama.
+- **Urutan tampil vs sebut:** perkenalan biasa — tampilkan dulu, narasi mengonfirmasi nama. Reveal — sebut dulu lewat suara (J-cut, §9/§13), baru tampilkan; reaksinya setelahnya.
+
+**Data cue (opsional, dianjurkan untuk adegan bernarasi padat):** scene boleh memuat `narrationCues: [{ "t": 12.5, "character": "bayu", "onScreen": true, "text": "…" }]`. Validator memeriksa: `onScreen: true` → karakter itu wajib terproyeksi di dalam frame pada `t` tersebut; `onScreen: false` → off-screen yang disengaja, tidak ditandai; cue menyebut karakter tanpa field `onScreen`, atau menyebut karakter yang tidak ada di `scene.characters` → ditandai. Scene lama tanpa field ini tidak berubah perilakunya. Scene bukti: `scenes/sample-sebut.json` — Dito disebut sambil tampil di two-shot, lalu Maya (sudah established) disebut off-screen saat kamera menahan close-up Dito.
