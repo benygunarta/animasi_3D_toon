@@ -223,3 +223,34 @@ Aturan pakai:
 | Bodi kendaraan menutupi sambungan | kontak pinggul–jok, kaki di pijakan | Shot samping/tiga-perempat dari sisi fairing yang menutupi pertemuan pinggul-jok dan kaki; hindari sudut sangat rendah dari bawah dan top-down ke kabin | Dari atas, kabin padat dan kepala yang menumpuk tetap terlihat — sudut itu dilarang untuk adegan berkendara dialog |
 
 3. **Protokol verifikasi per shot:** stills di awal, tengah, dan akhir tiap shot (bukan hanya tengah), plus satu still dari sudut ekstrem rentang gerak kamera. Periksa daftar ini pada tiap still: kontak kaki/jok, tepi lantai & dinding, atap/kaca kendaraan, tangan ke props/stang, dan apakah ada objek yang hilang dari frame di tengah shot. Validator menjaga jarak dialog, mount, dan posisi jok secara angka; daftar periksa still menjaga sisanya.
+
+## 11. Cakupan narasi EP01 — beat yang belum terdata / butuh teknik baru
+
+Analisis naskah narasi EP01 (*Dusun Senja*) terhadap skill ini. Status: ✅ teknik + data sudah ada · 🟡 teknik ada, data belum (cast/asset) · ❌ teknik sinematografi **belum terdata** di skill — butuh aturan baru sebelum dipakai · 🚫 tidak bisa difilmkan literal (hanya bisa diterjemahkan).
+
+| Beat narasi | Status | Keterangan |
+|---|---|---|
+| Motor berhenti di jalan tanah, kabut pagi, rumah kecil | ✅ / 🟡 | Establishing + `mist` (§6), lokasi `dusun-jalan` dan `mount` sudah ada. Belum terdata: **transisi turun dari motor** (ride → berdiri di samping motor; tidak ada animasi dismount, harus cut on action — aturannya belum tertulis) |
+| "Kota terasa jauh" | 🚫 → 🟡 | Perasaan, bukan gambar. Terjemahan visualnya (subjek kecil, ruang kosong dominan, extreme wide §1) ada bahannya, tetapi aturan "rasa jauh/terisolasi" belum tertulis eksplisit |
+| "Suara paling keras bukan mesin, bukan angin — seperti memanggil dari jauh" | ❌ + 🚫 | Teknik **suara tanpa sumber terlihat** (ancaman off-screen: kamera menahan wajah pendengar, sumber tidak pernah diperlihatkan) dan beat **hening** (hold tanpa cut) belum terdata. Panggilan itu sendiri murni audio — di luar sinematografi visual |
+| Ibu Sari menunggu tanpa senyum; dialog "aku akhirnya datang / aku pulang karena kalian…" | ✅ / 🟡 | Medium bergantian + jarak §10.1 sudah cukup. Data belum: **Yuda & Bayu belum masuk cast bible** (EP01 kini memakai config generik tanpa castId) |
+| Catatan hutang menumpuk; tidak langsung disentuh, melihat ekspresi Ibu dulu | ✅ / 🟡 | Urutan tatap-reaksi vs sentuh sudah diatur §9 (show-then-react). Belum ada factory khusus **tumpukan kertas catatan / surat** di katalog |
+| "Sejak surat bapak datang" | 🟡 | Prop surat belum terdaftar (sama dengan catatan hutang) |
+| Rumah tua di belakang terasa lebih gelap | 🟡 | Interior `rumah-senja` + plafon/lampu sudah ada sebagai aset project-local, belum dipromosikan ke katalog skill. Lapisan latar lebih gelap sebagian terdata (§6 kedalaman tanpa DOF) |
+| Tanda goresan lama seperti tanda silang tidak jelas di sudut | ❌ / 🟡 | Belum ada factory **goresan dinding**; dan efek "tidak jelas" (fokus lunak) tidak bisa dibuat — renderer tanpa DOF (§6). Teknik penggantinya (insert dekat + tanda dibuat samar warnanya) belum terdata |
+| **Flashback**: kecil dulu, Nenek Rukiyah menggenggam tangan, menatap lampu kamar, memperingatkan soal sumur | ❌❌ | **Grammar flashback belum terdata sama sekali**: transisi memori tanpa dissolve (renderer tidak punya dissolve, §3), bahasa visual masa lalu (perubahan rig cahaya), **kontak tangan antar-karakter** (genggam tangan presisi — §10 baru mengatur jarak badan), dan **Yuda versi anak + Nenek Rukiyah belum terdata** sebagai cast |
+| Tertawa kecil, lalu Bayu menatap keluar, bergumam "kalau ada cara—" dan ditepis | ✅ / ❌ | Reaksi + look room keluar frame sudah ada. Belum terdata: **dialog terpotong/interupsi** (kalimat tidak selesai lalu dipatahkan lawan bicara) — §9 saat ini justru melarang potong di tengah kata tanpa pengecualian interupsi |
+| Warga di tepi gang menyebut Pesugihan Babi & Sumur Jago; "ada yang ditumbal"; yang lain menoleh cepat | 🟡 / ❌ | Lokasi `gang-malam` sudah ada. Belum terdata: **figur ekstra warga tanpa nama** (jumlah, variasi config, blocking dengar-mendengar non-dialog). Gerakan menoleh cepat sebagai beat penolakan belum punya aturan/rig yang dijamin (head yaw pose terbatas) |
+| "Kalimatnya menggantung. Aku tidak membiarkannya selesai." | ❌ | Keputusan edit **hard cut pada kalimat yang belum selesai** (menahan di wajah pendengar, bukan pembicara) belum terdata — kebalikan aturan durasi §9 |
+| Jejak babi di tanah — "bukan jejak saya, bukan jejak siang tadi" | 🟡 / ❌ | Aset `sumur_jago` + `jejak_babi` sudah dibuat project-local (`assets-extra.js`), tetapi **belum masuk katalog skill**. Teknik **insert jejak dan kamera menelusuri garis jejak** belum terdata; begitu juga aturan **kontinuitas properti antar-waktu** (jejak hanya ada di malam) |
+| Suara pelan dari dalam sumur memanggil nama; SFX sumur; hening; "Yuda…" adalah edit suara narator | 🚫 + ❌ | Panggilan & hening = audio, bukan visual; catatan "Yuda… dari edit" adalah keputusan postproduction audio di luar cakupan skill ini. Sisi visualnya belum terdata: **anti-reveal** (bibir sumur/lubang gelap ditahan tanpa pernah mengintip ke dalam) dan pengecualian POV mengintip sumur dari atas (bertabrakan dengan larangan top-down §10.3) |
+| Perasaan & niat tak terucapkan ("seolah tidak mau mendengar terlalu lama", ingatan, firasat) | 🚫 / ❌ | Niat batin tidak bisa difilmkan literal — hanya lewat reaksi tubuh. **POV subjektif penuh** (kamera = mata Yuda + eyeline match) belum terdata; skill baru punya over-shoulder (§2), bukan POV |
+
+**Daftar teknik yang perlu ditulis sebagai aturan baru (prioritas):**
+1. Flashback & transisi waktu (potong pada objek yang sama dengan rig cahaya berbeda — pengganti dissolve).
+2. Suara tanpa sumber terlihat + beat hening (anti-reveal; kamera pada pendengar; sumur tidak pernah diintip kecuali POV yang disengaja).
+3. Dialog terpotong/interupsi dan hard cut pada kalimat menggantung (pengecualian resmi aturan §9).
+4. Kontak antar-karakter (genggam tangan, rangkul) — posisi tangan dipertemukan seperti mount kendaraan.
+5. Figur ekstra warga (tanpa castId; variasi config; tidak bicara penuh — cukup gumam/reaksi).
+6. Transisi dismount kendaraan (ride → berdiri) dan insert penelusuran jejak di tanah.
+7. Data yang perlu dipromosikan/didaftarkan: cast Yuda, Bayu, Nenek Rukiyah, Yuda-anak; factory surat/catatan hutang dan goresan dinding; promosi `sumur_jago` + `jejak_babi` dari project-local ke katalog skill.
