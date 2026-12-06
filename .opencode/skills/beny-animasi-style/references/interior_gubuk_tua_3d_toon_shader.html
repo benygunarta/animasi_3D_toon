@@ -1,0 +1,1592 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Interior Gubuk Tua — Stylized Toon Shader 3D</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    * {
+      box-sizing: border-box;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      font-family: 'Inter', sans-serif;
+      background-color: #151210;
+    }
+    #canvas-container {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+    }
+    canvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+      outline: none;
+    }
+    .hud-panel {
+      background: rgba(20, 17, 15, 0.78);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border: 1px solid rgba(251, 211, 141, 0.15);
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.52);
+    }
+    .btn-pill {
+      transition: all 0.2s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .btn-pill:hover {
+      transform: translateY(-1px);
+    }
+    .btn-pill:active {
+      transform: translateY(0px);
+    }
+  </style>
+
+  <!-- ES Module Import Map for Three.js & OrbitControls -->
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "https://unpkg.com/three@0.164.1/build/three.module.js",
+        "three/addons/": "https://unpkg.com/three@0.164.1/examples/jsm/"
+      }
+    }
+  </script>
+</head>
+<body>
+  <div id="canvas-container"></div>
+
+  <!-- Top-Left Title Badge -->
+  <div class="fixed top-4 left-4 z-20 pointer-events-none flex flex-col gap-1.5">
+    <div class="hud-panel px-4 py-2.5 rounded-2xl pointer-events-auto inline-flex items-center gap-3">
+      <div class="w-2.5 h-2.5 rounded-full bg-amber-400 animate-pulse shadow-[0_0_8px_#fbbf24]"></div>
+      <div>
+        <h1 class="text-amber-50 font-bold text-sm sm:text-base tracking-tight leading-none">INTERIOR GUBUK TUA</h1>
+        <p class="text-amber-200/70 text-[11px] mt-1 font-medium">Three.js • Custom 4-Band Toon Shader & Ink Outlines</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- Top-Right Interactive Controls -->
+  <div class="fixed top-4 right-4 z-20 flex flex-col items-end gap-2">
+    <button id="toggle-hud-btn" class="hud-panel text-amber-100 hover:text-white px-3.5 py-2 rounded-xl text-xs font-semibold flex items-center gap-2 cursor-pointer">
+      <svg class="w-4 h-4 text-amber-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+        <path stroke-linecap="round" stroke-linejoin="round" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"></path>
+      </svg>
+      <span>Panel Interior</span>
+    </button>
+
+    <div id="hud-controls" class="hud-panel p-3.5 rounded-2xl w-72 sm:w-80 flex flex-col gap-3.5 text-xs text-stone-200 transition-all duration-300">
+      
+      <!-- 1. Camera Angle Presets -->
+      <div>
+        <div class="flex items-center justify-between mb-2">
+          <span class="text-[10px] uppercase tracking-wider font-bold text-amber-300/80">Sudut Kamera Interior</span>
+          <span class="text-[10px] text-stone-400">Drag / Scroll bebas</span>
+        </div>
+        <div class="grid grid-cols-2 gap-1.5" id="camera-presets">
+          <button data-preset="wide" class="cam-btn btn-pill px-2.5 py-2 rounded-xl font-medium text-left bg-amber-500/25 border border-amber-400/50 text-amber-200 cursor-pointer">
+            1: Interior Wide
+          </button>
+          <button data-preset="desk" class="cam-btn btn-pill px-2.5 py-2 rounded-xl font-medium text-left bg-white/5 hover:bg-white/10 border border-white/10 text-stone-200 cursor-pointer">
+            2: Meja &amp; Surat
+          </button>
+          <button data-preset="hearth" class="cam-btn btn-pill px-2.5 py-2 rounded-xl font-medium text-left bg-white/5 hover:bg-white/10 border border-white/10 text-stone-200 cursor-pointer">
+            3: Sudut Perapian
+          </button>
+          <button data-preset="cot" class="cam-btn btn-pill px-2.5 py-2 rounded-xl font-medium text-left bg-white/5 hover:bg-white/10 border border-white/10 text-stone-200 cursor-pointer">
+            4: Sudut Dipan
+          </button>
+          <button data-preset="orbit" class="cam-btn btn-pill col-span-2 px-2.5 py-2 rounded-xl font-medium text-center bg-white/5 hover:bg-white/10 border border-white/10 text-stone-200 cursor-pointer">
+            5: Auto-Orbit Ruangan
+          </button>
+        </div>
+      </div>
+
+      <div class="h-px bg-amber-200/10"></div>
+
+      <!-- 2. Atmosphere / Lighting Mood -->
+      <div>
+        <span class="block text-[10px] uppercase tracking-wider font-bold text-amber-300/80 mb-2">Suasana Pencahayaan</span>
+        <div class="grid grid-cols-3 gap-1.5" id="mood-presets">
+          <button data-mood="sore" class="mood-btn btn-pill px-2 py-2 rounded-xl font-medium text-center bg-amber-500/25 border border-amber-400/50 text-amber-200 cursor-pointer">
+            Sore Mendung
+          </button>
+          <button data-mood="malam" class="mood-btn btn-pill px-2 py-2 rounded-xl font-medium text-center bg-white/5 hover:bg-white/10 border border-white/10 text-stone-200 cursor-pointer">
+            Malam Horor
+          </button>
+          <button data-mood="pagi" class="mood-btn btn-pill px-2 py-2 rounded-xl font-medium text-center bg-white/5 hover:bg-white/10 border border-white/10 text-stone-200 cursor-pointer">
+            Pagi Berkabut
+          </button>
+        </div>
+      </div>
+
+      <div class="h-px bg-amber-200/10"></div>
+
+      <!-- 3. Wall Cutaway & Fire/Lantern Controls -->
+      <div>
+        <span class="block text-[10px] uppercase tracking-wider font-bold text-amber-300/80 mb-2">Dinding &amp; Cahaya Ruangan</span>
+        <div class="grid grid-cols-2 gap-2">
+          <button id="toggle-wall-btn" class="btn-pill px-3 py-2 rounded-xl font-semibold bg-amber-500/20 border border-amber-400/40 text-amber-200 flex items-center justify-center gap-1.5 cursor-pointer">
+            <span class="w-2 h-2 rounded-full bg-amber-400"></span>
+            <span>Dinding: Cutaway</span>
+          </button>
+          <button id="toggle-fire-btn" class="btn-pill px-3 py-2 rounded-xl font-semibold bg-orange-500/20 border border-orange-400/40 text-orange-200 flex items-center justify-center gap-1.5 cursor-pointer">
+            <span class="w-2 h-2 rounded-full bg-orange-400"></span>
+            <span>Api &amp; Lentera: ON</span>
+          </button>
+        </div>
+      </div>
+
+      <div class="h-px bg-amber-200/10"></div>
+
+      <!-- 4. Toon Shader & Ink Outline Inspection -->
+      <div>
+        <span class="block text-[10px] uppercase tracking-wider font-bold text-amber-300/80 mb-2">Inspeksi Toon Shader</span>
+        <div class="grid grid-cols-2 gap-2">
+          <button id="toggle-outline-btn" class="btn-pill px-3 py-2 rounded-xl font-semibold bg-emerald-500/20 border border-emerald-400/40 text-emerald-200 flex items-center justify-center gap-1.5 cursor-pointer">
+            <span class="w-2 h-2 rounded-full bg-emerald-400"></span>
+            <span>Ink Outlines: ON</span>
+          </button>
+          <button id="toggle-shader-btn" class="btn-pill px-3 py-2 rounded-xl font-semibold bg-sky-500/20 border border-sky-400/40 text-sky-200 flex items-center justify-center gap-1.5 cursor-pointer">
+            <span class="w-2 h-2 rounded-full bg-sky-400"></span>
+            <span>Mode: Toon 4-Band</span>
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Bottom Subtle Keyboard & Interaction Hint -->
+  <div class="fixed bottom-4 left-1/2 -translate-x-1/2 z-10 pointer-events-none hidden sm:block">
+    <div class="hud-panel px-4 py-1.5 rounded-full text-[11px] text-amber-100/80 tracking-wide">
+      Drag untuk memutar • Scroll untuk zoom • Tekan <span class="text-amber-300 font-semibold">1–5</span> sudut kamera • <span class="text-amber-300 font-semibold">C</span> untuk dinding Cutaway/Penuh
+    </div>
+  </div>
+
+  <script type="module">
+    import * as THREE from 'three';
+    import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+
+    // =========================================================================
+    // 1. DETERMINISTIC PRNG (Mulberry32) FOR WEATHERED IMPERFECTIONS
+    // =========================================================================
+    function createRNG(seed = 2026) {
+      let a = seed >>> 0;
+      return function () {
+        a |= 0;
+        a = (a + 0x6D2B79F5) | 0;
+        let t = Math.imul(a ^ (a >>> 15), 1 | a);
+        t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+        return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+      };
+    }
+    const rand = createRNG(909);
+    const randRange = (min, max) => min + rand() * (max - min);
+
+    // =========================================================================
+    // 2. SCENE, RENDERER, CAMERA & ORBIT CONTROLS
+    // =========================================================================
+    const container = document.getElementById('canvas-container');
+    const scene = new THREE.Scene();
+
+    const renderer = new THREE.WebGLRenderer({
+      antialias: true,
+      powerPreference: 'high-performance'
+    });
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+    renderer.setSize(window.innerWidth, window.innerHeight);
+    renderer.shadowMap.enabled = true;
+    renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+    renderer.toneMapping = THREE.ACESFilmicToneMapping;
+    renderer.toneMappingExposure = 1.08;
+    container.appendChild(renderer.domElement);
+
+    const camera = new THREE.PerspectiveCamera(
+      48,
+      window.innerWidth / window.innerHeight,
+      0.08,
+      90
+    );
+
+    const controls = new OrbitControls(camera, renderer.domElement);
+    controls.enableDamping = true;
+    controls.dampingFactor = 0.055;
+    controls.maxPolarAngle = Math.PI * 0.485;
+    controls.minDistance = 1.2;
+    controls.maxDistance = 11.5;
+    controls.panSpeed = 0.7;
+
+    // Interior Camera Presets
+    const CAMERA_PRESETS = {
+      wide: {
+        pos: new THREE.Vector3(3.45, 2.75, 4.15),
+        target: new THREE.Vector3(-0.15, 1.05, -0.25),
+        fov: 48
+      },
+      desk: {
+        pos: new THREE.Vector3(-0.35, 1.52, 1.32),
+        target: new THREE.Vector3(-1.42, 0.88, 0.15),
+        fov: 38
+      },
+      hearth: {
+        pos: new THREE.Vector3(0.15, 1.35, 1.35),
+        target: new THREE.Vector3(1.52, 0.85, -1.25),
+        fov: 42
+      },
+      cot: {
+        pos: new THREE.Vector3(0.45, 1.65, 0.95),
+        target: new THREE.Vector3(-1.35, 0.75, -1.25),
+        fov: 44
+      },
+      orbit: {
+        pos: new THREE.Vector3(3.6, 2.6, 3.8),
+        target: new THREE.Vector3(0.0, 1.05, 0.0),
+        fov: 46
+      }
+    };
+
+    const camState = {
+      activePreset: 'wide',
+      isTransitioning: false,
+      isUserDragging: false,
+      desiredPos: CAMERA_PRESETS.wide.pos.clone(),
+      desiredTarget: CAMERA_PRESETS.wide.target.clone(),
+      desiredFov: CAMERA_PRESETS.wide.fov,
+      orbitAngle: Math.atan2(3.45, 4.15),
+      orbitRadius: Math.hypot(3.45, 4.15),
+      orbitHeight: 2.65
+    };
+
+    camera.position.copy(CAMERA_PRESETS.wide.pos);
+    controls.target.copy(CAMERA_PRESETS.wide.target);
+    controls.update();
+
+    controls.addEventListener('start', () => {
+      camState.isUserDragging = true;
+      camState.isTransitioning = false;
+      if (camState.activePreset === 'orbit') {
+        setActivePresetButton(null);
+        camState.activePreset = 'free';
+      }
+    });
+    controls.addEventListener('end', () => {
+      camState.isUserDragging = false;
+    });
+
+    // =========================================================================
+    // 3. CUSTOM 4-BAND TOON GRADIENT & PROCEDURAL TEXTURES
+    // =========================================================================
+    function createFourBandGradientTexture() {
+      // 4 crisp stepped cel-shading luminance bands: deep shadow, mid-shadow, mid-lit, highlight
+      const bands = new Uint8Array([
+        42, 38, 44, 255,     // Deep ink shadow band
+        106, 102, 110, 255,  // Cool mid-shadow band
+        190, 188, 186, 255,  // Main lit diffuse band
+        254, 250, 244, 255   // Crisp highlight band
+      ]);
+      const tex = new THREE.DataTexture(bands, 4, 1, THREE.RGBAFormat);
+      tex.minFilter = THREE.NearestFilter;
+      tex.magFilter = THREE.NearestFilter;
+      tex.generateMipmaps = false;
+      tex.needsUpdate = true;
+      return tex;
+    }
+    const toonGradientMap = createFourBandGradientTexture();
+
+    // Subtle procedural wood grain texture
+    function createWoodGrainTexture() {
+      const size = 128;
+      const data = new Uint8Array(size * size * 4);
+      for (let y = 0; y < size; y++) {
+        for (let x = 0; x < size; x++) {
+          const streak = Math.sin(y * 0.45 + Math.sin(x * 0.14) * 2.4) * 0.5 + 0.5;
+          const grain = (Math.sin(x * 1.6 + y * 0.15) * 0.5 + 0.5) * 0.25;
+          const val = Math.floor(205 + (streak * 0.75 + grain) * 50);
+          const idx = (y * size + x) * 4;
+          data[idx] = val;
+          data[idx + 1] = val;
+          data[idx + 2] = val;
+          data[idx + 3] = 255;
+        }
+      }
+      const tex = new THREE.DataTexture(data, size, size, THREE.RGBAFormat);
+      tex.wrapS = THREE.RepeatWrapping;
+      tex.wrapT = THREE.RepeatWrapping;
+      tex.needsUpdate = true;
+      return tex;
+    }
+    const woodGrainMap = createWoodGrainTexture();
+
+    // Procedural Parchment Texture for the Letter on the Desk
+    function createDeskLetterTexture() {
+      const canvas = document.createElement('canvas');
+      canvas.width = 256;
+      canvas.height = 320;
+      const ctx = canvas.getContext('2d');
+
+      ctx.fillStyle = '#ead5ac';
+      ctx.fillRect(0, 0, 256, 320);
+
+      // Aged vignette
+      const grad = ctx.createRadialGradient(128, 160, 50, 128, 160, 190);
+      grad.addColorStop(0, 'rgba(234,213,172,0)');
+      grad.addColorStop(1, 'rgba(110,72,36,0.45)');
+      ctx.fillStyle = grad;
+      ctx.fillRect(0, 0, 256, 320);
+
+      // Decorative border & drop cap
+      ctx.strokeStyle = '#4a301d';
+      ctx.lineWidth = 2;
+      ctx.strokeRect(16, 16, 224, 288);
+
+      ctx.fillStyle = '#8b261d';
+      ctx.fillRect(28, 32, 26, 26);
+
+      // Handwritten ink lines
+      ctx.strokeStyle = '#2d1c12';
+      ctx.lineWidth = 2;
+      for (let l = 0; l < 11; l++) {
+        const y = 42 + l * 20;
+        const x0 = l < 2 ? 62 : 28;
+        const x1 = l === 10 ? 150 : 224;
+        ctx.beginPath();
+        ctx.moveTo(x0, y);
+        ctx.lineTo(x1, y + Math.sin(l) * 1.5);
+        ctx.stroke();
+      }
+
+      // Blue ink stamp circle
+      ctx.strokeStyle = 'rgba(34, 58, 94, 0.75)';
+      ctx.beginPath();
+      ctx.arc(62, 265, 22, 0, Math.PI * 2);
+      ctx.stroke();
+
+      return new THREE.CanvasTexture(canvas);
+    }
+    const deskLetterTex = createDeskLetterTexture();
+
+    // =========================================================================
+    // 4. STYLIZED TOON MATERIAL & INK OUTLINE FACTORY
+    // =========================================================================
+    const managedMeshes = [];
+    const inkOutlineObjects = [];
+    let isToonMode = true;
+    let showOutlines = true;
+
+    const inkLineMaterial = new THREE.LineBasicMaterial({
+      color: 0x14100e,
+      transparent: true,
+      opacity: 0.86
+    });
+
+    const hullOutlineMaterial = new THREE.MeshBasicMaterial({
+      color: 0x14100e,
+      side: THREE.BackSide
+    });
+
+    function createToonMesh(geometry, colorHex, options = {}) {
+      const {
+        edgeThreshold = 26,
+        map = null,
+        useGrain = false,
+        emissive = 0x000000,
+        emissiveIntensity = 0,
+        castShadow = true,
+        receiveShadow = true,
+        noEdge = false,
+        useHullOutline = false,
+        hullThickness = 1.03,
+        transparent = false,
+        opacity = 1.0,
+        side = THREE.FrontSide
+      } = options;
+
+      const activeMap = map || (useGrain ? woodGrainMap : null);
+
+      const toonMat = new THREE.MeshToonMaterial({
+        color: colorHex,
+        gradientMap: toonGradientMap,
+        map: activeMap,
+        emissive,
+        emissiveIntensity,
+        transparent,
+        opacity,
+        side
+      });
+
+      const stdMat = new THREE.MeshStandardMaterial({
+        color: colorHex,
+        map: activeMap,
+        roughness: 0.8,
+        metalness: 0.08,
+        emissive,
+        emissiveIntensity,
+        transparent,
+        opacity,
+        side
+      });
+
+      const mesh = new THREE.Mesh(geometry, isToonMode ? toonMat : stdMat);
+      mesh.castShadow = castShadow;
+      mesh.receiveShadow = receiveShadow;
+
+      managedMeshes.push({ mesh, toonMat, stdMat });
+
+      if (!noEdge) {
+        const edgesGeo = new THREE.EdgesGeometry(geometry, edgeThreshold);
+        const lineSegs = new THREE.LineSegments(edgesGeo, inkLineMaterial);
+        lineSegs.visible = showOutlines;
+        mesh.add(lineSegs);
+        inkOutlineObjects.push(lineSegs);
+      }
+
+      if (useHullOutline) {
+        const hullMesh = new THREE.Mesh(geometry, hullOutlineMaterial);
+        hullMesh.scale.setScalar(hullThickness);
+        hullMesh.visible = showOutlines;
+        mesh.add(hullMesh);
+        inkOutlineObjects.push(hullMesh);
+      }
+
+      return mesh;
+    }
+
+    // Color Palettes
+    const WOOD_PALETTE = [0x6b4b35, 0x593d2b, 0x78563d, 0x4d3526, 0x826046, 0x614533];
+    const STONE_PALETTE = [0x676a6e, 0x54575c, 0x777a7e, 0x494c50];
+    const MOSS_PALETTE = [0x4a6835, 0x5b7b3d, 0x3a532a];
+
+    const pickWoodColor = () => WOOD_PALETTE[Math.floor(rand() * WOOD_PALETTE.length)];
+    const pickStoneColor = () => STONE_PALETTE[Math.floor(rand() * STONE_PALETTE.length)];
+    const pickMossColor = () => MOSS_PALETTE[Math.floor(rand() * MOSS_PALETTE.length)];
+
+    // =========================================================================
+    // 5. LIGHTING RIG & ATMOSPHERIC MOODS
+    // =========================================================================
+    const hemiLight = new THREE.HemisphereLight(0xaec0d4, 0x3b2e23, 0.72);
+    scene.add(hemiLight);
+
+    // Directional Sun/Moonlight angled through the Left Window & Front Door
+    const keyLight = new THREE.DirectionalLight(0xffcf94, 2.15);
+    keyLight.position.set(-7.5, 5.8, 4.2);
+    keyLight.castShadow = true;
+    keyLight.shadow.mapSize.set(2048, 2048);
+    keyLight.shadow.camera.near = 1;
+    keyLight.shadow.camera.far = 22;
+    const d = 5.5;
+    keyLight.shadow.camera.left = -d;
+    keyLight.shadow.camera.right = d;
+    keyLight.shadow.camera.top = d;
+    keyLight.shadow.camera.bottom = -d;
+    keyLight.shadow.bias = -0.0006;
+    scene.add(keyLight);
+
+    // Warm Oil Lantern PointLight on the Work Desk
+    const deskLanternLight = new THREE.PointLight(0xff9429, 3.6, 6.8, 1.5);
+    deskLanternLight.position.set(-1.12, 1.15, -0.35);
+    scene.add(deskLanternLight);
+
+    // Warm Hearth Fire PointLight in Back-Right Corner
+    const hearthFireLight = new THREE.PointLight(0xff6b1a, 4.2, 7.5, 1.5);
+    hearthFireLight.position.set(1.38, 0.55, -1.25);
+    scene.add(hearthFireLight);
+
+    const MOOD_CONFIGS = {
+      sore: {
+        bg: 0x262930,
+        fogColor: 0x262930,
+        fogDensity: 0.036,
+        hemiSky: 0xb0c2d6,
+        hemiGround: 0x3d2f22,
+        hemiIntensity: 0.74,
+        keyColor: 0xffcf94,
+        keyIntensity: 2.15,
+        keyPos: new THREE.Vector3(-7.5, 5.8, 4.2),
+        lanternBase: 3.4,
+        hearthBase: 4.0,
+        shaftColor: 0xffdfa8,
+        shaftOpacity: 0.095,
+        dustOpacity: 0.7
+      },
+      malam: {
+        bg: 0x0e1320,
+        fogColor: 0x0e1320,
+        fogDensity: 0.048,
+        hemiSky: 0x38507d,
+        hemiGround: 0x181518,
+        hemiIntensity: 0.45,
+        keyColor: 0x6e94d9,
+        keyIntensity: 1.15,
+        keyPos: new THREE.Vector3(-7.5, 6.8, 2.5),
+        lanternBase: 5.2,
+        hearthBase: 5.8,
+        shaftColor: 0x8ab2f2,
+        shaftOpacity: 0.065,
+        dustOpacity: 0.9
+      },
+      pagi: {
+        bg: 0x7b8f99,
+        fogColor: 0x869aa3,
+        fogDensity: 0.032,
+        hemiSky: 0xdcebf2,
+        hemiGround: 0x4d4336,
+        hemiIntensity: 1.05,
+        keyColor: 0xfff2d9,
+        keyIntensity: 2.55,
+        keyPos: new THREE.Vector3(-7.2, 6.4, 3.8),
+        lanternBase: 1.8,
+        hearthBase: 2.6,
+        shaftColor: 0xfff6e0,
+        shaftOpacity: 0.11,
+        dustOpacity: 0.45
+      }
+    };
+
+    const currentMood = {
+      bg: new THREE.Color(MOOD_CONFIGS.sore.bg),
+      fogColor: new THREE.Color(MOOD_CONFIGS.sore.fogColor),
+      fogDensity: MOOD_CONFIGS.sore.fogDensity,
+      hemiSky: new THREE.Color(MOOD_CONFIGS.sore.hemiSky),
+      hemiGround: new THREE.Color(MOOD_CONFIGS.sore.hemiGround),
+      hemiIntensity: MOOD_CONFIGS.sore.hemiIntensity,
+      keyColor: new THREE.Color(MOOD_CONFIGS.sore.keyColor),
+      keyIntensity: MOOD_CONFIGS.sore.keyIntensity,
+      keyPos: MOOD_CONFIGS.sore.keyPos.clone(),
+      lanternBase: MOOD_CONFIGS.sore.lanternBase,
+      hearthBase: MOOD_CONFIGS.sore.hearthBase,
+      shaftColor: new THREE.Color(MOOD_CONFIGS.sore.shaftColor),
+      shaftOpacity: MOOD_CONFIGS.sore.shaftOpacity,
+      dustOpacity: MOOD_CONFIGS.sore.dustOpacity
+    };
+    let targetMoodKey = 'sore';
+    let isFireLit = true;
+
+    scene.background = currentMood.bg.clone();
+    scene.fog = new THREE.FogExp2(currentMood.fogColor.getHex(), currentMood.fogDensity);
+
+    // =========================================================================
+    // 6. INTERIOR CABIN ARCHITECTURE (FLOOR, WALLS, CUTAWAY, WINDOW, DOOR, RAFTERS)
+    // =========================================================================
+    const cabinGroup = new THREE.Group();
+    scene.add(cabinGroup);
+
+    const roomW = 4.4; // X: -2.2 to +2.2
+    const roomD = 3.8; // Z: -1.9 to +1.9
+    const wallH = 2.35;
+
+    // 6A. Diorama Sub-Base & Individual Weathered Floor Planks
+    const subBase = createToonMesh(new THREE.BoxGeometry(roomW + 0.36, 0.28, roomD + 0.36), 0x3b2a1e, {
+      edgeThreshold: 28,
+      useGrain: true
+    });
+    subBase.position.y = -0.16;
+    cabinGroup.add(subBase);
+
+    const numFloorBoards = 16;
+    const fBoardD = roomD / numFloorBoards;
+    for (let i = 0; i < numFloorBoards; i++) {
+      const bGeo = new THREE.BoxGeometry(roomW + randRange(-0.02, 0.02), 0.06, fBoardD * randRange(0.9, 0.96));
+      const bMesh = createToonMesh(bGeo, pickWoodColor(), { useGrain: true });
+      bMesh.position.set(
+        randRange(-0.015, 0.015),
+        0.02 + randRange(-0.004, 0.005),
+        -roomD * 0.5 + (i + 0.5) * fBoardD
+      );
+      bMesh.rotation.y = randRange(-0.008, 0.008);
+      cabinGroup.add(bMesh);
+    }
+
+    // Small mossy damp patches near doorway & window wall
+    [
+      [-1.75, 0.05, 0.25, 0.32],
+      [0.35, 0.05, 1.55, 0.28],
+      [-1.85, 0.05, -1.45, 0.26]
+    ].forEach(([mx, my, mz, mr]) => {
+      const moss = createToonMesh(new THREE.DodecahedronGeometry(mr, 1).scale(1.3, 0.22, 1.1), pickMossColor(), {
+        edgeThreshold: 38
+      });
+      moss.position.set(mx, my, mz);
+      cabinGroup.add(moss);
+    });
+
+    // Woven Rustic Burlap Rug in Center of Floor
+    const rugGeo = new THREE.BoxGeometry(1.75, 0.016, 1.25);
+    const rugMesh = createToonMesh(rugGeo, 0x7c5c43, { edgeThreshold: 24, useGrain: true });
+    rugMesh.position.set(-0.05, 0.055, 0.15);
+    rugMesh.rotation.y = 0.04;
+    cabinGroup.add(rugMesh);
+
+    const rugInner = createToonMesh(new THREE.BoxGeometry(1.48, 0.018, 0.98), 0x5c382c, { noEdge: true });
+    rugInner.position.set(-0.05, 0.056, 0.15);
+    rugInner.rotation.y = 0.04;
+    cabinGroup.add(rugInner);
+
+    // 4 Corner Structural Posts
+    const cornerCoords = [
+      [-roomW * 0.5, -roomD * 0.5],
+      [roomW * 0.5, -roomD * 0.5],
+      [-roomW * 0.5, roomD * 0.5],
+      [roomW * 0.5, roomD * 0.5]
+    ];
+    cornerCoords.forEach(([cx, cz]) => {
+      const post = createToonMesh(new THREE.BoxGeometry(0.15, wallH + 0.12, 0.15), 0x452e1f, {
+        useGrain: true
+      });
+      post.position.set(cx, wallH * 0.5, cz);
+      cabinGroup.add(post);
+    });
+
+    // Helper to build horizontal plank walls
+    function buildInteriorPlankWall({ width, height, numPlanks, isZAxis = false, cutout = null }) {
+      const group = new THREE.Group();
+      const plankH = height / numPlanks;
+
+      for (let i = 0; i < numPlanks; i++) {
+        const yc = (i + 0.5) * plankH;
+        const pH = plankH * randRange(0.88, 0.96);
+        const pThick = 0.06;
+
+        if (cutout && yc > cutout.minY && yc < cutout.maxY) {
+          const leftSpan = cutout.minU - (-width * 0.5);
+          if (leftSpan > 0.06) {
+            const geoL = isZAxis ? new THREE.BoxGeometry(pThick, pH, leftSpan) : new THREE.BoxGeometry(leftSpan, pH, pThick);
+            const mL = createToonMesh(geoL, pickWoodColor(), { useGrain: true });
+            const uL = -width * 0.5 + leftSpan * 0.5;
+            mL.position.set(isZAxis ? 0 : uL, yc, isZAxis ? uL : 0);
+            group.add(mL);
+          }
+          const rightSpan = (width * 0.5) - cutout.maxU;
+          if (rightSpan > 0.06) {
+            const geoR = isZAxis ? new THREE.BoxGeometry(pThick, pH, rightSpan) : new THREE.BoxGeometry(rightSpan, pH, pThick);
+            const mR = createToonMesh(geoR, pickWoodColor(), { useGrain: true });
+            const uR = cutout.maxU + rightSpan * 0.5;
+            mR.position.set(isZAxis ? 0 : uR, yc, isZAxis ? uR : 0);
+            group.add(mR);
+          }
+        } else {
+          const geo = isZAxis ? new THREE.BoxGeometry(pThick, pH, width) : new THREE.BoxGeometry(width, pH, pThick);
+          const m = createToonMesh(geo, pickWoodColor(), { useGrain: true });
+          m.position.set(
+            isZAxis ? randRange(-0.008, 0.008) : 0,
+            yc,
+            isZAxis ? 0 : randRange(-0.008, 0.008)
+          );
+          group.add(m);
+        }
+      }
+      return group;
+    }
+
+    // 6B. Back Wall (Z = -roomD / 2)
+    const backWall = buildInteriorPlankWall({
+      width: roomW,
+      height: wallH,
+      numPlanks: 13,
+      isZAxis: false
+    });
+    backWall.position.z = -roomD * 0.5;
+    cabinGroup.add(backWall);
+
+    // 6C. Left Wall (X = -roomW / 2) with Rustic Barred Window Cutout (Z: -0.45 to +0.55, Y: 0.95 to 1.72)
+    const leftWall = buildInteriorPlankWall({
+      width: roomD,
+      height: wallH,
+      numPlanks: 13,
+      isZAxis: true,
+      cutout: { minU: -0.45, maxU: 0.55, minY: 0.95, maxY: 1.72 }
+    });
+    leftWall.position.x = -roomW * 0.5;
+    cabinGroup.add(leftWall);
+
+    // Window Frame, Sill, Wooden Bars & Exterior Misty Tree Silhouettes
+    const windowGroup = new THREE.Group();
+    windowGroup.position.set(-roomW * 0.5, 1.335, 0.05);
+    cabinGroup.add(windowGroup);
+
+    const winSill = createToonMesh(new THREE.BoxGeometry(0.18, 0.06, 1.12), 0x4a3121, { useGrain: true });
+    winSill.position.set(0.02, -0.38, 0);
+    windowGroup.add(winSill);
+
+    const winHeader = createToonMesh(new THREE.BoxGeometry(0.14, 0.06, 1.08), 0x4a3121, { useGrain: true });
+    winHeader.position.set(0, 0.38, 0);
+    windowGroup.add(winHeader);
+
+    [-0.26, 0.0, 0.26].forEach((bz, idx) => {
+      const bar = createToonMesh(
+        new THREE.BoxGeometry(0.04, idx === 1 ? 0.55 : 0.74, 0.04),
+        pickWoodColor(),
+        { useGrain: true }
+      );
+      bar.position.set(0, idx === 1 ? 0.08 : 0, bz);
+      if (idx === 1) bar.rotation.x = 0.24; // Broken middle slat matching exterior hut!
+      windowGroup.add(bar);
+    });
+
+    // Subtle exterior misty tree silhouette visible outside the window
+    const outsideBackdrop = new THREE.Group();
+    outsideBackdrop.position.set(-3.4, 1.35, 0.05);
+    cabinGroup.add(outsideBackdrop);
+
+    const extTrunk = createToonMesh(new THREE.CylinderGeometry(0.16, 0.22, 3.2, 7), 0x2c3036, { noEdge: true, castShadow: false });
+    outsideBackdrop.add(extTrunk);
+
+    const extFoliage = createToonMesh(new THREE.IcosahedronGeometry(1.1, 1), 0x354738, { noEdge: true, castShadow: false });
+    extFoliage.position.set(0.2, 1.25, 0.4);
+    outsideBackdrop.add(extFoliage);
+
+    // 6D. Cutaway Walls Group (Right Wall & Front Entrance Wall with Ajar Door)
+    const cutawayWallsGroup = new THREE.Group();
+    cabinGroup.add(cutawayWallsGroup);
+
+    // Right Wall (X = +roomW / 2)
+    const rightWall = buildInteriorPlankWall({
+      width: roomD,
+      height: wallH,
+      numPlanks: 13,
+      isZAxis: true
+    });
+    rightWall.position.x = roomW * 0.5;
+    cutawayWallsGroup.add(rightWall);
+
+    // Front Wall (Z = +roomD / 2) with Doorway Cutout (X: 0.05 to 0.92, Y: 0 to 1.78)
+    const frontWall = buildInteriorPlankWall({
+      width: roomW,
+      height: wallH,
+      numPlanks: 13,
+      isZAxis: false,
+      cutout: { minU: 0.05, maxU: 0.92, minY: 0.0, maxY: 1.78 }
+    });
+    frontWall.position.z = roomD * 0.5;
+    cutawayWallsGroup.add(frontWall);
+
+    // Front Wooden Door (Slightly Ajar)
+    const doorPivot = new THREE.Group();
+    doorPivot.position.set(0.08, 0.05, roomD * 0.5);
+    doorPivot.rotation.y = -0.45; // Ajar inward
+    cutawayWallsGroup.add(doorPivot);
+
+    for (let p = 0; p < 4; p++) {
+      const dPlank = createToonMesh(new THREE.BoxGeometry(0.195, 1.72, 0.045), pickWoodColor(), { useGrain: true });
+      dPlank.position.set(0.105 + p * 0.2, 0.86, 0);
+      doorPivot.add(dPlank);
+    }
+    [0.35, 1.38].forEach((hy) => {
+      const hinge = createToonMesh(new THREE.BoxGeometry(0.26, 0.045, 0.06), 0x4f2e22);
+      hinge.position.set(0.12, hy, 0);
+      doorPivot.add(hinge);
+    });
+
+    // 6E. Exposed Ceiling Timber Rafters & Dusty Cobweb Triangles
+    const raftersGroup = new THREE.Group();
+    cabinGroup.add(raftersGroup);
+
+    for (let r = -2; r <= 2; r++) {
+      const rz = r * 0.88;
+      const tieBeam = createToonMesh(new THREE.BoxGeometry(roomW + 0.1, 0.11, 0.11), 0x473020, { useGrain: true });
+      tieBeam.position.set(0, wallH + 0.02, rz);
+      raftersGroup.add(tieBeam);
+    }
+
+    // Hanging Dried Herbs & Garlic Braids suspended from a rafter
+    const herbClusterGroup = new THREE.Group();
+    herbClusterGroup.position.set(-0.55, wallH - 0.02, -0.88);
+    raftersGroup.add(herbClusterGroup);
+
+    for (let h = 0; h < 4; h++) {
+      const hx = (h - 1.5) * 0.22;
+      const herbBundle = createToonMesh(
+        new THREE.ConeGeometry(0.075, 0.34, 6).rotateX(Math.PI),
+        h % 2 === 0 ? 0x566b3a : 0x7d653d,
+        { edgeThreshold: 32 }
+      );
+      herbBundle.position.set(hx, -0.22, randRange(-0.04, 0.04));
+      herbBundle.rotation.z = randRange(-0.08, 0.08);
+      herbClusterGroup.add(herbBundle);
+    }
+
+    // Translucent stylized cobweb triangles in upper corners
+    const cobwebGeo = new THREE.BufferGeometry();
+    const cwVerts = new Float32Array([
+      0, 0, 0,
+      0.55, 0, 0,
+      0, -0.52, 0
+    ]);
+    cobwebGeo.setAttribute('position', new THREE.BufferAttribute(cwVerts, 3));
+    cobwebGeo.computeVertexNormals();
+
+    [
+      { x: -roomW * 0.5 + 0.08, y: wallH - 0.04, z: -roomD * 0.5 + 0.08, ry: 0 },
+      { x: -roomW * 0.5 + 0.08, y: wallH - 0.04, z: -roomD * 0.5 + 0.08, ry: -Math.PI * 0.5 }
+    ].forEach((cw) => {
+      const webMesh = createToonMesh(cobwebGeo, 0xd8dee6, {
+        noEdge: true,
+        castShadow: false,
+        transparent: true,
+        opacity: 0.28,
+        side: THREE.DoubleSide
+      });
+      webMesh.position.set(cw.x, cw.y, cw.z);
+      webMesh.rotation.y = cw.ry;
+      raftersGroup.add(webMesh);
+    });
+
+    // =========================================================================
+    // 7. STONE HEARTH / FIREPLACE & GLOWING EMBERS (BACK-RIGHT CORNER)
+    // =========================================================================
+    const hearthGroup = new THREE.Group();
+    hearthGroup.position.set(1.42, 0.05, -1.32);
+    cabinGroup.add(hearthGroup);
+
+    // Stone Hearth Base Slab
+    const hearthBase = createToonMesh(new THREE.BoxGeometry(1.32, 0.14, 0.96), 0x54575c, {
+      edgeThreshold: 24,
+      useHullOutline: true,
+      hullThickness: 1.02
+    });
+    hearthBase.position.y = 0.07;
+    hearthGroup.add(hearthBase);
+
+    // Left & Right Stone Pillars of Fireplace
+    [-0.46, 0.46].forEach((px) => {
+      for (let tier = 0; tier < 4; tier++) {
+        const stoneBlock = createToonMesh(
+          new THREE.BoxGeometry(0.34 + randRange(-0.03, 0.03), 0.22, 0.78 + randRange(-0.04, 0.04)),
+          pickStoneColor(),
+          { edgeThreshold: 24 }
+        );
+        stoneBlock.position.set(px + randRange(-0.015, 0.015), 0.25 + tier * 0.22, 0);
+        stoneBlock.rotation.y = randRange(-0.04, 0.04);
+        hearthGroup.add(stoneBlock);
+      }
+    });
+
+    // Back Firebox Wall & Heavy Timber Mantel Beam
+    const fireboxBack = createToonMesh(new THREE.BoxGeometry(0.68, 0.92, 0.18), 0x2e2c30, { edgeThreshold: 28 });
+    fireboxBack.position.set(0, 0.56, -0.32);
+    hearthGroup.add(fireboxBack);
+
+    const mantelBeam = createToonMesh(new THREE.BoxGeometry(1.42, 0.14, 0.88), 0x452d1e, { useGrain: true });
+    mantelBeam.position.set(0, 1.08, 0.02);
+    hearthGroup.add(mantelBeam);
+
+    // Tapered Stone Hood & Blackened Iron Stovepipe Chimney
+    const stoneHood = createToonMesh(new THREE.CylinderGeometry(0.24, 0.62, 0.68, 6), 0x595c61, {
+      edgeThreshold: 24
+    });
+    stoneHood.position.set(0, 1.48, -0.05);
+    stoneHood.rotation.y = Math.PI / 6;
+    hearthGroup.add(stoneHood);
+
+    const stovepipe = createToonMesh(new THREE.CylinderGeometry(0.14, 0.16, 0.75, 9), 0x302d30, {
+      edgeThreshold: 28
+    });
+    stovepipe.position.set(0, 2.08, -0.05);
+    hearthGroup.add(stovepipe);
+
+    // Charred Firewood Logs & Glowing Embers inside Hearth
+    const emberPile = createToonMesh(
+      new THREE.DodecahedronGeometry(0.28, 1).scale(1.3, 0.35, 1.0),
+      0xff5500,
+      {
+        emissive: 0xff3b00,
+        emissiveIntensity: 2.2,
+        noEdge: true,
+        castShadow: false
+      }
+    );
+    emberPile.position.set(0, 0.18, 0.04);
+    hearthGroup.add(emberPile);
+
+    [
+      { x: -0.08, y: 0.24, z: 0.06, ry: 0.4, rz: 0.15 },
+      { x: 0.1, y: 0.25, z: 0.02, ry: -0.5, rz: -0.18 },
+      { x: 0.0, y: 0.31, z: 0.04, ry: 1.2, rz: 0.22 }
+    ].forEach((lg) => {
+      const log = createToonMesh(new THREE.CylinderGeometry(0.055, 0.062, 0.56, 6).rotateZ(Math.PI * 0.5), 0x2b201b, {
+        edgeThreshold: 28
+      });
+      log.position.set(lg.x, lg.y, lg.z);
+      log.rotation.set(0, lg.ry, lg.rz);
+      hearthGroup.add(log);
+    });
+
+    // Stylized Toon Flame Tongues inside Hearth
+    const hearthFlames = [];
+    for (let f = 0; f < 4; f++) {
+      const flame = createToonMesh(
+        new THREE.ConeGeometry(0.075 - f * 0.01, 0.26 + f * 0.03, 6),
+        f % 2 === 0 ? 0xffae2b : 0xff6219,
+        {
+          emissive: 0xff5900,
+          emissiveIntensity: 2.6,
+          noEdge: true,
+          castShadow: false
+        }
+      );
+      flame.position.set((f - 1.5) * 0.09, 0.32, 0.04 + (f % 2) * 0.03);
+      hearthGroup.add(flame);
+      hearthFlames.push({ mesh: flame, phase: f * 1.4 });
+    }
+
+    // Stacked Split Firewood Logs beside the Hearth
+    const hearthWoodpile = new THREE.Group();
+    hearthWoodpile.position.set(1.88, 0.05, -0.45);
+    cabinGroup.add(hearthWoodpile);
+
+    [3, 2].forEach((count, row) => {
+      for (let c = 0; c < count; c++) {
+        const log = createToonMesh(new THREE.CylinderGeometry(0.065, 0.07, 0.62, 6).rotateZ(Math.PI * 0.5), pickWoodColor(), {
+          useGrain: true
+        });
+        log.position.set(0, 0.07 + row * 0.12, (c - (count - 1) * 0.5) * 0.14);
+        hearthWoodpile.add(log);
+      }
+    });
+
+    // =========================================================================
+    // 8. HERO WOODEN WORK DESK WITH ANTIQUE BOOK, WAX-SEALED LETTER & LANTERN
+    // =========================================================================
+    const deskGroup = new THREE.Group();
+    deskGroup.position.set(-1.42, 0.05, 0.15);
+    cabinGroup.add(deskGroup);
+
+    const deskW = 1.05;
+    const deskD = 1.62;
+    const deskH = 0.76;
+
+    // Thick Weathered Tabletop Planks
+    for (let p = 0; p < 4; p++) {
+      const plank = createToonMesh(new THREE.BoxGeometry(deskW * 0.245, 0.065, deskD), pickWoodColor(), {
+        useGrain: true
+      });
+      plank.position.set(-deskW * 0.375 + p * (deskW * 0.25), deskH, 0);
+      deskGroup.add(plank);
+    }
+
+    // 4 Sturdy Wooden Desk Legs & Stretcher Rails
+    [
+      [-deskW * 0.42, -deskD * 0.42],
+      [deskW * 0.42, -deskD * 0.42],
+      [-deskW * 0.42, deskD * 0.42],
+      [deskW * 0.42, deskD * 0.42]
+    ].forEach(([lx, lz]) => {
+      const leg = createToonMesh(new THREE.BoxGeometry(0.085, deskH - 0.02, 0.085), 0x4d3424, { useGrain: true });
+      leg.position.set(lx, (deskH - 0.02) * 0.5, lz);
+      deskGroup.add(leg);
+    });
+
+    // Wooden Stool tucked slightly beside the desk
+    const stoolGroup = new THREE.Group();
+    stoolGroup.position.set(0.68, 0.0, 0.12);
+    stoolGroup.rotation.y = 0.32;
+    deskGroup.add(stoolGroup);
+
+    const stoolSeat = createToonMesh(new THREE.CylinderGeometry(0.24, 0.25, 0.055, 10), pickWoodColor(), {
+      useGrain: true
+    });
+    stoolSeat.position.y = 0.46;
+    stoolGroup.add(stoolSeat);
+
+    for (let s = 0; s < 3; s++) {
+      const ang = (s / 3) * Math.PI * 2;
+      const sLeg = createToonMesh(new THREE.CylinderGeometry(0.025, 0.032, 0.47, 6), 0x4d3424);
+      sLeg.position.set(Math.cos(ang) * 0.15, 0.23, Math.sin(ang) * 0.15);
+      sLeg.rotation.z = -Math.cos(ang) * 0.12;
+      sLeg.rotation.x = Math.sin(ang) * 0.12;
+      stoolGroup.add(sLeg);
+    }
+
+    const deskTopY = deskH + 0.033;
+
+    // -------------------------------------------------------------------------
+    // 8A. MINIATURE ANTIQUE BOOK (GRIMOIRE) ON THE DESK
+    // -------------------------------------------------------------------------
+    const miniBookGroup = new THREE.Group();
+    miniBookGroup.position.set(-0.14, deskTopY, 0.36);
+    miniBookGroup.rotation.y = 0.28;
+    deskGroup.add(miniBookGroup);
+
+    const bW = 0.36;
+    const bD = 0.46;
+    const bH = 0.085;
+
+    const bookCover = createToonMesh(new THREE.BoxGeometry(bW, bH, bD), 0x5c231c, { edgeThreshold: 24 });
+    bookCover.position.y = bH * 0.5;
+    miniBookGroup.add(bookCover);
+
+    const bookPages = createToonMesh(new THREE.BoxGeometry(bW - 0.03, bH - 0.022, bD - 0.03), 0xdfd0b2, { noEdge: true });
+    bookPages.position.set(0.015, bH * 0.5, 0);
+    miniBookGroup.add(bookPages);
+
+    // Brass Astrolabe Medallion & Corner Guards on Book Cover
+    const bookRing = createToonMesh(
+      new THREE.TorusGeometry(0.085, 0.008, 6, 14).rotateX(Math.PI * 0.5),
+      0xc99a3e,
+      { noEdge: true }
+    );
+    bookRing.position.set(0.01, bH + 0.004, 0);
+    miniBookGroup.add(bookRing);
+
+    const bookGem = createToonMesh(new THREE.SphereGeometry(0.022, 8, 6), 0xb82525, { noEdge: true });
+    bookGem.position.set(0.01, bH + 0.006, 0);
+    miniBookGroup.add(bookGem);
+
+    // -------------------------------------------------------------------------
+    // 8B. ANCIENT PARCHMENT LETTER WITH RED WAX SEAL ON THE DESK
+    // -------------------------------------------------------------------------
+    const deskLetterGroup = new THREE.Group();
+    deskLetterGroup.position.set(0.18, deskTopY + 0.004, 0.02);
+    deskLetterGroup.rotation.y = -0.16;
+    deskGroup.add(deskLetterGroup);
+
+    const letterPlaneGeo = new THREE.PlaneGeometry(0.38, 0.48);
+    letterPlaneGeo.rotateX(-Math.PI * 0.5);
+    const letterMat = new THREE.MeshToonMaterial({
+      map: deskLetterTex,
+      gradientMap: toonGradientMap
+    });
+    const letterMesh = new THREE.Mesh(letterPlaneGeo, letterMat);
+    letterMesh.receiveShadow = true;
+    deskLetterGroup.add(letterMesh);
+
+    const letterBorder = new THREE.LineSegments(new THREE.EdgesGeometry(letterPlaneGeo, 20), inkLineMaterial);
+    letterBorder.visible = showOutlines;
+    letterMesh.add(letterBorder);
+    inkOutlineObjects.push(letterBorder);
+
+    // Red Wax Seal on bottom-right corner of the parchment
+    const deskWaxSeal = createToonMesh(new THREE.CylinderGeometry(0.042, 0.048, 0.012, 12), 0x9e1b1b, {
+      edgeThreshold: 30
+    });
+    deskWaxSeal.position.set(0.11, 0.006, 0.16);
+    deskLetterGroup.add(deskWaxSeal);
+
+    // Ink Bottle & Feather Quill beside the letter
+    const inkBottle = createToonMesh(new THREE.CylinderGeometry(0.032, 0.048, 0.08, 9), 0x263545, {
+      edgeThreshold: 26
+    });
+    inkBottle.position.set(0.32, deskTopY + 0.04, -0.32);
+    deskGroup.add(inkBottle);
+
+    const quillPlume = createToonMesh(new THREE.BoxGeometry(0.04, 0.24, 0.006), 0xf2e7d0, { noEdge: true });
+    quillPlume.position.set(0.34, deskTopY + 0.16, -0.32);
+    quillPlume.rotation.set(0.2, 0.3, -0.35);
+    deskGroup.add(quillPlume);
+
+    // -------------------------------------------------------------------------
+    // 8C. FLICKERING BRASS OIL LANTERN ON THE DESK
+    // -------------------------------------------------------------------------
+    const deskLanternGroup = new THREE.Group();
+    deskLanternGroup.position.set(0.28, deskTopY, -0.52);
+    deskGroup.add(deskLanternGroup);
+
+    const lFoot = createToonMesh(new THREE.CylinderGeometry(0.09, 0.11, 0.05, 9), 0x4f3a2c, { edgeThreshold: 26 });
+    lFoot.position.y = 0.025;
+    deskLanternGroup.add(lFoot);
+
+    const lGlass = createToonMesh(new THREE.CylinderGeometry(0.072, 0.068, 0.17, 9), 0xffb84d, {
+      emissive: 0xff8811,
+      emissiveIntensity: 2.4,
+      noEdge: true,
+      castShadow: false
+    });
+    lGlass.position.y = 0.135;
+    deskLanternGroup.add(lGlass);
+
+    const lHood = createToonMesh(new THREE.ConeGeometry(0.115, 0.095, 9), 0x4f3a2c, { edgeThreshold: 26 });
+    lHood.position.y = 0.26;
+    deskLanternGroup.add(lHood);
+
+    // =========================================================================
+    // 9. RUSTIC WOODEN COT / BED, WALL SHELVES & STORAGE PROPS
+    // =========================================================================
+
+    // 9A. Creaky Wooden Bed / Dipan (Back-Left Corner)
+    const cotGroup = new THREE.Group();
+    cotGroup.position.set(-1.32, 0.05, -1.25);
+    cabinGroup.add(cotGroup);
+
+    const cotW = 1.56;
+    const cotD = 0.92;
+    const cotH = 0.42;
+
+    // 4 Bed Posts
+    [
+      [-cotW * 0.46, -cotD * 0.44, 0.78],
+      [cotW * 0.46, -cotD * 0.44, 0.62],
+      [-cotW * 0.46, cotD * 0.44, 0.78],
+      [cotW * 0.46, cotD * 0.44, 0.62]
+    ].forEach(([bx, bz, bh]) => {
+      const post = createToonMesh(new THREE.BoxGeometry(0.08, bh, 0.08), 0x4d3424, { useGrain: true });
+      post.position.set(bx, bh * 0.5, bz);
+      cotGroup.add(post);
+    });
+
+    // Headboard & Bed Frame
+    const headboard = createToonMesh(new THREE.BoxGeometry(0.06, 0.34, cotD), pickWoodColor(), { useGrain: true });
+    headboard.position.set(-cotW * 0.46, 0.56, 0);
+    cotGroup.add(headboard);
+
+    const bedFrame = createToonMesh(new THREE.BoxGeometry(cotW, 0.1, cotD), 0x593d2b, { useGrain: true });
+    bedFrame.position.y = cotH;
+    cotGroup.add(bedFrame);
+
+    // Straw Mattress & Patched Woven Blanket
+    const mattress = createToonMesh(new THREE.BoxGeometry(cotW - 0.1, 0.14, cotD - 0.08), 0xc7b28a, {
+      edgeThreshold: 28,
+      useHullOutline: true,
+      hullThickness: 1.02
+    });
+    mattress.position.y = cotH + 0.11;
+    cotGroup.add(mattress);
+
+    const blanket = createToonMesh(new THREE.BoxGeometry(cotW * 0.66, 0.155, cotD - 0.05), 0x4f6348, {
+      edgeThreshold: 28
+    });
+    blanket.position.set(cotW * 0.14, cotH + 0.115, 0);
+    cotGroup.add(blanket);
+
+    // Patchwork square on blanket
+    const quiltPatch = createToonMesh(new THREE.BoxGeometry(0.26, 0.015, 0.24), 0x874534, { noEdge: true });
+    quiltPatch.position.set(cotW * 0.12, cotH + 0.195, 0.14);
+    quiltPatch.rotation.y = 0.12;
+    cotGroup.add(quiltPatch);
+
+    // Lumpy Pillow
+    const pillow = createToonMesh(
+      new THREE.DodecahedronGeometry(0.22, 1).scale(0.85, 0.42, 1.35),
+      0xd9ccb4,
+      {
+        edgeThreshold: 34,
+        useHullOutline: true,
+        hullThickness: 1.03
+      }
+    );
+    pillow.position.set(-cotW * 0.31, cotH + 0.22, 0);
+    cotGroup.add(pillow);
+
+    // 9B. Wall Wooden Shelf above Back Wall with Clay Jars & Dusty Bottles
+    const shelfGroup = new THREE.Group();
+    shelfGroup.position.set(0.05, 1.52, -roomD * 0.5 + 0.16);
+    cabinGroup.add(shelfGroup);
+
+    const shelfBoard = createToonMesh(new THREE.BoxGeometry(1.18, 0.045, 0.26), pickWoodColor(), { useGrain: true });
+    shelfGroup.add(shelfBoard);
+
+    [-0.44, 0.44].forEach((bx) => {
+      const bracket = createToonMesh(new THREE.BoxGeometry(0.045, 0.18, 0.22), 0x452e1e);
+      bracket.position.set(bx, -0.1, -0.02);
+      shelfGroup.add(bracket);
+    });
+
+    // Clay Jars & Glass Bottles on Shelf
+    const jar1 = createToonMesh(new THREE.CylinderGeometry(0.075, 0.095, 0.22, 10), 0x754d38, {
+      edgeThreshold: 30,
+      useHullOutline: true,
+      hullThickness: 1.03
+    });
+    jar1.position.set(-0.34, 0.13, 0);
+    shelfGroup.add(jar1);
+
+    const bottle1 = createToonMesh(new THREE.CylinderGeometry(0.035, 0.065, 0.26, 9), 0x3b594e, {
+      edgeThreshold: 30
+    });
+    bottle1.position.set(-0.12, 0.15, 0.02);
+    shelfGroup.add(bottle1);
+
+    const stackedBooksShelf = createToonMesh(new THREE.BoxGeometry(0.26, 0.12, 0.2), 0x5c2e24, { edgeThreshold: 24 });
+    stackedBooksShelf.position.set(0.24, 0.08, 0);
+    shelfGroup.add(stackedBooksShelf);
+
+    // 9C. Storage Barrel & Old Broom in Front-Left Corner
+    const barrel = createToonMesh(new THREE.CylinderGeometry(0.26, 0.24, 0.62, 12), 0x63442e, {
+      edgeThreshold: 30,
+      useGrain: true,
+      useHullOutline: true,
+      hullThickness: 1.028
+    });
+    barrel.position.set(-1.72, 0.36, 1.42);
+    cabinGroup.add(barrel);
+
+    // Iron hoops around barrel
+    [0.18, 0.54].forEach((hy) => {
+      const hoop = createToonMesh(
+        new THREE.TorusGeometry(0.258, 0.012, 6, 16).rotateX(Math.PI * 0.5),
+        0x363230,
+        { noEdge: true }
+      );
+      hoop.position.set(-1.72, hy, 1.42);
+      cabinGroup.add(hoop);
+    });
+
+    // Old Straw Broom leaning near the front wall
+    const broomGroup = new THREE.Group();
+    broomGroup.position.set(-1.25, 0.05, 1.62);
+    broomGroup.rotation.set(-0.18, 0.2, 0.14);
+    cabinGroup.add(broomGroup);
+
+    const broomHandle = createToonMesh(new THREE.CylinderGeometry(0.018, 0.022, 1.35, 7), 0x6b4b35);
+    broomHandle.position.y = 0.72;
+    broomGroup.add(broomHandle);
+
+    const broomBristles = createToonMesh(new THREE.ConeGeometry(0.14, 0.36, 8), 0x9c824c, { edgeThreshold: 30 });
+    broomBristles.position.y = 0.18;
+    broomGroup.add(broomBristles);
+
+    // =========================================================================
+    // 10. ATMOSPHERIC VOLUMETRIC WINDOW LIGHT SHAFTS, SMOKE & FLOATING DUST
+    // =========================================================================
+
+    // 10A. Stylized Translucent Sun/Moon Light Shafts entering Left Window
+    const shaftMat = new THREE.MeshBasicMaterial({
+      color: currentMood.shaftColor,
+      transparent: true,
+      opacity: currentMood.shaftOpacity,
+      depthWrite: false,
+      blending: THREE.AdditiveBlending,
+      side: THREE.DoubleSide
+    });
+
+    const shaftGeo = new THREE.ConeGeometry(0.85, 3.1, 4, 1, true);
+    const windowLightShaft = new THREE.Mesh(shaftGeo, shaftMat);
+    windowLightShaft.position.set(-1.05, 0.85, 0.12);
+    windowLightShaft.rotation.set(0.18, 0.25, -0.78);
+    cabinGroup.add(windowLightShaft);
+
+    // 10B. Rising Stylized Toon Smoke Wisps inside Hearth Hood
+    const hearthSmokePuffs = [];
+    const smokeGeo = new THREE.IcosahedronGeometry(0.08, 1);
+    for (let s = 0; s < 8; s++) {
+      const puff = createToonMesh(smokeGeo, 0xcbd2d9, {
+        noEdge: true,
+        castShadow: false,
+        transparent: true,
+        opacity: 0.45
+      });
+      const prog = s / 8;
+      puff.position.set(1.42, 0.38 + prog * 0.95, -1.28);
+      scene.add(puff);
+      hearthSmokePuffs.push({ mesh: puff, progress: prog, speed: randRange(0.28, 0.38) });
+    }
+
+    // 10C. Floating Dust Motes & Hearth Embers
+    const dustCount = 55;
+    const dustGeo = new THREE.BufferGeometry();
+    const dustPositions = new Float32Array(dustCount * 3);
+    const dustSeeds = [];
+
+    for (let i = 0; i < dustCount; i++) {
+      const dx = randRange(-1.95, 1.95);
+      const dy = randRange(0.25, 2.15);
+      const dz = randRange(-1.65, 1.65);
+      dustPositions[i * 3] = dx;
+      dustPositions[i * 3 + 1] = dy;
+      dustPositions[i * 3 + 2] = dz;
+      dustSeeds.push({
+        baseX: dx,
+        baseY: dy,
+        baseZ: dz,
+        phase: randRange(0, Math.PI * 2),
+        speed: randRange(0.45, 1.15),
+        amp: randRange(0.08, 0.22)
+      });
+    }
+    dustGeo.setAttribute('position', new THREE.BufferAttribute(dustPositions, 3));
+
+    const dustMat = new THREE.PointsMaterial({
+      color: 0xffe49e,
+      size: 0.042,
+      transparent: true,
+      opacity: 0.7,
+      blending: THREE.AdditiveBlending,
+      depthWrite: false
+    });
+    const dustParticles = new THREE.Points(dustGeo, dustMat);
+    scene.add(dustParticles);
+
+    // =========================================================================
+    // 11. HUD CONTROLS, CUTAWAY TOGGLE, CAMERA PRESETS & SHORTCUTS
+    // =========================================================================
+    const hudControls = document.getElementById('hud-controls');
+    const toggleHudBtn = document.getElementById('toggle-hud-btn');
+    let isHudOpen = true;
+
+    toggleHudBtn.addEventListener('click', () => {
+      isHudOpen = !isHudOpen;
+      hudControls.style.display = isHudOpen ? 'flex' : 'none';
+    });
+
+    function setActivePresetButton(presetKey) {
+      document.querySelectorAll('.cam-btn').forEach((btn) => {
+        const active = btn.dataset.preset === presetKey;
+        const spanClass = btn.dataset.preset === 'orbit' ? 'col-span-2 text-center' : 'text-left';
+        btn.className = active
+          ? `cam-btn btn-pill ${spanClass} px-2.5 py-2 rounded-xl font-medium bg-amber-500/25 border border-amber-400/50 text-amber-200 cursor-pointer`
+          : `cam-btn btn-pill ${spanClass} px-2.5 py-2 rounded-xl font-medium bg-white/5 hover:bg-white/10 border border-white/10 text-stone-200 cursor-pointer`;
+      });
+    }
+
+    function applyCameraPreset(presetKey) {
+      const preset = CAMERA_PRESETS[presetKey];
+      if (!preset) return;
+      camState.activePreset = presetKey;
+      setActivePresetButton(presetKey);
+
+      if (presetKey === 'orbit') {
+        const dx = camera.position.x;
+        const dz = camera.position.z;
+        camState.orbitRadius = THREE.MathUtils.clamp(Math.hypot(dx, dz), 3.4, 5.6);
+        camState.orbitAngle = Math.atan2(dx, dz);
+        camState.orbitHeight = 2.65;
+        camState.desiredTarget.copy(preset.target);
+        camState.desiredFov = preset.fov;
+        camState.isTransitioning = true;
+      } else {
+        camState.desiredPos.copy(preset.pos);
+        camState.desiredTarget.copy(preset.target);
+        camState.desiredFov = preset.fov;
+        camState.isTransitioning = true;
+      }
+    }
+
+    document.querySelectorAll('.cam-btn').forEach((btn) => {
+      btn.addEventListener('click', () => applyCameraPreset(btn.dataset.preset));
+    });
+
+    // Mood Buttons
+    function applyMood(moodKey) {
+      if (!MOOD_CONFIGS[moodKey]) return;
+      targetMoodKey = moodKey;
+      document.querySelectorAll('.mood-btn').forEach((btn) => {
+        const active = btn.dataset.mood === moodKey;
+        btn.className = active
+          ? 'mood-btn btn-pill px-2 py-2 rounded-xl font-medium text-center bg-amber-500/25 border border-amber-400/50 text-amber-200 cursor-pointer'
+          : 'mood-btn btn-pill px-2 py-2 rounded-xl font-medium text-center bg-white/5 hover:bg-white/10 border border-white/10 text-stone-200 cursor-pointer';
+      });
+    }
+
+    document.querySelectorAll('.mood-btn').forEach((btn) => {
+      btn.addEventListener('click', () => applyMood(btn.dataset.mood));
+    });
+
+    // Toggle Cutaway vs Full Walls
+    let isCutaway = true;
+    const toggleWallBtn = document.getElementById('toggle-wall-btn');
+    function updateCutawayWalls() {
+      cutawayWallsGroup.visible = !isCutaway;
+      toggleWallBtn.innerHTML = isCutaway
+        ? `<span class="w-2 h-2 rounded-full bg-amber-400"></span><span>Dinding: Cutaway</span>`
+        : `<span class="w-2 h-2 rounded-full bg-purple-400"></span><span>Dinding: Penuh</span>`;
+      toggleWallBtn.className = isCutaway
+        ? 'btn-pill px-3 py-2 rounded-xl font-semibold bg-amber-500/20 border border-amber-400/40 text-amber-200 flex items-center justify-center gap-1.5 cursor-pointer'
+        : 'btn-pill px-3 py-2 rounded-xl font-semibold bg-purple-500/20 border border-purple-400/40 text-purple-200 flex items-center justify-center gap-1.5 cursor-pointer';
+    }
+    // Start in Cutaway mode so the interior is clearly visible
+    updateCutawayWalls();
+
+    toggleWallBtn.addEventListener('click', () => {
+      isCutaway = !isCutaway;
+      updateCutawayWalls();
+    });
+
+    // Toggle Lantern & Hearth Fire
+    const toggleFireBtn = document.getElementById('toggle-fire-btn');
+    toggleFireBtn.addEventListener('click', () => {
+      isFireLit = !isFireLit;
+      emberPile.visible = isFireLit;
+      hearthFlames.forEach((f) => (f.mesh.visible = isFireLit));
+      hearthSmokePuffs.forEach((s) => (s.mesh.visible = isFireLit));
+      lGlass.material.emissiveIntensity = isFireLit ? 2.4 : 0.0;
+
+      toggleFireBtn.innerHTML = isFireLit
+        ? `<span class="w-2 h-2 rounded-full bg-orange-400"></span><span>Api &amp; Lentera: ON</span>`
+        : `<span class="w-2 h-2 rounded-full bg-stone-500"></span><span>Api &amp; Lentera: OFF</span>`;
+      toggleFireBtn.className = isFireLit
+        ? 'btn-pill px-3 py-2 rounded-xl font-semibold bg-orange-500/20 border border-orange-400/40 text-orange-200 flex items-center justify-center gap-1.5 cursor-pointer'
+        : 'btn-pill px-3 py-2 rounded-xl font-semibold bg-white/5 border border-white/15 text-stone-300 flex items-center justify-center gap-1.5 cursor-pointer';
+    });
+
+    // Toggle Ink Outlines
+    const toggleOutlineBtn = document.getElementById('toggle-outline-btn');
+    toggleOutlineBtn.addEventListener('click', () => {
+      showOutlines = !showOutlines;
+      inkOutlineObjects.forEach((obj) => {
+        obj.visible = showOutlines;
+      });
+      toggleOutlineBtn.innerHTML = showOutlines
+        ? `<span class="w-2 h-2 rounded-full bg-emerald-400"></span><span>Ink Outlines: ON</span>`
+        : `<span class="w-2 h-2 rounded-full bg-stone-500"></span><span>Ink Outlines: OFF</span>`;
+      toggleOutlineBtn.className = showOutlines
+        ? 'btn-pill px-3 py-2 rounded-xl font-semibold bg-emerald-500/20 border border-emerald-400/40 text-emerald-200 flex items-center justify-center gap-1.5 cursor-pointer'
+        : 'btn-pill px-3 py-2 rounded-xl font-semibold bg-white/5 border border-white/15 text-stone-300 flex items-center justify-center gap-1.5 cursor-pointer';
+    });
+
+    // Toggle Toon 4-Band vs Smooth PBR
+    const toggleShaderBtn = document.getElementById('toggle-shader-btn');
+    toggleShaderBtn.addEventListener('click', () => {
+      isToonMode = !isToonMode;
+      managedMeshes.forEach(({ mesh, toonMat, stdMat }) => {
+        mesh.material = isToonMode ? toonMat : stdMat;
+      });
+      letterMesh.material = isToonMode
+        ? letterMat
+        : new THREE.MeshStandardMaterial({ map: deskLetterTex, roughness: 0.85 });
+
+      toggleShaderBtn.innerHTML = isToonMode
+        ? `<span class="w-2 h-2 rounded-full bg-sky-400"></span><span>Mode: Toon 4-Band</span>`
+        : `<span class="w-2 h-2 rounded-full bg-purple-400"></span><span>Mode: Smooth PBR</span>`;
+      toggleShaderBtn.className = isToonMode
+        ? 'btn-pill px-3 py-2 rounded-xl font-semibold bg-sky-500/20 border border-sky-400/40 text-sky-200 flex items-center justify-center gap-1.5 cursor-pointer'
+        : 'btn-pill px-3 py-2 rounded-xl font-semibold bg-purple-500/20 border border-purple-400/40 text-purple-200 flex items-center justify-center gap-1.5 cursor-pointer';
+    });
+
+    // Keyboard Shortcuts
+    window.addEventListener('keydown', (e) => {
+      if (e.key === '1') applyCameraPreset('wide');
+      if (e.key === '2') applyCameraPreset('desk');
+      if (e.key === '3') applyCameraPreset('hearth');
+      if (e.key === '4') applyCameraPreset('cot');
+      if (e.key === '5') applyCameraPreset('orbit');
+      if (e.key.toLowerCase() === 'c') {
+        isCutaway = !isCutaway;
+        updateCutawayWalls();
+      }
+    });
+
+    window.addEventListener('resize', () => {
+      camera.aspect = window.innerWidth / window.innerHeight;
+      camera.updateProjectionMatrix();
+      renderer.setSize(window.innerWidth, window.innerHeight);
+    });
+
+    // =========================================================================
+    // 12. MAIN ANIMATION LOOP
+    // =========================================================================
+    const clock = new THREE.Clock();
+
+    function animate() {
+      requestAnimationFrame(animate);
+
+      const dt = Math.min(clock.getDelta(), 0.05);
+      const elapsed = clock.getElapsedTime();
+
+      // 1. Mood Lighting Interpolation
+      const targetMood = MOOD_CONFIGS[targetMoodKey];
+      const moodLerp = 1 - Math.exp(-3.4 * dt);
+
+      currentMood.bg.lerp(new THREE.Color(targetMood.bg), moodLerp);
+      currentMood.fogColor.lerp(new THREE.Color(targetMood.fogColor), moodLerp);
+      currentMood.fogDensity = THREE.MathUtils.lerp(currentMood.fogDensity, targetMood.fogDensity, moodLerp);
+
+      scene.background.copy(currentMood.bg);
+      scene.fog.color.copy(currentMood.fogColor);
+      scene.fog.density = currentMood.fogDensity;
+
+      hemiLight.color.lerp(new THREE.Color(targetMood.hemiSky), moodLerp);
+      hemiLight.groundColor.lerp(new THREE.Color(targetMood.hemiGround), moodLerp);
+      hemiLight.intensity = THREE.MathUtils.lerp(hemiLight.intensity, targetMood.hemiIntensity, moodLerp);
+
+      keyLight.color.lerp(new THREE.Color(targetMood.keyColor), moodLerp);
+      keyLight.intensity = THREE.MathUtils.lerp(keyLight.intensity, targetMood.keyIntensity, moodLerp);
+      keyLight.position.lerp(targetMood.keyPos, moodLerp);
+
+      currentMood.lanternBase = THREE.MathUtils.lerp(currentMood.lanternBase, targetMood.lanternBase, moodLerp);
+      currentMood.hearthBase = THREE.MathUtils.lerp(currentMood.hearthBase, targetMood.hearthBase, moodLerp);
+      shaftMat.color.lerp(new THREE.Color(targetMood.shaftColor), moodLerp);
+      shaftMat.opacity = THREE.MathUtils.lerp(shaftMat.opacity, targetMood.shaftOpacity, moodLerp);
+      dustMat.opacity = THREE.MathUtils.lerp(dustMat.opacity, targetMood.dustOpacity, moodLerp);
+
+      // 2. Flickering Desk Oil Lantern & Stone Hearth Fire
+      if (isFireLit) {
+        const flickerLantern = Math.sin(elapsed * 14.5) * 0.16 + Math.cos(elapsed * 22.0) * 0.1;
+        deskLanternLight.intensity = Math.max(0.4, currentMood.lanternBase + flickerLantern);
+        lGlass.material.emissiveIntensity = 2.1 + flickerLantern * 0.6;
+
+        const flickerHearth = Math.sin(elapsed * 11.5) * 0.25 + Math.cos(elapsed * 19.0) * 0.18;
+        hearthFireLight.intensity = Math.max(0.5, currentMood.hearthBase + flickerHearth);
+
+        hearthFlames.forEach((f) => {
+          f.mesh.scale.y = 0.88 + Math.sin(elapsed * 15.0 + f.phase) * 0.22;
+          f.mesh.rotation.z = Math.cos(elapsed * 10.0 + f.phase) * 0.12;
+        });
+
+        // Rising smoke puffs into chimney hood
+        hearthSmokePuffs.forEach((sp) => {
+          sp.progress += dt * sp.speed;
+          if (sp.progress >= 1.0) sp.progress -= 1.0;
+          const p = sp.progress;
+          sp.mesh.position.set(
+            1.42 + Math.sin(p * 6.0) * 0.06,
+            0.38 + p * 0.98,
+            -1.28 + Math.cos(p * 5.0) * 0.05
+          );
+          sp.mesh.scale.setScalar(0.35 + Math.sin(p * Math.PI) * 0.75);
+        });
+      } else {
+        deskLanternLight.intensity = THREE.MathUtils.lerp(deskLanternLight.intensity, 0.0, moodLerp);
+        hearthFireLight.intensity = THREE.MathUtils.lerp(hearthFireLight.intensity, 0.0, moodLerp);
+      }
+
+      // 3. Floating Dust Motes inside the Cabin
+      const dPos = dustGeo.attributes.position.array;
+      for (let i = 0; i < dustCount; i++) {
+        const s = dustSeeds[i];
+        dPos[i * 3] = s.baseX + Math.sin(elapsed * s.speed + s.phase) * s.amp;
+        dPos[i * 3 + 1] = s.baseY + Math.cos(elapsed * s.speed * 0.8 + s.phase) * (s.amp * 0.75);
+        dPos[i * 3 + 2] = s.baseZ + Math.sin(elapsed * s.speed * 1.1 + s.phase) * s.amp;
+      }
+      dustGeo.attributes.position.needsUpdate = true;
+
+      // 4. Camera Cinematography
+      const camLerp = 1 - Math.exp(-3.8 * dt);
+
+      if (camState.activePreset === 'orbit' && !camState.isUserDragging) {
+        camState.orbitAngle += dt * 0.25;
+        camState.desiredPos.set(
+          Math.sin(camState.orbitAngle) * camState.orbitRadius,
+          camState.orbitHeight + Math.sin(elapsed * 0.55) * 0.16,
+          Math.cos(camState.orbitAngle) * camState.orbitRadius
+        );
+        camera.position.lerp(camState.desiredPos, camLerp);
+        controls.target.lerp(camState.desiredTarget, camLerp);
+      } else if (camState.isTransitioning && !camState.isUserDragging) {
+        camera.position.lerp(camState.desiredPos, camLerp);
+        controls.target.lerp(camState.desiredTarget, camLerp);
+
+        if (
+          camera.position.distanceTo(camState.desiredPos) < 0.015 &&
+          controls.target.distanceTo(camState.desiredTarget) < 0.015
+        ) {
+          camState.isTransitioning = false;
+        }
+      } else if (!camState.isUserDragging) {
+        controls.target.x += Math.sin(elapsed * 0.7) * 0.0002;
+        controls.target.y += Math.cos(elapsed * 0.9) * 0.00015;
+      }
+
+      if (Math.abs(camera.fov - camState.desiredFov) > 0.05) {
+        camera.fov = THREE.MathUtils.lerp(camera.fov, camState.desiredFov, camLerp);
+        camera.updateProjectionMatrix();
+      }
+
+      controls.update();
+      renderer.render(scene, camera);
+    }
+
+    window.addEventListener('load', () => {
+      animate();
+    });
+  </script>
+</body>
+</html>

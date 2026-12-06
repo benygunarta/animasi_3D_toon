@@ -520,3 +520,300 @@ export function getBukuAnimated() {
 `;
 writeFileSync(join(srcDir, 'assets-book.js'), bookJs);
 console.log('src/assets-book.js ditulis (' + bookJs.length + ' karakter)');
+
+// ---------- assets-interior.js (interior gubuk tua) ----------
+const intText = readFileSync(join(refsDir, 'interior_gubuk_tua_3d_toon_shader.html'), 'utf8');
+const intSlice = (startMarker, endMarker, inclusive = true) => {
+  const s = intText.indexOf(startMarker);
+  if (s < 0) throw new Error('Penanda interior tidak ditemukan: ' + startMarker);
+  const e = intText.indexOf(endMarker, s);
+  if (e < 0) throw new Error('Penanda akhir interior tidak ditemukan: ' + endMarker);
+  return intText.slice(s, inclusive ? e + endMarker.length : e).trim();
+};
+const intRng = intSlice('function createRNG(seed = 2026)', "const container = document.getElementById('canvas-container');", false)
+  .replace(/const rand = createRNG\(\d+\);/, 'let rand = createRNG(2026);');
+const intTextures = intSlice('function createWoodGrainTexture()', '// 4. STYLIZED TOON MATERIAL & INK OUTLINE FACTORY', false);
+const intPalette = intSlice('const WOOD_PALETTE', 'const pickMossColor = () => MOSS_PALETTE[Math.floor(rand() * MOSS_PALETTE.length)];');
+let intMain = intSlice('// 6. INTERIOR CABIN ARCHITECTURE (FLOOR, WALLS, CUTAWAY, WINDOW, DOOR, RAFTERS)', 'scene.add(dustParticles);');
+intMain = intMain
+  .replaceAll('scene.add(cabinGroup);', 'root.add(cabinGroup);')
+  .replaceAll('scene.add(puff);', 'root.add(puff);')
+  .replaceAll('scene.add(dustParticles);', 'root.add(dustParticles);');
+const intJs = `// GENERATED oleh scripts/extract-sources.mjs dari references/interior_gubuk_tua_3d_toon_shader.html.
+// Interior gubuk tua satu ruangan (4,4 x 3,8): dinding papan miring, tungku batu dengan bara menyala,
+// meja kerja (buku, surat bersegel, lentera minyak), ranjang, rak, poros cahaya jendela, asap, dan debu
+// melayang — builder disalin apa adanya; material diadaptasi ke sistem bersama skill.
+// Dinding depan+kanan (cutawayWallsGroup sumbernya) selalu disembunyikan agar kamera luar bisa melihat
+// interior. Mode mood sore/malam/pagi tidak ikut — suasana lewat rig lighting controller; flicker
+// lentera/tungku, nyala api, asap tungku, dan debu diterapkan ulang sebagai fungsi t di controller.
+import * as THREE from 'three';
+
+let sharedGradientMap = null;
+let sharedOutlineMat = null;
+let toonGradientMap = null;
+let interiorRefs = null;
+let isFireLit = true;
+const inkOutlineObjects = [];
+const showOutlines = true;
+const inkLineMaterial = new THREE.LineBasicMaterial({ color: 0x14100e, transparent: true, opacity: 0.88 });
+const currentMood = { shaftColor: new THREE.Color(0xffe0b3), shaftOpacity: 0.14, dustOpacity: 0.6, lanternBase: 3.6, hearthBase: 4.2 };
+const deskLanternLight = new THREE.PointLight(0xff9429, 3.6, 6.8, 1.5);
+const hearthFireLight = new THREE.PointLight(0xff6b1a, 4.2, 7.5, 1.5);
+
+export function setInteriorMaterials(gradientMap, outlineMat) {
+  sharedGradientMap = gradientMap;
+  toonGradientMap = gradientMap;
+  sharedOutlineMat = outlineMat;
+}
+
+function createToonMesh(geometry, colorHex, options = {}) {
+  const {
+    map = null,
+    useGrain = false,
+    emissive = 0x000000,
+    emissiveIntensity = 0,
+    castShadow = true,
+    receiveShadow = true,
+    transparent = false,
+    opacity = 1.0,
+    side = THREE.FrontSide,
+  } = options;
+  const mesh = new THREE.Mesh(geometry, new THREE.MeshToonMaterial({
+    color: colorHex,
+    gradientMap: sharedGradientMap,
+    map: map || (useGrain ? woodGrainMap : null),
+    emissive,
+    emissiveIntensity,
+    transparent,
+    opacity,
+    side,
+  }));
+  mesh.castShadow = castShadow;
+  mesh.receiveShadow = receiveShadow;
+  return mesh;
+}
+
+${intRng}
+
+${intTextures}
+
+${intPalette}
+
+export function buildInteriorGubuk() {
+  rand = createRNG(2026);
+  const root = new THREE.Group();
+  deskLanternLight.position.set(-1.12, 1.15, -0.35);
+  root.add(deskLanternLight);
+  hearthFireLight.position.set(1.38, 0.55, -1.25);
+  root.add(hearthFireLight);
+
+${intMain}
+
+  cutawayWallsGroup.visible = false;
+  interiorRefs = { deskLanternLight, hearthFireLight, lGlass, hearthFlames, hearthSmokePuffs, dustSeeds, dustGeo };
+  return root;
+}
+
+export function getInteriorAnimated() {
+  return interiorRefs;
+}
+`;
+writeFileSync(join(srcDir, 'assets-interior.js'), intJs);
+console.log('src/assets-interior.js ditulis (' + intJs.length + ' karakter)');
+
+// ---------- assets-surat.js (surat kuno & amplop perkamen) ----------
+const suratText = readFileSync(join(refsDir, 'surat_kuno_amplop_perkamen_3d.html'), 'utf8');
+const suratSlice = (startMarker, endMarker, inclusive = true) => {
+  const s = suratText.indexOf(startMarker);
+  if (s < 0) throw new Error('Penanda surat tidak ditemukan: ' + startMarker);
+  const e = suratText.indexOf(endMarker, s);
+  if (e < 0) throw new Error('Penanda akhir surat tidak ditemukan: ' + endMarker);
+  return suratText.slice(s, inclusive ? e + endMarker.length : e).trim();
+};
+const suratRng = suratSlice('function createRNG(seed = 8080)', "const container = document.getElementById('canvas-container');", false)
+  .replace(/const rand = createRNG\(\d+\);/, 'let rand = createRNG(8080);');
+const suratTextures = suratSlice('function createWoodDeskTexture()', '// 4. STYLIZED TOON MATERIAL & INK OUTLINE FACTORY', false);
+let suratMain = suratSlice('// 6. WOODEN DESK SURFACE PEDESTAL', 'scene.add(dustParticles);');
+suratMain = suratMain
+  .replaceAll('scene.add(worldGroup);', 'root.add(worldGroup);')
+  .replaceAll('scene.add(dustParticles);', 'root.add(dustParticles);');
+suratMain = suratMain
+  .replace(/const btnToggleFold = document\.getElementById\('btn-toggle-fold'\);\n    const foldActionLabel = document\.getElementById\('fold-action-label'\);\n    const letterStatusLabel = document\.getElementById\('letter-status-label'\);\n    const btnFocusSeal = document\.getElementById\('btn-focus-seal'\);/, '// (DOM HUD surat dibuang dalam porting renderer — lipat/buka via letterTimeline di controller)')
+  .replace(/function updateLetterUI\(\) \{[\s\S]*?\n    \}/, 'function updateLetterUI() {}')
+  .replace("btnToggleFold.addEventListener('click', toggleLetterFold);", '')
+  .replace(/btnFocusSeal\.addEventListener\('click', \(\) => \{[\s\S]*?\}\);\n/, '');
+{
+  const rayStart = suratMain.indexOf('// Click directly on the 3D letter');
+  const rayEnd = suratMain.indexOf('// =========================================================================\n    // 10. FLOATING GOLDEN DUST PARTICLES');
+  if (rayStart < 0 || rayEnd < 0 || rayEnd <= rayStart) throw new Error('Blok raycaster surat tidak ditemukan');
+  const rayBlock = suratMain.slice(rayStart, rayEnd);
+  const keepFrom = rayBlock.indexOf('const raycaster');
+  suratMain = suratMain.slice(0, rayStart) + rayBlock.slice(0, keepFrom) + suratMain.slice(rayEnd);
+}
+const suratJs = `// GENERATED oleh scripts/extract-sources.mjs dari references/surat_kuno_amplop_perkamen_3d.html.
+// Surat kuno perkamen tiga lipatan berartikulasi di atas meja pedestal (+ lilin, tinta bulu, segel lilin
+// merah timbul, dust motes): panel perkamen bertekstur kanvas penuh (tulisan tangan, stempel, tanda
+// tangan) disalin apa adanya; material memakai gradient/outline bersama skill.
+// Interaksi HUD/klik/editor file sumber dibuang — lipat/buka surat dikendalikan controller lewat field
+// letterTimeline pada entri objek (fungsi t murni). Mode mood tidak ikut (rig controller).
+import * as THREE from 'three';
+
+let sharedGradientMap = null;
+let sharedOutlineMat = null;
+let toonGradientMap = null;
+let suratRefs = null;
+const managedMeshes = [];
+const inkOutlineObjects = [];
+const isToonMode = true;
+const showOutlines = true;
+const inkLineMaterial = new THREE.LineBasicMaterial({ color: 0x14100e, transparent: true, opacity: 0.88 });
+const candleLight = new THREE.PointLight(0xff9429, 3.8, 8.5, 1.5);
+
+export function setSuratMaterials(gradientMap, outlineMat) {
+  sharedGradientMap = gradientMap;
+  toonGradientMap = gradientMap;
+  sharedOutlineMat = outlineMat;
+}
+
+function createToonMesh(geometry, colorHex, options = {}) {
+  const {
+    map = null,
+    emissive = 0x000000,
+    emissiveIntensity = 0,
+    castShadow = true,
+    receiveShadow = true,
+    side = THREE.FrontSide,
+  } = options;
+  const mesh = new THREE.Mesh(geometry, new THREE.MeshToonMaterial({
+    color: colorHex,
+    gradientMap: sharedGradientMap,
+    map,
+    emissive,
+    emissiveIntensity,
+    side,
+  }));
+  mesh.castShadow = castShadow;
+  mesh.receiveShadow = receiveShadow;
+  return mesh;
+}
+
+${suratRng}
+
+${suratTextures}
+
+export function buildSuratKuno() {
+  rand = createRNG(8080);
+  const root = new THREE.Group();
+  candleLight.position.set(-1.65, 1.12, -1.15);
+  root.add(candleLight);
+
+${suratMain}
+
+  suratRefs = { topFoldPivot, bottomFoldPivot, flameMesh, candleLight, dustSeeds, dustGeo };
+  return root;
+}
+
+export function getSuratAnimated() {
+  return suratRefs;
+}
+`;
+writeFileSync(join(srcDir, 'assets-surat.js'), suratJs);
+console.log('src/assets-surat.js ditulis (' + suratJs.length + ' karakter)');
+
+// ---------- assets-altar.js (altar pemujaan & sesajen) ----------
+const altarText = readFileSync(join(refsDir, 'altar_pemujaan_sesajen_3d_toon_shader.html'), 'utf8');
+const altarSlice = (startMarker, endMarker, inclusive = true) => {
+  const s = altarText.indexOf(startMarker);
+  if (s < 0) throw new Error('Penanda altar tidak ditemukan: ' + startMarker);
+  const e = altarText.indexOf(endMarker, s);
+  if (e < 0) throw new Error('Penanda akhir altar tidak ditemukan: ' + endMarker);
+  return altarText.slice(s, inclusive ? e + endMarker.length : e).trim();
+};
+const altarPalette = altarSlice('// 3. COLOR PALETTE & REUSABLE GEOMETRIES', '// 4. SCENE ASSEMBLY: PAVILION ENVIRONMENT (BALE & FLOOR)', false);
+let altarMain = altarSlice('// 4. SCENE ASSEMBLY: PAVILION ENVIRONMENT (BALE & FLOOR)', '// 10. CINEMATIC CAMERA PRESETS & SMOOTH DAMPED TRANSITIONS', false);
+altarMain = altarMain
+  .replaceAll('scene.add(worldGroup);', 'root.add(worldGroup);')
+  .replaceAll('Math.random', 'rand');
+const altarJs = `// GENERATED oleh scripts/extract-sources.mjs dari references/altar_pemujaan_sesajen_3d_toon_shader.html.
+// Altar pemujaan Bali (pelinggih) lengkap di paviliun bale: ukiran batu bertingkat, janur sampian,
+// canang sari & sesajen, jaja Bali, lilin pilar berkelip, pembakar dupa berasap, rak sanggar, dan
+// tiga pengrajin duduk menganyam janur — builder disalin apa adanya.
+// Adaptasi: shader GLSL kustom sumber diganti MeshToonMaterial bersama skill (gradientMap 3-langkah
+// + outlineMat controller; opsi grain shader diabaikan, emissiveBoost dipetakan ke emissive warna dasar);
+// Math.random sumber diganti RNG ber-seed agar hasil deterministik. Animasi nyala lilin & asap dupa
+// diterapkan ulang sebagai fungsi t di controller.
+import * as THREE from 'three';
+
+let sharedGradientMap = null;
+let sharedOutlineMat = null;
+let altarRefs = null;
+let outlineMaterial = null;
+const outlineMeshes = [];
+
+export function setAltarMaterials(gradientMap, outlineMat) {
+  sharedGradientMap = gradientMap;
+  sharedOutlineMat = outlineMat;
+  outlineMaterial = outlineMat;
+}
+
+function createRNG(seed = 2026) {
+  let a = seed >>> 0;
+  return function () {
+    a |= 0;
+    a = (a + 0x6D2B79F5) | 0;
+    let t = Math.imul(a ^ (a >>> 15), 1 | a);
+    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+let rand = createRNG(2026);
+
+function getToonMaterial(hexColor, options = {}) {
+  const { emissiveBoost = 0.0, emissive = 0x000000, side = THREE.FrontSide } = options;
+  const boost = emissiveBoost > 0 ? new THREE.Color(hexColor).multiplyScalar(Math.min(1, emissiveBoost)) : null;
+  return new THREE.MeshToonMaterial({
+    color: hexColor,
+    gradientMap: sharedGradientMap,
+    emissive: boost ? boost.getHex() : emissive,
+    emissiveIntensity: 1,
+    side,
+  });
+}
+
+function createToonMesh(geometry, colorHex, options = {}) {
+  const {
+    emissiveBoost = 0.0,
+    emissive = 0x000000,
+    side = THREE.FrontSide,
+  } = options;
+  const boost = emissiveBoost > 0 ? new THREE.Color(colorHex).multiplyScalar(Math.min(1, emissiveBoost)) : null;
+  const mesh = new THREE.Mesh(geometry, new THREE.MeshToonMaterial({
+    color: colorHex,
+    gradientMap: sharedGradientMap,
+    emissive: boost ? boost.getHex() : emissive,
+    emissiveIntensity: boost ? 1 : 1,
+    side,
+  }));
+  mesh.castShadow = true;
+  mesh.receiveShadow = true;
+  return mesh;
+}
+
+${altarPalette}
+
+export function buildAltarPemujaan() {
+  rand = createRNG(2026);
+  const root = new THREE.Group();
+
+${altarMain}
+
+  altarRefs = { candleFlames, smokeWisps };
+  return root;
+}
+
+export function getAltarAnimated() {
+  return altarRefs;
+}
+`;
+writeFileSync(join(srcDir, 'assets-altar.js'), altarJs);
+console.log('src/assets-altar.js ditulis (' + altarJs.length + ' karakter)');

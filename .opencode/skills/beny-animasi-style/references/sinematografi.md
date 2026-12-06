@@ -385,3 +385,5 @@ Analisis naskah lanjutan EP01 (Bayu menceritakan temuannya di gubuk, jauh kemudi
 6. Teknik kecil yang belum tertulis: entrance tanpa langkah, menoleh tajam via rotY badan, dan jeda pengulangan staccato pada dialog.
 
 Yang **sudah** tertutup untuk narasi ini: flashback satu lapis (§12), dialog berhadapan + jarak (§10.1), reaksi beku (§13), horror/dingin sebagai basis suasana (§5–§6), dan ladang kering sebagai basis lokasi (`ladang-sumur`).
+
+*Update pasca-porting §8–§12 pustaka: factory gubuk, interior gubuk (dengan tungku/meja/lentera), altar+sesajen+dupa+lilin, dan surat tiga-lipatan bertekstur teks kini terdata di renderer. Yang masih terbuka dari §18: nested frame tale, cahaya hijau tanpa sumber, teks nama "Tumbal" yang terbaca di halaman, pintu articulated beranimasi, cast Kyai Gemblung, entrance tanpa langkah, menoleh tajam, dan dialog staccato.*

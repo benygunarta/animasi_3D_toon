@@ -17,6 +17,8 @@ import shot_ruang_kerja_overview from './ruang-kerja-overview.js';
 import shot_ruang_kerja_hero from './ruang-kerja-hero.js';
 import shot_gubuk_establishing from './gubuk-establishing.js';
 import shot_gubuk_hero from './gubuk-hero.js';
+import shot_gubuk_dalam_wide from './gubuk-dalam-wide.js';
+import shot_gubuk_dalam_desk from './gubuk-dalam-desk.js';
 
 import shot_ep01_s01_wide from './ep01-s01-wide.js';
 import shot_ep01_s01_medium from './ep01-s01-medium.js';
@@ -97,6 +99,8 @@ export const CAMERA_LIBRARY = {
   'ruang-kerja-hero': shot_ruang_kerja_hero,
   'gubuk-establishing': shot_gubuk_establishing,
   'gubuk-hero': shot_gubuk_hero,
+  'gubuk-dalam-wide': shot_gubuk_dalam_wide,
+  'gubuk-dalam-desk': shot_gubuk_dalam_desk,
   'ep01-s01-wide': shot_ep01_s01_wide,
   'ep01-s01-medium': shot_ep01_s01_medium,
   'ep01-s02-wide': shot_ep01_s02_wide,

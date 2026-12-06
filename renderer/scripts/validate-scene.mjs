@@ -23,6 +23,7 @@ const files = args.length > 0 ? args : [
   'scenes/sample-flashback.json', 'scenes/sample-sumur-diam.json', 'scenes/sample-run.json',
   'scenes/sample-sebut.json', 'scenes/sample-kaki.json',
   'scenes/sample-gubuk.json', 'scenes/sample-buku.json',
+  'scenes/sample-gubuk-dalam.json', 'scenes/sample-surat.json', 'scenes/sample-altar.json',
 ];
 
 const BACKDROPS = new Set(['day', 'sunset', 'night', 'mist', 'greenscreen']);
@@ -67,7 +68,7 @@ for (const file of files) {
 
   // Objek
   for (const o of merged.objects) {
-    if (o.assetId !== 'ruang_tamu_kerja' && o.assetId !== 'gubuk_tua' && o.assetId !== 'buku_tua' && !ExtraFactories[o.assetId] && !resolveFactory(o.assetId, o.source)) errors.push(`aset tidak ditemukan: ${o.assetId}${o.source ? ' (source: ' + o.source + ')' : ''}`);
+    if (o.assetId !== 'ruang_tamu_kerja' && o.assetId !== 'gubuk_tua' && o.assetId !== 'buku_tua' && o.assetId !== 'interior_gubuk' && o.assetId !== 'surat_kuno' && o.assetId !== 'altar_pemujaan' && !ExtraFactories[o.assetId] && !resolveFactory(o.assetId, o.source)) errors.push(`aset tidak ditemukan: ${o.assetId}${o.source ? ' (source: ' + o.source + ')' : ''}`);
     if (o.expression !== undefined && !FAUNA_EXPRESSIONS.has(o.expression)) errors.push(`ekspresi fauna tidak dikenal pada ${o.assetId}: ${o.expression}`);
     if (o.particleMode !== undefined && !PARTICLE_MODES.has(o.particleMode)) errors.push(`particleMode tidak dikenal pada ${o.assetId}: ${o.particleMode}`);
   }

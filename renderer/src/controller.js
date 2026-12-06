@@ -12,6 +12,9 @@ import { ExtraFactories } from './assets-extra.js';
 import { buildRuangTamuKerja, setRoomMaterials, getAnimatedLeaves } from './assets-room.js';
 import { buildGubukTua, setGubukMaterials, getGubukAnimated } from './assets-gubuk.js';
 import { buildBukuTua, setBukuMaterials, getBukuAnimated } from './assets-book.js';
+import { buildInteriorGubuk, setInteriorMaterials, getInteriorAnimated } from './assets-interior.js';
+import { buildSuratKuno, setSuratMaterials, getSuratAnimated } from './assets-surat.js';
+import { buildAltarPemujaan, setAltarMaterials, getAltarAnimated } from './assets-altar.js';
 import { CASTS } from './cast.js';
 import { CharacterPose } from './pose.js';
 import { evaluateTrack, activeStepTrack } from './timeline.js';
@@ -383,6 +386,12 @@ export function createSceneController(sceneJsonIn, canvas) {
       group = buildGubukTua();
     } else if (entry.assetId === 'buku_tua') {
       group = buildBukuTua();
+    } else if (entry.assetId === 'interior_gubuk') {
+      group = buildInteriorGubuk();
+    } else if (entry.assetId === 'surat_kuno') {
+      group = buildSuratKuno();
+    } else if (entry.assetId === 'altar_pemujaan') {
+      group = buildAltarPemujaan();
     } else {
       const factory = ExtraFactories[entry.assetId] || resolveFactory(entry.assetId, entry.source);
       if (!factory) throw new Error('Asset tidak ditemukan: ' + entry.assetId + (entry.source ? ' (source: ' + entry.source + ')' : ''));
@@ -556,6 +565,99 @@ export function createSceneController(sceneJsonIn, canvas) {
         Bk.dustGeo.attributes.position.needsUpdate = true;
       }
     }
+    if (state.entry.assetId === 'interior_gubuk') {
+      // Lentera meja + api tungku berkelip, nyala api tungku naik-turun, asap tungku, debu cabin —
+      // semua fungsi t murni mengikuti rumus loop sumbernya (§12).
+      const Ix = getInteriorAnimated();
+      if (Ix) {
+        const flickerLantern = Math.sin(t * 14.5) * 0.16 + Math.cos(t * 22.0) * 0.1;
+        Ix.deskLanternLight.intensity = Math.max(0.4, 3.6 + flickerLantern);
+        Ix.lGlass.material.emissiveIntensity = 2.1 + flickerLantern * 0.6;
+        const flickerHearth = Math.sin(t * 11.5) * 0.25 + Math.cos(t * 19.0) * 0.18;
+        Ix.hearthFireLight.intensity = Math.max(0.5, 4.2 + flickerHearth);
+        for (const f of Ix.hearthFlames) {
+          f.mesh.scale.y = 0.88 + Math.sin(t * 15.0 + f.phase) * 0.22;
+          f.mesh.rotation.z = Math.cos(t * 10.0 + f.phase) * 0.12;
+        }
+        for (const sp of Ix.hearthSmokePuffs) {
+          const p = (sp.progress + t * sp.speed) % 1;
+          sp.mesh.position.set(
+            1.42 + Math.sin(p * 6.0) * 0.06,
+            0.38 + p * 0.98,
+            -1.28 + Math.cos(p * 5.0) * 0.05,
+          );
+          sp.mesh.scale.setScalar(0.35 + Math.sin(p * Math.PI) * 0.75);
+        }
+        const dPos = Ix.dustGeo.attributes.position.array;
+        for (let di = 0; di < Ix.dustSeeds.length; di++) {
+          const s = Ix.dustSeeds[di];
+          dPos[di * 3] = s.baseX + Math.sin(t * s.speed + s.phase) * s.amp;
+          dPos[di * 3 + 1] = s.baseY + Math.cos(t * s.speed * 0.8 + s.phase) * (s.amp * 0.75);
+          dPos[di * 3 + 2] = s.baseZ + Math.sin(t * s.speed * 1.1 + s.phase) * s.amp;
+        }
+        Ix.dustGeo.attributes.position.needsUpdate = true;
+      }
+    }
+    if (state.entry.assetId === 'surat_kuno') {
+      // Lipatan surat tiga sebagai fungsi t dari letterTimeline ([{time, action:'fold'|'unfold'}],
+      // pendekatan eksponensial rate 5,5 seperti loop sumber). Tanpa timeline: surat terbuka.
+      const Sx = getSuratAnimated();
+      if (Sx) {
+        const events = (state.entry.letterTimeline?.length ? [...state.entry.letterTimeline] : [{ time: 0, action: 'unfold' }]).sort((a, b) => a.time - b.time);
+        let fold = 0, target = 0, lastT = 0;
+        for (const ev of events) {
+          if (ev.time > t) break;
+          fold = target + (fold - target) * Math.exp(-5.5 * (ev.time - lastT));
+          lastT = ev.time;
+          target = ev.action === 'fold' ? 1 : 0;
+        }
+        fold = target + (fold - target) * Math.exp(-5.5 * (t - lastT));
+        const topT = Math.min(1, Math.max(0, fold / 0.65));
+        const botT = Math.min(1, Math.max(0, (fold - 0.25) / 0.75));
+        const easeTop = topT * topT * (3 - 2 * topT);
+        const easeBot = botT * botT * (3 - 2 * botT);
+        Sx.topFoldPivot.rotation.x = -easeTop * (Math.PI * 0.972);
+        Sx.topFoldPivot.position.y = 0.004 + easeTop * 0.016;
+        Sx.bottomFoldPivot.rotation.x = easeBot * (Math.PI * 0.978);
+        Sx.bottomFoldPivot.position.y = 0.008 + easeBot * 0.032;
+        const flicker = Math.sin(t * 15.0) * 0.18 + Math.cos(t * 24.0) * 0.12 + Math.sin(t * 6.0) * 0.15;
+        Sx.candleLight.intensity = Math.max(0.4, 3.8 + flicker);
+        Sx.flameMesh.scale.set(
+          1.0 + Math.sin(t * 18.0) * 0.08,
+          1.0 + Math.cos(t * 14.0) * 0.14,
+          1.0 + Math.sin(t * 18.0) * 0.08,
+        );
+        Sx.flameMesh.rotation.z = Math.sin(t * 9.0) * 0.08;
+        const dPos = Sx.dustGeo.attributes.position.array;
+        for (let di = 0; di < Sx.dustSeeds.length; di++) {
+          const s = Sx.dustSeeds[di];
+          dPos[di * 3] = s.baseX + Math.sin(t * s.speed + s.phase) * s.amp;
+          dPos[di * 3 + 1] = s.baseY + Math.cos(t * s.speed * 0.8 + s.phase) * (s.amp * 0.75);
+          dPos[di * 3 + 2] = s.baseZ + Math.sin(t * s.speed * 1.1 + s.phase) * s.amp;
+        }
+        Sx.dustGeo.attributes.position.needsUpdate = true;
+      }
+    }
+    if (state.entry.assetId === 'altar_pemujaan') {
+      // Nyala lilin pilar berkelip + asap dupa naik berputar — fungsi t mengikuti loop sumbernya (§12).
+      const Ax = getAltarAnimated();
+      if (Ax) {
+        for (const f of Ax.candleFlames) {
+          const flick = Math.sin(t * f.speed + f.phase) * 0.14 + Math.cos(t * (f.speed * 1.7) + f.phase) * 0.08;
+          f.pivot.scale.set(f.baseScale * (1.0 - flick * 0.45), f.baseScale * (1.0 + flick), f.baseScale * (1.0 - flick * 0.45));
+          f.pivot.rotation.z = Math.sin(t * 4.0 + f.phase) * 0.08;
+        }
+        for (const puff of Ax.smokeWisps) {
+          const d = puff.userData;
+          const p = (d.progress + t * d.speed) % 1;
+          const swayX = Math.sin(t * d.swirlFreq + d.phase + p * 5.0) * d.swirlRadius * (0.4 + p * 1.8);
+          const swayZ = Math.cos(t * (d.swirlFreq * 0.85) + d.phase + p * 4.2) * d.swirlRadius * (0.4 + p * 1.5);
+          puff.position.set(d.origin.x + swayX, d.origin.y + p * d.maxHeight, d.origin.z + swayZ);
+          const radius = (0.04 + p * 0.13) * (0.4 + 0.6 * Math.sin(p * Math.PI));
+          puff.scale.set(radius, radius * 1.35, radius);
+        }
+      }
+    }
     if (state.animFn) {
       if (t < state.lastAnimT - 1e-9) { rebuildObject(state); poseObject(state, t); return; }
       while (state.lastAnimT < t - 1e-9) {
@@ -693,6 +795,9 @@ export function createSceneController(sceneJsonIn, canvas) {
   setRoomMaterials(gradientMap, sharedOutlineMat);
   setGubukMaterials(gradientMap, sharedOutlineMat);
   setBukuMaterials(gradientMap, sharedOutlineMat);
+  setInteriorMaterials(gradientMap, sharedOutlineMat);
+  setSuratMaterials(gradientMap, sharedOutlineMat);
+  setAltarMaterials(gradientMap, sharedOutlineMat);
 
   const groundMesh = threeScene.getObjectByName('__ground__');
   if (groundMesh) groundMesh.material.gradientMap = gradientMap, groundMesh.material.needsUpdate = true;

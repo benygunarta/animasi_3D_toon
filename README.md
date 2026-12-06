@@ -42,7 +42,10 @@ renderer/
 │   ├── sample-sebut.json        # contoh cue narasi: disebut tampil (onScreen) vs disebut off-screen disengaja (§15)
 │   ├── sample-kaki.json         # contoh pilihan framing: full-body → shoot kaki, keduanya bertag & terverifikasi (§17)
 │   ├── sample-gubuk.json        # contoh set gubuk_tua: Kyai menyapa di depan tangga (lokasi gubuk-pemujaan)
-│   └── sample-buku.json         # contoh buku_tua: tertutup → terbuka → halaman membalik via bookTimeline
+│   ├── sample-buku.json         # contoh buku_tua: tertutup → terbuka → halaman membalik via bookTimeline
+│   ├── sample-gubuk-dalam.json  # contoh interior_gubuk: Kyai & Bayu di dalam gubuk (lokasi gubuk-dalam)
+│   ├── sample-surat.json        # contoh surat_kuno: tersegel → terbuka terbaca via letterTimeline
+│   └── sample-altar.json        # contoh altar_pemujaan: paviliun altar, sesajen, lilin & dupa
 │   └── sample-fauna.json        # contoh fauna: singa/jerapah/merak/penguin (source fauna) + orbit
 ├── scripts/
 │   ├── extract-sources.mjs      # generate src/character.js & src/assets.js dari file kanonis skill
@@ -59,6 +62,9 @@ renderer/
     ├── assets-room.js           # GENERATED: set ruang tamu-kerja minimalis (builder diekstrak dari file sumbernya)
     ├── assets-gubuk.js          # GENERATED: set gubuk tua diorama (builder diekstrak dari file sumbernya)
     ├── assets-book.js           # GENERATED: buku tua antik berartikulasi (builder diekstrak dari file sumbernya)
+    ├── assets-interior.js       # GENERATED: interior gubuk tua (builder diekstrak dari file sumbernya)
+    ├── assets-surat.js          # GENERATED: surat kuno perkamen tiga lipatan (builder diekstrak dari file sumbernya)
+    ├── assets-altar.js          # GENERATED: altar pemujaan & sesajen (builder diekstrak dari file sumbernya)
     ├── pose.js                  # mesin pose 14 mode (simulasi langkah tetap 1/60s)
     └── timeline.js              # evaluateTrack smoothStep + track langkah animasi/ekspresi
 ```

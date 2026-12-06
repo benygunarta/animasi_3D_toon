@@ -13,6 +13,7 @@ import dusunJalan from './dusun-jalan.js';
 import gangMalam from './gang-malam.js';
 import ladangSumur from './ladang-sumur.js';
 import gubukPemujaan from './gubuk-pemujaan.js';
+import gubukDalam from './gubuk-dalam.js';
 
 export const LOCATION_LIBRARY = {
   'kelas': kelas,
@@ -26,4 +27,5 @@ export const LOCATION_LIBRARY = {
   'gang-malam': gangMalam,
   'ladang-sumur': ladangSumur,
   'gubuk-pemujaan': gubukPemujaan,
+  'gubuk-dalam': gubukDalam,
 };
