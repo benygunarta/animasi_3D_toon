@@ -1,0 +1,1214 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Kamar Kos 3D — Anime Cel-Shaded Diorama</title>
+    <!-- Tailwind CSS untuk UI minimalis & responsif -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Plus Jakarta Sans & JetBrains Mono -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+    
+    <style>
+        body {
+            margin: 0;
+            overflow: hidden;
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            background-color: #161822;
+            user-select: none;
+            -webkit-user-select: none;
+        }
+        canvas {
+            display: block;
+            width: 100vw;
+            height: 100vh;
+            outline: none;
+        }
+        .font-mono-code {
+            font-family: 'JetBrains Mono', monospace;
+        }
+        /* Glassmorphism HUD Panel */
+        .glass-panel {
+            background: rgba(255, 255, 255, 0.78);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border: 2px solid rgba(30, 32, 48, 0.85);
+            box-shadow: 4px 4px 0px rgba(30, 32, 48, 0.85);
+            transition: all 0.25s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+        .dark-hud .glass-panel {
+            background: rgba(24, 27, 40, 0.82);
+            border: 2px solid rgba(165, 180, 252, 0.5);
+            box-shadow: 4px 4px 0px rgba(10, 12, 20, 0.9);
+            color: #f1f5f9;
+        }
+        /* Anime Comic Button Style */
+        .toon-btn {
+            transition: transform 0.15s ease, box-shadow 0.15s ease, background-color 0.2s ease;
+            border: 1.5px solid #1e2030;
+            box-shadow: 2px 2px 0px #1e2030;
+        }
+        .toon-btn:hover {
+            transform: translate(-1px, -1px);
+            box-shadow: 3px 3px 0px #1e2030;
+        }
+        .toon-btn:active {
+            transform: translate(1px, 1px);
+            box-shadow: 1px 1px 0px #1e2030;
+        }
+        .dark-hud .toon-btn {
+            border-color: rgba(165, 180, 252, 0.45);
+            box-shadow: 2px 2px 0px rgba(9, 11, 19, 0.9);
+        }
+        .toon-btn.active {
+            background-color: #ff7e67;
+            color: #ffffff;
+            border-color: #1e2030;
+        }
+        .dark-hud .toon-btn.active {
+            background-color: #6366f1;
+            color: #ffffff;
+            border-color: #c7d2fe;
+        }
+        /* Custom scrollbar for mobile horizontal scroll if needed */
+        .no-scrollbar::-webkit-scrollbar {
+            display: none;
+        }
+        .no-scrollbar {
+            -ms-overflow-style: none;
+            scrollbar-width: none;
+        }
+        /* Loading overlay */
+        #loader {
+            transition: opacity 0.6s ease, visibility 0.6s ease;
+        }
+    </style>
+
+    <!-- Import Map untuk Three.js ES Modules -->
+    <script type="importmap">
+        {
+            "imports": {
+                "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
+                "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"
+            }
+        }
+    </script>
+</head>
+<body class="text-slate-900">
+
+    <!-- Loading Screen Estetis -->
+    <div id="loader" class="fixed inset-0 z-50 flex flex-col items-center justify-center bg-[#FFF8EE]">
+        <div class="w-16 h-16 border-4 border-slate-900 border-t-[#FF7E67] rounded-full animate-spin mb-4"></div>
+        <h2 class="text-xl font-bold tracking-tight text-slate-900">Merapikan Kamar Kos...</h2>
+        <p class="text-xs font-mono-code text-slate-500 mt-1">Menyiapkan Toon Shader & Outline</p>
+    </div>
+
+    <!-- Canvas Container -->
+    <div id="canvas-container" class="fixed inset-0"></div>
+
+    <!-- HUD Overlay -->
+    <div id="hud-root" class="fixed inset-0 pointer-events-none flex flex-col justify-between p-4 sm:p-6 z-10">
+        
+        <!-- Top Bar: Title & Interactive Environment Toggles -->
+        <div class="flex flex-col md:flex-row md:items-start justify-between gap-3">
+            <!-- Title Card -->
+            <div class="glass-panel rounded-2xl px-4 py-3 pointer-events-auto max-w-sm">
+                <div class="flex items-center gap-2.5">
+                    <span class="inline-block w-3 h-3 rounded-full bg-[#FF7E67] border border-slate-900"></span>
+                    <h1 class="font-bold text-base sm:text-lg tracking-tight leading-none">Kamar Kos No. 07</h1>
+                    <span id="time-badge" class="ml-auto text-[11px] font-mono-code font-semibold px-2 py-0.5 rounded-full bg-amber-200 text-slate-900 border border-slate-900">
+                        SIANG
+                    </span>
+                </div>
+                <p class="text-xs opacity-75 mt-1.5 leading-relaxed">
+                    Diorama 3D Cel-Shaded • Drag untuk memutar, Scroll untuk zoom, atau klik objek/tombol.
+                </p>
+            </div>
+
+            <!-- Interactive Controls (Day/Night, Desk Lamp, Fan, Outline) -->
+            <div class="glass-panel rounded-2xl p-2.5 pointer-events-auto flex flex-wrap items-center gap-2 self-start">
+                <!-- Toggle Siang / Malam -->
+                <button id="btn-daynight" class="toon-btn rounded-xl px-3 py-2 text-xs font-semibold flex items-center gap-1.5 bg-amber-100 text-slate-900 cursor-pointer" title="Ubah Suasana Siang / Malam">
+                    <span id="icon-daynight">☀️</span>
+                    <span id="label-daynight">Mode Malam</span>
+                </button>
+
+                <!-- Toggle Lampu Meja -->
+                <button id="btn-lamp" class="toon-btn rounded-xl px-3 py-2 text-xs font-semibold flex items-center gap-1.5 bg-white text-slate-900 cursor-pointer" title="Nyalakan/Matikan Lampu Belajar">
+                    <span>💡</span>
+                    <span id="label-lamp">Lampu: OFF</span>
+                </button>
+
+                <!-- Toggle Kipas Angin -->
+                <button id="btn-fan" class="toon-btn active rounded-xl px-3 py-2 text-xs font-semibold flex items-center gap-1.5 cursor-pointer" title="Nyalakan/Matikan Kipas Angin">
+                    <span>🌀</span>
+                    <span id="label-fan">Kipas: ON</span>
+                </button>
+
+                <!-- Toggle Toon Outline -->
+                <button id="btn-outline" class="toon-btn active rounded-xl px-3 py-2 text-xs font-semibold flex items-center gap-1.5 cursor-pointer" title="Aktifkan/Matikan Garis Outline Anime">
+                    <span>✒️</span>
+                    <span id="label-outline">Outline: ON</span>
+                </button>
+            </div>
+        </div>
+
+        <!-- Notification Toast (Message Box pengganti alert) -->
+        <div id="toast-msg" class="self-center glass-panel rounded-xl px-4 py-2 text-xs font-semibold opacity-0 transform translate-y-2 transition-all duration-300 pointer-events-none">
+            Interaksi siap!
+        </div>
+
+        <!-- Bottom Bar: Cinematic Camera Presets -->
+        <div class="flex flex-col items-center gap-2">
+            <div class="glass-panel rounded-2xl p-2 pointer-events-auto flex items-center gap-1.5 sm:gap-2 overflow-x-auto max-w-full no-scrollbar">
+                <span class="hidden sm:inline-block text-[11px] font-mono-code font-semibold uppercase tracking-wider opacity-60 px-2">
+                    Kamera:
+                </span>
+                <button data-cam="establishing" class="cam-btn toon-btn active rounded-xl px-3 py-2 text-xs font-semibold whitespace-nowrap cursor-pointer">
+                    🏠 Establishing Shot
+                </button>
+                <button data-cam="desk" class="cam-btn toon-btn rounded-xl px-3 py-2 text-xs font-semibold bg-white/90 text-slate-900 whitespace-nowrap cursor-pointer">
+                    💻 Meja Belajar
+                </button>
+                <button data-cam="bed" class="cam-btn toon-btn rounded-xl px-3 py-2 text-xs font-semibold bg-white/90 text-slate-900 whitespace-nowrap cursor-pointer">
+                    🛏️ Sudut Santai
+                </button>
+                <button data-cam="orbit" class="cam-btn toon-btn rounded-xl px-3 py-2 text-xs font-semibold bg-white/90 text-slate-900 whitespace-nowrap cursor-pointer">
+                    🎥 Auto-Orbit
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Main Three.js Application -->
+    <script type="module">
+        import * as THREE from 'three';
+        import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+        import { OutlineEffect } from 'three/addons/effects/OutlineEffect.js';
+
+        // ==========================================
+        // 1. STATE & KONFIGURASI APLIKASI
+        // ==========================================
+        const state = {
+            isNight: false,
+            lampOn: false,
+            fanOn: true,
+            outlineOn: true,
+            autoOrbit: false,
+            activePreset: 'establishing',
+            isTransitioning: false
+        };
+
+        // Preset Kamera Sinematik (Position, Target, FOV)
+        const cameraPresets = {
+            establishing: {
+                pos: new THREE.Vector3(6.8, 5.4, 6.8),
+                target: new THREE.Vector3(-0.2, 1.35, -0.2),
+                fov: 45
+            },
+            desk: {
+                pos: new THREE.Vector3(1.15, 2.25, 0.65),
+                target: new THREE.Vector3(-1.35, 1.35, -1.35),
+                fov: 35
+            },
+            bed: {
+                pos: new THREE.Vector3(2.3, 2.35, 2.7),
+                target: new THREE.Vector3(-1.1, 1.15, 0.85),
+                fov: 40
+            },
+            orbit: {
+                pos: new THREE.Vector3(6.5, 4.8, 6.5),
+                target: new THREE.Vector3(0, 1.3, 0),
+                fov: 45
+            }
+        };
+
+        // Target interpolasi kamera
+        const camLerpTarget = {
+            pos: cameraPresets.establishing.pos.clone(),
+            target: cameraPresets.establishing.target.clone(),
+            fov: cameraPresets.establishing.fov
+        };
+
+        // ==========================================
+        // 2. INISIALISASI SCENE, RENDERER & OUTLINE
+        // ==========================================
+        const container = document.getElementById('canvas-container');
+        const scene = new THREE.Scene();
+        
+        // Warna latar belakang langit siang & malam
+        const skyColorDay = new THREE.Color('#DCEEFF');
+        const skyColorNight = new THREE.Color('#111424');
+        scene.background = skyColorDay.clone();
+        scene.fog = new THREE.FogExp2('#DCEEFF', 0.018);
+
+        const camera = new THREE.PerspectiveCamera(
+            cameraPresets.establishing.fov,
+            window.innerWidth / window.innerHeight,
+            0.1,
+            100
+        );
+        camera.position.copy(cameraPresets.establishing.pos);
+
+        const renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
+        renderer.setSize(window.innerWidth, window.innerHeight);
+        renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+        renderer.shadowMap.enabled = true;
+        renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+        renderer.toneMapping = THREE.NoToneMapping; // Menjaga warna cel-shading tetap murni & cerah
+        container.appendChild(renderer.domElement);
+
+        // OutlineEffect untuk garis tepi komik/anime
+        const effect = new OutlineEffect(renderer, {
+            defaultThickness: 0.0032,
+            defaultColor: [0.11, 0.12, 0.18],
+            defaultAlpha: 1.0,
+            defaultKeepAlive: true
+        });
+
+        // OrbitControls dengan batasan agar tidak tembus lantai/tembok
+        const controls = new OrbitControls(camera, renderer.domElement);
+        controls.enableDamping = true;
+        controls.dampingFactor = 0.06;
+        controls.target.copy(cameraPresets.establishing.target);
+        controls.minDistance = 2.2;
+        controls.maxDistance = 14.5;
+        controls.maxPolarAngle = Math.PI / 2 - 0.04; // Mencegah kamera turun di bawah lantai
+        controls.minPolarAngle = 0.15;
+        controls.panSpeed = 0.7;
+
+        // Hentikan transisi preset atau auto-orbit saat user menyentuh kontrol secara manual
+        controls.addEventListener('start', () => {
+            state.isTransitioning = false;
+            if (state.autoOrbit) {
+                state.autoOrbit = false;
+                updateCameraButtons('');
+            }
+        });
+
+        // ==========================================
+        // 3. TOON SHADER GRADIENT MAP & PROSEDURAL TEXTURES
+        // ==========================================
+        function createToonGradientMap(steps = 4) {
+            const colors = new Uint8Array(steps);
+            for (let i = 0; i < steps; i++) {
+                // Kurva step cel-shading yang kontras namun lembut
+                const val = Math.round(((i + 0.65) / steps) * 255);
+                colors[i] = Math.min(255, Math.max(55, val));
+            }
+            const gradientMap = new THREE.DataTexture(colors, steps, 1, THREE.RedFormat);
+            gradientMap.minFilter = THREE.NearestFilter;
+            gradientMap.magFilter = THREE.NearestFilter;
+            gradientMap.generateMipmaps = false;
+            gradientMap.needsUpdate = true;
+            return gradientMap;
+        }
+
+        const toonGradient4 = createToonGradientMap(4);
+        const toonGradient3 = createToonGradientMap(3);
+
+        // Helper membuat MeshToonMaterial dengan konfigurasi standar anime
+        function toonMat(colorHex, options = {}) {
+            return new THREE.MeshToonMaterial({
+                color: colorHex,
+                gradientMap: options.steps === 3 ? toonGradient3 : toonGradient4,
+                ...options
+            });
+        }
+
+        // Prosedural Texture: Lantai Keramik Putih-Krem Khas Kos
+        function createTileTexture() {
+            const canvas = document.createElement('canvas');
+            canvas.width = 512;
+            canvas.height = 512;
+            const ctx = canvas.getContext('2d');
+
+            // Warna dasar keramik
+            ctx.fillStyle = '#F7F4EB';
+            ctx.fillRect(0, 0, 512, 512);
+
+            // Variasi ubin papan catur halus
+            ctx.fillStyle = '#EFECE1';
+            ctx.fillRect(0, 0, 256, 256);
+            ctx.fillRect(256, 256, 256, 256);
+
+            // Garis nat keramik
+            ctx.strokeStyle = '#CFC9B8';
+            ctx.lineWidth = 4;
+            ctx.strokeRect(0, 0, 256, 256);
+            ctx.strokeRect(256, 0, 256, 256);
+            ctx.strokeRect(0, 256, 256, 256);
+            ctx.strokeRect(256, 256, 256, 256);
+
+            const tex = new THREE.CanvasTexture(canvas);
+            tex.wrapS = THREE.RepeatWrapping;
+            tex.wrapT = THREE.RepeatWrapping;
+            tex.repeat.set(4, 4);
+            return tex;
+        }
+
+        // Prosedural Texture: Sprei Kotak-Kotak Pastel (Gingham)
+        function createPlaidTexture(c1 = '#A8D8EA', c2 = '#FFFFFF', c3 = '#7BC4DF') {
+            const canvas = document.createElement('canvas');
+            canvas.width = 256;
+            canvas.height = 256;
+            const ctx = canvas.getContext('2d');
+
+            ctx.fillStyle = c2;
+            ctx.fillRect(0, 0, 256, 256);
+
+            ctx.fillStyle = c1;
+            ctx.globalAlpha = 0.65;
+            for (let x = 0; x < 256; x += 64) ctx.fillRect(x, 0, 32, 256);
+            for (let y = 0; y < 256; y += 64) ctx.fillRect(0, y, 256, 32);
+
+            ctx.fillStyle = c3;
+            ctx.globalAlpha = 0.45;
+            for (let x = 0; x < 256; x += 64) {
+                for (let y = 0; y < 256; y += 64) {
+                    ctx.fillRect(x, y, 32, 32);
+                }
+            }
+
+            const tex = new THREE.CanvasTexture(canvas);
+            tex.wrapS = THREE.RepeatWrapping;
+            tex.wrapT = THREE.RepeatWrapping;
+            tex.repeat.set(3, 5);
+            return tex;
+        }
+
+        // Prosedural Texture: Layar Laptop (VS Code / Anime Lo-Fi UI)
+        function createLaptopScreenTexture() {
+            const canvas = document.createElement('canvas');
+            canvas.width = 512;
+            canvas.height = 320;
+            const ctx = canvas.getContext('2d');
+
+            // Background IDE gelap
+            ctx.fillStyle = '#1E1E2E';
+            ctx.fillRect(0, 0, 512, 320);
+
+            // Sidebar
+            ctx.fillStyle = '#181825';
+            ctx.fillRect(0, 0, 75, 320);
+
+            // Top tab bar
+            ctx.fillStyle = '#11111B';
+            ctx.fillRect(75, 0, 437, 26);
+            ctx.fillStyle = '#313244';
+            ctx.fillRect(80, 4, 110, 22);
+
+            // Baris kode warna-warni
+            const codeColors = ['#F38BA8', '#A6E3A1', '#89B4FA', '#F9E2AF', '#CBA6F7', '#94E2D5'];
+            for (let i = 0; i < 14; i++) {
+                const y = 42 + i * 18;
+                const indent = (i % 3) * 18;
+                const w1 = 45 + ((i * 37) % 90);
+                const w2 = 30 + ((i * 53) % 110);
+
+                ctx.fillStyle = codeColors[i % codeColors.length];
+                ctx.fillRect(95 + indent, y, w1, 8);
+
+                ctx.fillStyle = '#CDD6F4';
+                ctx.fillRect(95 + indent + w1 + 10, y, w2, 8);
+            }
+
+            // Mini preview window di kanan layar
+            ctx.fillStyle = '#26283B';
+            ctx.fillRect(340, 42, 150, 120);
+            ctx.fillStyle = '#FF7E67';
+            ctx.beginPath();
+            ctx.arc(415, 95, 28, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.fillStyle = '#A6E3A1';
+            ctx.fillRect(365, 132, 100, 12);
+
+            return new THREE.CanvasTexture(canvas);
+        }
+
+        // Prosedural Texture: Poster Anime & Kalender Dinding
+        function createPosterTexture(type = 'anime') {
+            const canvas = document.createElement('canvas');
+            canvas.width = 256;
+            canvas.height = 360;
+            const ctx = canvas.getContext('2d');
+
+            if (type === 'anime') {
+                // Langit senja pastel
+                const grad = ctx.createLinearGradient(0, 0, 0, 360);
+                grad.addColorStop(0, '#4A6FA5');
+                grad.addColorStop(0.55, '#FF9A8B');
+                grad.addColorStop(1, '#FF6A88');
+                ctx.fillStyle = grad;
+                ctx.fillRect(0, 0, 256, 360);
+
+                // Matahari / Bulan besar
+                ctx.fillStyle = '#FFF3B0';
+                ctx.beginPath();
+                ctx.arc(128, 155, 62, 0, Math.PI * 2);
+                ctx.fill();
+
+                // Siluet bukit & tiang listrik khas anime
+                ctx.fillStyle = '#2B2D42';
+                ctx.beginPath();
+                ctx.moveTo(0, 280);
+                ctx.lineTo(90, 235);
+                ctx.lineTo(190, 265);
+                ctx.lineTo(256, 225);
+                ctx.lineTo(256, 360);
+                ctx.lineTo(0, 360);
+                ctx.fill();
+
+                // Tiang listrik
+                ctx.fillRect(175, 110, 6, 170);
+                ctx.fillRect(152, 130, 52, 4);
+                ctx.fillRect(156, 148, 44, 4);
+
+                // Teks Tipografi Jepang/Indie
+                ctx.fillStyle = '#FFFFFF';
+                ctx.font = 'bold 22px sans-serif';
+                ctx.fillText('LO-FI KOS', 24, 46);
+                ctx.font = '13px monospace';
+                ctx.fillText('SENJA DI BALI • 2026', 24, 68);
+            } else {
+                // Kalender Dinding
+                ctx.fillStyle = '#FFFFFF';
+                ctx.fillRect(0, 0, 256, 360);
+                ctx.fillStyle = '#FF6B6B';
+                ctx.fillRect(0, 0, 256, 95);
+
+                ctx.fillStyle = '#FFFFFF';
+                ctx.font = 'bold 28px sans-serif';
+                ctx.fillText('DESEMBER', 24, 52);
+                ctx.font = '16px monospace';
+                ctx.fillText('2026 • SEMESTER 5', 24, 78);
+
+                // Grid tanggal
+                ctx.fillStyle = '#334155';
+                ctx.font = 'bold 16px monospace';
+                for (let r = 0; r < 5; r++) {
+                    for (let c = 0; c < 7; c++) {
+                        const day = r * 7 + c + 1;
+                        if (day <= 31) {
+                            ctx.fillStyle = c === 6 ? '#EF4444' : '#334155';
+                            if (day === 7) {
+                                ctx.fillStyle = '#FBBF24';
+                                ctx.beginPath();
+                                ctx.arc(28 + c * 32, 135 + r * 42, 13, 0, Math.PI * 2);
+                                ctx.fill();
+                                ctx.fillStyle = '#1E293B';
+                            }
+                            ctx.fillText(String(day).padStart(2, '0'), 18 + c * 32, 141 + r * 42);
+                        }
+                    }
+                }
+            }
+
+            return new THREE.CanvasTexture(canvas);
+        }
+
+        // ==========================================
+        // 4. PENCAHAYAAN (SIANG & MALAM)
+        // ==========================================
+        const ambientLight = new THREE.AmbientLight('#FFF9F0', 0.95);
+        scene.add(ambientLight);
+
+        // Cahaya Matahari masuk melalui jendela di dinding kiri (-X)
+        const sunLight = new THREE.DirectionalLight('#FFF3D6', 1.75);
+        sunLight.position.set(-7, 7.5, 2.5);
+        sunLight.castShadow = true;
+        sunLight.shadow.mapSize.width = 2048;
+        sunLight.shadow.mapSize.height = 2048;
+        sunLight.shadow.camera.near = 0.5;
+        sunLight.shadow.camera.far = 22;
+        const d = 5.5;
+        sunLight.shadow.camera.left = -d;
+        sunLight.shadow.camera.right = d;
+        sunLight.shadow.camera.top = d;
+        sunLight.shadow.camera.bottom = -d;
+        sunLight.shadow.bias = -0.0005;
+        scene.add(sunLight);
+
+        // Fill light lembut dari sisi terbuka diorama
+        const fillLight = new THREE.DirectionalLight('#CBE4FF', 0.45);
+        fillLight.position.set(6, 4, 6);
+        scene.add(fillLight);
+
+        // PointLight Lampu Meja Belajar
+        const deskLampLight = new THREE.PointLight('#FFAE52', 0, 5.5, 1.5);
+        deskLampLight.position.set(-1.72, 1.65, -1.55);
+        deskLampLight.castShadow = true;
+        deskLampLight.shadow.bias = -0.001;
+        scene.add(deskLampLight);
+
+        // PointLight Cahaya Layar Laptop (Glow lembut)
+        const laptopGlow = new THREE.PointLight('#7AA2F7', 0.35, 2.5, 1.8);
+        laptopGlow.position.set(-1.35, 1.35, -1.25);
+        scene.add(laptopGlow);
+
+        // PointLight Lampu Tidur / LED Strip hangat di sudut kasur
+        const nightLedLight = new THREE.PointLight('#FF85A1', 0, 4.5, 1.6);
+        nightLedLight.position.set(-1.85, 1.2, 1.2);
+        scene.add(nightLedLight);
+
+        // ==========================================
+        // 5. PEMBANGUNAN DIORAMA KAMAR KOS 3D
+        // ==========================================
+        const roomGroup = new THREE.Group();
+        scene.add(roomGroup);
+
+        // Helper cepat membuat mesh dengan shadow aktif
+        function createMesh(geometry, material, pos = [0, 0, 0], rot = [0, 0, 0], cast = true, receive = true) {
+            const mesh = new THREE.Mesh(geometry, material);
+            mesh.position.set(...pos);
+            mesh.rotation.set(...rot);
+            mesh.castShadow = cast;
+            mesh.receiveShadow = receive;
+            return mesh;
+        }
+
+        // --- A. STRUKTUR RUANGAN DIORAMA (CUTAWAY 2 DINDING + LANTAI) ---
+        const roomSize = 4.6;
+        const wallHeight = 3.3;
+        const wallThick = 0.22;
+
+        // Base Diorama & Lantai Keramik
+        const floorTileMat = toonMat('#FFFFFF', { map: createTileTexture() });
+        const floorBaseMat = toonMat('#5C5470');
+        const floor = createMesh(
+            new THREE.BoxGeometry(roomSize + wallThick, 0.24, roomSize + wallThick),
+            [floorBaseMat, floorBaseMat, floorTileMat, floorBaseMat, floorBaseMat, floorBaseMat],
+            [0, -0.12, 0], [0, 0, 0], false, true
+        );
+        roomGroup.add(floor);
+
+        // List Plint Lantai (Skirting Board)
+        const skirtingMat = toonMat('#D9CFC1');
+        roomGroup.add(createMesh(new THREE.BoxGeometry(roomSize, 0.14, 0.04), skirtingMat, [0, 0.07, -roomSize / 2 + 0.02]));
+        roomGroup.add(createMesh(new THREE.BoxGeometry(0.04, 0.14, roomSize), skirtingMat, [-roomSize / 2 + 0.02, 0.07, 0]));
+
+        // Dinding Belakang (-Z) - Krem Hangat
+        const wallMat = toonMat('#FFF6E5');
+        const wallOuterMat = toonMat('#E3D7C3');
+        const backWall = createMesh(
+            new THREE.BoxGeometry(roomSize + wallThick, wallHeight, wallThick),
+            wallMat,
+            [0, wallHeight / 2, -roomSize / 2 - wallThick / 2 + 0.11]
+        );
+        roomGroup.add(backWall);
+
+        // Dinding Kiri (-X) dengan Lubang Jendela (Cutout menggunakan 4 bagian dinding)
+        // Jendela berada pada Z: [-0.25 .. 1.45], Y: [1.05 .. 2.65]
+        const leftX = -roomSize / 2 - wallThick / 2 + 0.11;
+        // Bawah jendela
+        roomGroup.add(createMesh(new THREE.BoxGeometry(wallThick, 1.05, roomSize), wallMat, [leftX, 0.525, 0]));
+        // Atas jendela
+        roomGroup.add(createMesh(new THREE.BoxGeometry(wallThick, wallHeight - 2.65, roomSize), wallMat, [leftX, 2.65 + (wallHeight - 2.65) / 2, 0]));
+        // Sisi belakang jendela (Z: -2.3 .. -0.25 -> panjang 2.05)
+        roomGroup.add(createMesh(new THREE.BoxGeometry(wallThick, 1.6, 2.05), wallMat, [leftX, 1.85, -1.275]));
+        // Sisi depan jendela (Z: 1.45 .. 2.3 -> panjang 0.85)
+        roomGroup.add(createMesh(new THREE.BoxGeometry(wallThick, 1.6, 0.85), wallMat, [leftX, 1.85, 1.875]));
+
+        // Kusen & Teralis Jendela Kos
+        const frameMat = toonMat('#8D6E63');
+        const winZ = 0.6;
+        const winY = 1.85;
+        const winW = 1.7;
+        const winH = 1.6;
+        // Kusen luar
+        roomGroup.add(createMesh(new THREE.BoxGeometry(0.26, 0.08, winW + 0.12), frameMat, [leftX, winY + winH / 2, winZ]));
+        roomGroup.add(createMesh(new THREE.BoxGeometry(0.30, 0.08, winW + 0.16), frameMat, [leftX + 0.02, winY - winH / 2, winZ]));
+        roomGroup.add(createMesh(new THREE.BoxGeometry(0.26, winH, 0.08), frameMat, [leftX, winY, winZ - winW / 2]));
+        roomGroup.add(createMesh(new THREE.BoxGeometry(0.26, winH, 0.08), frameMat, [leftX, winY, winZ + winW / 2]));
+        // Palang tengah jendela
+        roomGroup.add(createMesh(new THREE.BoxGeometry(0.14, winH, 0.05), frameMat, [leftX, winY, winZ]));
+        roomGroup.add(createMesh(new THREE.BoxGeometry(0.14, 0.05, winW), frameMat, [leftX, winY + 0.15, winZ]));
+
+        // Kaca Jendela Transparan & Pemandangan Langit di Luar
+        const glassMat = new THREE.MeshBasicMaterial({
+            color: '#E0F2FE',
+            transparent: true,
+            opacity: 0.22
+        });
+        const windowGlass = createMesh(new THREE.BoxGeometry(0.02, winH - 0.08, winW - 0.08), glassMat, [leftX, winY, winZ], [0, 0, 0], false, false);
+        roomGroup.add(windowGlass);
+
+        // Backdrop Langit & Bintang di luar jendela
+        const outsideSkyMat = new THREE.MeshBasicMaterial({ color: '#90CDF4' });
+        const outsideSky = createMesh(new THREE.PlaneGeometry(2.2, 2.0), outsideSkyMat, [leftX - 0.18, winY, winZ], [0, Math.PI / 2, 0], false, false);
+        roomGroup.add(outsideSky);
+
+        // Godrays / Berkas Cahaya Matahari lembut masuk dari jendela
+        const godrayMat = new THREE.MeshBasicMaterial({
+            color: '#FFFBEB',
+            transparent: true,
+            opacity: 0.16,
+            side: THREE.DoubleSide,
+            depthWrite: false
+        });
+        const godrayMesh = new THREE.Mesh(new THREE.PlaneGeometry(1.6, 2.8), godrayMat);
+        godrayMesh.position.set(-1.15, 1.35, winZ);
+        godrayMesh.rotation.set(0, Math.PI / 2, -0.58);
+        roomGroup.add(godrayMesh);
+
+        // Batang & Tirai Jendela Tipis (Bergerak tertiup angin)
+        const rodMat = toonMat('#4A5568');
+        roomGroup.add(createMesh(new THREE.CylinderGeometry(0.022, 0.022, winW + 0.45, 12), rodMat, [leftX + 0.16, winY + winH / 2 + 0.14, winZ], [Math.PI / 2, 0, 0]));
+
+        const curtainMat = toonMat('#FFFDF9', { side: THREE.DoubleSide });
+        const curtainGeo = new THREE.PlaneGeometry(0.68, 1.85, 10, 16);
+        const curtainLeft = new THREE.Mesh(curtainGeo, curtainMat);
+        curtainLeft.position.set(leftX + 0.16, winY - 0.02, winZ - 0.56);
+        curtainLeft.rotation.y = Math.PI / 2;
+        curtainLeft.castShadow = true;
+        roomGroup.add(curtainLeft);
+
+        const curtainRight = new THREE.Mesh(curtainGeo.clone(), curtainMat);
+        curtainRight.position.set(leftX + 0.16, winY - 0.02, winZ + 0.56);
+        curtainRight.rotation.y = Math.PI / 2;
+        curtainRight.castShadow = true;
+        roomGroup.add(curtainRight);
+
+        // Simpan posisi vertex awal tirai untuk animasi gelombang angin
+        const curtainOrigPos = curtainGeo.attributes.position.array.slice();
+
+        // --- B. AREA TIDUR (KASUR SINGLE, SPREI KOTAK, BANTAL, GULING, SELIMUT, PLUSHIE) ---
+        const bedGroup = new THREE.Group();
+        bedGroup.position.set(-1.55, 0, 1.15);
+        roomGroup.add(bedGroup);
+
+        // Rangka Dipan Kayu
+        const woodBedMat = toonMat('#B07D56');
+        bedGroup.add(createMesh(new THREE.BoxGeometry(1.18, 0.24, 2.08), woodBedMat, [0, 0.12, 0]));
+        // Headboard dipan
+        bedGroup.add(createMesh(new THREE.BoxGeometry(0.08, 0.78, 1.18), woodBedMat, [-0.56, 0.39, 0], [0, Math.PI / 2, 0]));
+
+        // Kasur Busa + Sprei Motif Kotak-kotak Pastel
+        const mattressMat = toonMat('#FFFFFF', { map: createPlaidTexture('#A8D8EA', '#FFFFFF', '#76C1DF') });
+        bedGroup.add(createMesh(new THREE.BoxGeometry(1.12, 0.22, 2.02), mattressMat, [0, 0.34, 0]));
+
+        // Bantal Tidur Empuk
+        const pillowMat = toonMat('#FFF8F0');
+        const pillowGeo = new THREE.BoxGeometry(0.42, 0.13, 0.65);
+        bedGroup.add(createMesh(pillowGeo, pillowMat, [0, 0.49, 0.68], [0.14, 0.04, 0]));
+
+        // Guling Khas Indonesia (Bolster)
+        const bolsterMat = toonMat('#FFD166');
+        const bolster = createMesh(new THREE.CylinderGeometry(0.11, 0.11, 0.88, 16), bolsterMat, [-0.26, 0.52, -0.05], [Math.PI / 2, 0, 0.08]);
+        bedGroup.add(bolster);
+        // Ujung kerutan guling
+        bedGroup.add(createMesh(new THREE.SphereGeometry(0.11, 12, 12), bolsterMat, [-0.26, 0.52, 0.39]));
+        bedGroup.add(createMesh(new THREE.SphereGeometry(0.11, 12, 12), bolsterMat, [-0.26, 0.52, -0.49]));
+
+        // Selimut Terlipat Rapi di Ujung Kaki Kasur
+        const blanketMat = toonMat('#FF9AA2');
+        bedGroup.add(createMesh(new THREE.BoxGeometry(1.15, 0.11, 0.85), blanketMat, [0, 0.48, -0.58], [0, 0, 0]));
+        bedGroup.add(createMesh(new THREE.BoxGeometry(1.16, 0.07, 0.25), toonMat('#FFB7B2'), [0, 0.54, -0.26]));
+
+        // Boneka Plushie Kucing / Beruang Pastel di atas kasur
+        const plushGroup = new THREE.Group();
+        plushGroup.position.set(0.26, 0.56, 0.42);
+        plushGroup.rotation.y = -0.45;
+        const plushMat = toonMat('#FFE5D9');
+        plushGroup.add(createMesh(new THREE.SphereGeometry(0.13, 16, 16), plushMat, [0, 0, 0])); // Badan
+        plushGroup.add(createMesh(new THREE.SphereGeometry(0.11, 16, 16), plushMat, [0, 0.18, 0.02])); // Kepala
+        // Telinga
+        plushGroup.add(createMesh(new THREE.ConeGeometry(0.04, 0.08, 8), plushMat, [-0.07, 0.28, 0.02], [0, 0, 0.25]));
+        plushGroup.add(createMesh(new THREE.ConeGeometry(0.04, 0.08, 8), plushMat, [0.07, 0.28, 0.02], [0, 0, -0.25]));
+        // Mata & Hidung Plushie
+        const eyeMat = new THREE.MeshBasicMaterial({ color: '#1E2030' });
+        plushGroup.add(createMesh(new THREE.SphereGeometry(0.015, 8, 8), eyeMat, [-0.04, 0.19, 0.12], [0, 0, 0], false));
+        plushGroup.add(createMesh(new THREE.SphereGeometry(0.015, 8, 8), eyeMat, [0.04, 0.19, 0.12], [0, 0, 0], false));
+        bedGroup.add(plushGroup);
+
+        // LED Strip Halus di Belakang Kasur
+        const ledStripMat = new THREE.MeshBasicMaterial({ color: '#4A5568' });
+        const ledStrip = createMesh(new THREE.BoxGeometry(0.03, 0.03, 1.9), ledStripMat, [-0.62, 0.72, 0], [0, 0, 0], false);
+        bedGroup.add(ledStrip);
+
+        // --- C. MEJA BELAJAR, LAPTOP, LAMPU BELAJAR, KOPI, BUKU & KURSI ---
+        const deskGroup = new THREE.Group();
+        deskGroup.position.set(-1.35, 0, -1.55);
+        roomGroup.add(deskGroup);
+
+        // Daun Meja Kayu
+        const deskWoodMat = toonMat('#C68B59');
+        const deskLegMat = toonMat('#4A4E69');
+        deskGroup.add(createMesh(new THREE.BoxGeometry(1.48, 0.07, 0.76), deskWoodMat, [0, 0.82, 0]));
+        // Kaki Meja Besi Minimalis
+        const legPositions = [[-0.68, 0.4, -0.32], [0.68, 0.4, -0.32], [-0.68, 0.4, 0.32], [0.68, 0.4, 0.32]];
+        legPositions.forEach(p => {
+            deskGroup.add(createMesh(new THREE.BoxGeometry(0.05, 0.8, 0.05), deskLegMat, p));
+        });
+
+        // Deskmat / Mousepad Besar Pastel
+        deskGroup.add(createMesh(new THREE.BoxGeometry(0.88, 0.012, 0.42), toonMat('#9BF6FF'), [-0.05, 0.86, 0.06], [0, 0, 0], false));
+
+        // Laptop Anak Kos (Base + Layar Menyala)
+        const laptopGroup = new THREE.Group();
+        laptopGroup.position.set(-0.08, 0.865, 0.02);
+        const laptopBodyMat = toonMat('#CBD5E1');
+        // Base keyboard
+        laptopGroup.add(createMesh(new THREE.BoxGeometry(0.46, 0.018, 0.32), laptopBodyMat, [0, 0.009, 0]));
+        laptopGroup.add(createMesh(new THREE.BoxGeometry(0.40, 0.005, 0.16), toonMat('#334155'), [0, 0.02, -0.03], [0, 0, 0], false));
+        // Layar laptop miring
+        const screenPivot = new THREE.Group();
+        screenPivot.position.set(0, 0.018, -0.15);
+        screenPivot.rotation.x = -0.24;
+        screenPivot.add(createMesh(new THREE.BoxGeometry(0.46, 0.30, 0.014), laptopBodyMat, [0, 0.15, 0]));
+        const screenDisplayMat = new THREE.MeshBasicMaterial({ map: createLaptopScreenTexture() });
+        screenPivot.add(createMesh(new THREE.PlaneGeometry(0.43, 0.27), screenDisplayMat, [0, 0.15, 0.008], [0, 0, 0], false));
+        laptopGroup.add(screenPivot);
+        deskGroup.add(laptopGroup);
+
+        // Mouse Wireless
+        deskGroup.add(createMesh(new THREE.BoxGeometry(0.065, 0.028, 0.105), toonMat('#F8FAFC'), [0.28, 0.88, 0.08], [0, 0.15, 0]));
+
+        // Lampu Belajar Fleksibel (Interaktif On/Off)
+        const lampGroup = new THREE.Group();
+        lampGroup.position.set(-0.54, 0.855, -0.18);
+        const lampBodyMat = toonMat('#FF7E67');
+        lampGroup.add(createMesh(new THREE.CylinderGeometry(0.09, 0.11, 0.03, 16), lampBodyMat, [0, 0.015, 0]));
+        lampGroup.add(createMesh(new THREE.CylinderGeometry(0.014, 0.014, 0.28, 10), toonMat('#64748B'), [0, 0.15, -0.02], [-0.2, 0, 0]));
+        lampGroup.add(createMesh(new THREE.CylinderGeometry(0.014, 0.014, 0.24, 10), toonMat('#64748B'), [0.05, 0.34, 0.05], [0.55, 0, -0.35]));
+        // Kap lampu kerucut
+        const shade = createMesh(new THREE.ConeGeometry(0.085, 0.13, 16), lampBodyMat, [0.11, 0.39, 0.12], [0.7, 0, -0.45]);
+        lampGroup.add(shade);
+        // Bohlam lampu
+        const bulbMat = new THREE.MeshBasicMaterial({ color: '#94A3B8' });
+        const lampBulb = createMesh(new THREE.SphereGeometry(0.038, 12, 12), bulbMat, [0.13, 0.35, 0.15], [0, 0, 0], false);
+        lampGroup.add(lampBulb);
+        deskGroup.add(lampGroup);
+
+        // Gelas Kopi / Es Teh Kos
+        const mugGroup = new THREE.Group();
+        mugGroup.position.set(0.45, 0.855, 0.16);
+        mugGroup.add(createMesh(new THREE.CylinderGeometry(0.048, 0.044, 0.11, 16), toonMat('#FDE047'), [0, 0.055, 0]));
+        // Isi kopi
+        mugGroup.add(createMesh(new THREE.CylinderGeometry(0.042, 0.042, 0.01, 16), toonMat('#5C3A21'), [0, 0.102, 0], [0, 0, 0], false));
+        // Gagang gelas
+        mugGroup.add(createMesh(new THREE.TorusGeometry(0.03, 0.008, 8, 16, Math.PI), toonMat('#FDE047'), [0.048, 0.055, 0], [0, 0, -Math.PI / 2]));
+        deskGroup.add(mugGroup);
+
+        // Tumpukan Buku Kuliah & Tempat Pensil
+        const bookColors = ['#60A5FA', '#F472B6', '#34D399'];
+        bookColors.forEach((col, idx) => {
+            deskGroup.add(createMesh(
+                new THREE.BoxGeometry(0.24, 0.038, 0.31),
+                toonMat(col),
+                [0.52, 0.875 + idx * 0.039, -0.16],
+                [0, idx * 0.12 - 0.1, 0]
+            ));
+        });
+
+        // Tempat Pensil & Pulpen Warna-warni
+        deskGroup.add(createMesh(new THREE.CylinderGeometry(0.042, 0.038, 0.11, 12), toonMat('#A78BFA'), [-0.46, 0.91, 0.18]));
+        deskGroup.add(createMesh(new THREE.CylinderGeometry(0.006, 0.006, 0.15, 8), toonMat('#EF4444'), [-0.47, 0.96, 0.17], [0.15, 0, 0.12]));
+        deskGroup.add(createMesh(new THREE.CylinderGeometry(0.006, 0.006, 0.14, 8), toonMat('#3B82F6'), [-0.45, 0.95, 0.19], [-0.12, 0, -0.15]));
+
+        // Kursi Belajar Putar Minimalis
+        const chairGroup = new THREE.Group();
+        chairGroup.position.set(-1.32, 0, -0.82);
+        chairGroup.rotation.y = 0.28;
+        const chairMat = toonMat('#FF9F1C');
+        // Dudukan & Sandaran
+        chairGroup.add(createMesh(new THREE.BoxGeometry(0.48, 0.07, 0.46), chairMat, [0, 0.48, 0]));
+        chairGroup.add(createMesh(new THREE.BoxGeometry(0.46, 0.38, 0.06), chairMat, [0, 0.72, 0.21], [-0.08, 0, 0]));
+        // Tiang penyangga backrest
+        chairGroup.add(createMesh(new THREE.BoxGeometry(0.06, 0.28, 0.04), deskLegMat, [0, 0.58, 0.22]));
+        // Tiang hidrolik & 4 kaki roda
+        chairGroup.add(createMesh(new THREE.CylinderGeometry(0.03, 0.03, 0.42, 10), deskLegMat, [0, 0.25, 0]));
+        chairGroup.add(createMesh(new THREE.BoxGeometry(0.48, 0.035, 0.05), deskLegMat, [0, 0.05, 0], [0, Math.PI / 4, 0]));
+        chairGroup.add(createMesh(new THREE.BoxGeometry(0.48, 0.035, 0.05), deskLegMat, [0, 0.05, 0], [0, -Math.PI / 4, 0]));
+        roomGroup.add(chairGroup);
+
+        // --- D. PERABOTAN KHAS ANAK KOS ---
+        // 1. Lemari Pakaian 2 Pintu dengan Stiker Lucu
+        const wardrobeGroup = new THREE.Group();
+        wardrobeGroup.position.set(1.52, 0, -1.78);
+        const wardrobeMat = toonMat('#E6CCB2');
+        const doorMat = toonMat('#DDB892');
+        wardrobeGroup.add(createMesh(new THREE.BoxGeometry(1.12, 2.05, 0.58), wardrobeMat, [0, 1.025, 0]));
+        // 2 Daun pintu lemari
+        wardrobeGroup.add(createMesh(new THREE.BoxGeometry(0.52, 1.92, 0.03), doorMat, [-0.27, 1.025, 0.295]));
+        wardrobeGroup.add(createMesh(new THREE.BoxGeometry(0.52, 1.92, 0.03), doorMat, [0.27, 1.025, 0.295]));
+        // Gagang pintu
+        wardrobeGroup.add(createMesh(new THREE.BoxGeometry(0.025, 0.16, 0.03), deskLegMat, [-0.05, 1.02, 0.32]));
+        wardrobeGroup.add(createMesh(new THREE.BoxGeometry(0.025, 0.16, 0.03), deskLegMat, [0.05, 1.02, 0.32]));
+        // Stiker-stiker kecil di pintu lemari
+        wardrobeGroup.add(createMesh(new THREE.CircleGeometry(0.055, 16), toonMat('#FF595E'), [-0.32, 1.42, 0.313], [0, 0, 0], false));
+        wardrobeGroup.add(createMesh(new THREE.BoxGeometry(0.11, 0.07, 0.005), toonMat('#8AC926'), [-0.24, 1.31, 0.313], [0, 0, 0.18], false));
+        wardrobeGroup.add(createMesh(new THREE.CircleGeometry(0.045, 5), toonMat('#FFCA3A'), [0.28, 1.48, 0.313], [0, 0, 0.3], false));
+        roomGroup.add(wardrobeGroup);
+
+        // 2. Rak Sudut Anak Kos (Rice Cooker, Ketel Listrik & Kardus Mie Instan)
+        const pantryGroup = new THREE.Group();
+        pantryGroup.position.set(0.58, 0, -1.82);
+        const rackFrameMat = toonMat('#3D405B');
+        const rackShelfMat = toonMat('#F4F1DE');
+        // Tiang rak 3 tingkat
+        [[-0.28, -0.2], [0.28, -0.2], [-0.28, 0.2], [0.28, 0.2]].forEach(p => {
+            pantryGroup.add(createMesh(new THREE.BoxGeometry(0.035, 1.05, 0.035), rackFrameMat, [p[0], 0.525, p[1]]));
+        });
+        [0.12, 0.55, 0.98].forEach(y => {
+            pantryGroup.add(createMesh(new THREE.BoxGeometry(0.6, 0.03, 0.44), rackShelfMat, [0, y, 0]));
+        });
+        // Rice Cooker Mini Pastel di tingkat atas
+        pantryGroup.add(createMesh(new THREE.CylinderGeometry(0.12, 0.13, 0.18, 16), toonMat('#FF8FA3'), [-0.12, 1.085, 0]));
+        pantryGroup.add(createMesh(new THREE.SphereGeometry(0.12, 16, 8, 0, Math.PI * 2, 0, Math.PI / 2), toonMat('#FFFFFF'), [-0.12, 1.175, 0]));
+        // Ketel Listrik Stainless/Putih
+        pantryGroup.add(createMesh(new THREE.CylinderGeometry(0.07, 0.085, 0.19, 16), toonMat('#E2E8F0'), [0.15, 1.09, 0.02]));
+        // Kardus Mie Instan & Stok Cup Mie di tingkat tengah
+        pantryGroup.add(createMesh(new THREE.BoxGeometry(0.28, 0.18, 0.24), toonMat('#FBBF24'), [-0.11, 0.655, 0]));
+        pantryGroup.add(createMesh(new THREE.CylinderGeometry(0.055, 0.042, 0.11, 12), toonMat('#EF4444'), [0.15, 0.62, 0.05]));
+        pantryGroup.add(createMesh(new THREE.CylinderGeometry(0.055, 0.042, 0.11, 12), toonMat('#10B981'), [0.15, 0.62, -0.08]));
+        // Galon Air Mineral Biru + Pompa Elektrik di samping rak
+        const galonGroup = new THREE.Group();
+        galonGroup.position.set(0.55, 0, 0.02);
+        const galonWaterMat = toonMat('#38BDF8', { transparent: true, opacity: 0.85 });
+        galonGroup.add(createMesh(new THREE.CylinderGeometry(0.15, 0.15, 0.36, 16), galonWaterMat, [0, 0.18, 0]));
+        galonGroup.add(createMesh(new THREE.SphereGeometry(0.15, 16, 12, 0, Math.PI * 2, 0, Math.PI / 2), galonWaterMat, [0, 0.36, 0]));
+        galonGroup.add(createMesh(new THREE.CylinderGeometry(0.045, 0.045, 0.08, 12), toonMat('#0284C7'), [0, 0.51, 0]));
+        // Pompa Galon Putih
+        galonGroup.add(createMesh(new THREE.CylinderGeometry(0.04, 0.04, 0.11, 12), toonMat('#FFFFFF'), [0, 0.59, 0]));
+        galonGroup.add(createMesh(new THREE.CylinderGeometry(0.008, 0.008, 0.12, 8), toonMat('#CBD5E1'), [0, 0.62, 0.05], [1.1, 0, 0]));
+        pantryGroup.add(galonGroup);
+        roomGroup.add(pantryGroup);
+
+        // 3. Kipas Angin Berdiri (Standing Fan) dengan Baling-Baling & Osilasi Animasi
+        const fanGroup = new THREE.Group();
+        fanGroup.position.set(1.55, 0, 0.45);
+        fanGroup.rotation.y = -0.85;
+        const fanWhiteMat = toonMat('#F8FAFC');
+        const fanAccentMat = toonMat('#38BDF8');
+        // Base & Tiang kipas
+        fanGroup.add(createMesh(new THREE.CylinderGeometry(0.22, 0.24, 0.04, 20), fanWhiteMat, [0, 0.02, 0]));
+        fanGroup.add(createMesh(new THREE.CylinderGeometry(0.024, 0.03, 0.92, 12), fanWhiteMat, [0, 0.48, 0]));
+        // Kepala Kipas (Berisolasi)
+        const fanHead = new THREE.Group();
+        fanHead.position.set(0, 0.96, 0);
+        // Motor belakang
+        fanHead.add(createMesh(new THREE.CylinderGeometry(0.075, 0.065, 0.16, 14), fanWhiteMat, [0, 0, -0.05], [Math.PI / 2, 0, 0]));
+        // Sangkar pelindung (Ring luar)
+        fanHead.add(createMesh(new THREE.TorusGeometry(0.24, 0.012, 10, 28), fanWhiteMat, [0, 0, 0.06]));
+        fanHead.add(createMesh(new THREE.TorusGeometry(0.14, 0.007, 8, 24), fanWhiteMat, [0, 0, 0.075]));
+        // Tutup tengah sangkar
+        fanHead.add(createMesh(new THREE.CylinderGeometry(0.05, 0.05, 0.015, 16), fanAccentMat, [0, 0, 0.085], [Math.PI / 2, 0, 0]));
+        // Baling-baling 3 daun (Berputar)
+        const fanBlades = new THREE.Group();
+        fanBlades.position.set(0, 0, 0.055);
+        for (let i = 0; i < 3; i++) {
+            const blade = createMesh(new THREE.BoxGeometry(0.065, 0.19, 0.008), fanAccentMat, [0, 0.1, 0], [0, 0.35, 0]);
+            const pivot = new THREE.Group();
+            pivot.rotation.z = (i * Math.PI * 2) / 3;
+            pivot.add(blade);
+            fanBlades.add(pivot);
+        }
+        fanHead.add(fanBlades);
+        fanGroup.add(fanHead);
+        roomGroup.add(fanGroup);
+
+        // 4. Rak Dinding, Tanaman Sukulen, Figura & Jam Dinding Real-Time
+        // Rak Dinding di atas meja belajar (-Z)
+        roomGroup.add(createMesh(new THREE.BoxGeometry(1.15, 0.04, 0.22), deskWoodMat, [-1.35, 1.92, -2.08]));
+        // Pot Tanaman Kaktus / Sukulen Mini
+        roomGroup.add(createMesh(new THREE.CylinderGeometry(0.06, 0.045, 0.09, 12), toonMat('#E07A5F'), [-1.72, 1.985, -2.06]));
+        roomGroup.add(createMesh(new THREE.SphereGeometry(0.055, 12, 12), toonMat('#52B788'), [-1.72, 2.05, -2.06]));
+        roomGroup.add(createMesh(new THREE.SphereGeometry(0.035, 10, 10), toonMat('#74C69D'), [-1.67, 2.03, -2.05]));
+        // Figura Foto Kecil
+        roomGroup.add(createMesh(new THREE.BoxGeometry(0.16, 0.21, 0.025), toonMat('#F4A261'), [-1.05, 2.04, -2.08], [-0.15, -0.2, 0]));
+        roomGroup.add(createMesh(new THREE.PlaneGeometry(0.12, 0.17), toonMat('#A8DADC'), [-1.05, 2.04, -2.066], [-0.15, -0.2, 0], false));
+
+        // Jam Dinding Bulat dengan Jarum Detik Real-Time
+        const clockGroup = new THREE.Group();
+        clockGroup.position.set(-0.22, 2.38, -2.18);
+        clockGroup.add(createMesh(new THREE.CylinderGeometry(0.22, 0.22, 0.04, 24), toonMat('#2B2D42'), [0, 0, 0], [Math.PI / 2, 0, 0]));
+        clockGroup.add(createMesh(new THREE.CylinderGeometry(0.19, 0.19, 0.045, 24), toonMat('#FFFFFF'), [0, 0, 0.004], [Math.PI / 2, 0, 0], false));
+        // Jarum Jam, Menit, Detik
+        const hourHand = createMesh(new THREE.BoxGeometry(0.016, 0.09, 0.01), toonMat('#1E293B'), [0, 0.035, 0.032], [0, 0, 0], false);
+        const minHand = createMesh(new THREE.BoxGeometry(0.012, 0.13, 0.01), toonMat('#1E293B'), [0, 0.05, 0.036], [0, 0, 0], false);
+        const secHand = createMesh(new THREE.BoxGeometry(0.006, 0.15, 0.01), toonMat('#EF4444'), [0, 0.055, 0.04], [0, 0, 0], false);
+        clockGroup.add(hourHand, minHand, secHand);
+        roomGroup.add(clockGroup);
+
+        // Poster Anime & Kalender di Dinding
+        const posterMesh = createMesh(
+            new THREE.PlaneGeometry(0.62, 0.86),
+            new THREE.MeshBasicMaterial({ map: createPosterTexture('anime') }),
+            [-0.22, 1.58, -2.185], [0, 0, 0], false
+        );
+        roomGroup.add(posterMesh);
+
+        const calendarMesh = createMesh(
+            new THREE.PlaneGeometry(0.45, 0.62),
+            new THREE.MeshBasicMaterial({ map: createPosterTexture('calendar') }),
+            [0.62, 1.72, -2.185], [0, 0, 0], false
+        );
+        roomGroup.add(calendarMesh);
+
+        // 5. Karpet Rajut Bulat, Sandal Jepit & Keranjang Laundry
+        // Karpet Bulu/Rajut di Tengah Kamar
+        const rugGroup = new THREE.Group();
+        rugGroup.position.set(0.15, 0.01, 0.55);
+        rugGroup.add(createMesh(new THREE.CylinderGeometry(1.05, 1.05, 0.02, 36), toonMat('#FDE68A'), [0, 0, 0], [0, 0, 0], false, true));
+        rugGroup.add(createMesh(new THREE.CylinderGeometry(0.82, 0.82, 0.024, 36), toonMat('#FFFBEB'), [0, 0.002, 0], [0, 0, 0], false, true));
+        roomGroup.add(rugGroup);
+
+        // Sepasang Sandal Jepit (Swallow aesthetic) di dekat tepi karpet
+        function createSandal(x, z, rotY) {
+            const sGroup = new THREE.Group();
+            sGroup.position.set(x, 0.015, z);
+            sGroup.rotation.y = rotY;
+            sGroup.add(createMesh(new THREE.BoxGeometry(0.11, 0.02, 0.25), toonMat('#FFFFFF'), [0, 0, 0]));
+            sGroup.add(createMesh(new THREE.TorusGeometry(0.045, 0.008, 6, 12, Math.PI), toonMat('#38BDF8'), [0, 0.01, -0.02], [0.4, 0, 0]));
+            roomGroup.add(sGroup);
+        }
+        createSandal(1.15, 1.48, 0.35);
+        createSandal(1.31, 1.42, 0.18);
+
+        // Keranjang Baju Kotor / Tempat Sampah Kecil di Sudut Depan Kanan
+        const basketGroup = new THREE.Group();
+        basketGroup.position.set(1.75, 0, 1.55);
+        basketGroup.add(createMesh(new THREE.CylinderGeometry(0.21, 0.16, 0.38, 16), toonMat('#94A3B8'), [0, 0.19, 0]));
+        basketGroup.add(createMesh(new THREE.TorusGeometry(0.21, 0.018, 8, 20), toonMat('#64748B'), [0, 0.38, 0], [Math.PI / 2, 0, 0]));
+        roomGroup.add(basketGroup);
+
+        // ==========================================
+        // 6. KONTROL INTERAKTIF UI & TRANSISI SUASANA
+        // ==========================================
+        const hudRoot = document.getElementById('hud-root');
+        const btnDayNight = document.getElementById('btn-daynight');
+        const btnLamp = document.getElementById('btn-lamp');
+        const btnFan = document.getElementById('btn-fan');
+        const btnOutline = document.getElementById('btn-outline');
+        const toastMsg = document.getElementById('toast-msg');
+        let toastTimeout;
+
+        function showToast(text) {
+            toastMsg.textContent = text;
+            toastMsg.classList.remove('opacity-0', 'translate-y-2');
+            clearTimeout(toastTimeout);
+            toastTimeout = setTimeout(() => {
+                toastMsg.classList.add('opacity-0', 'translate-y-2');
+            }, 2200);
+        }
+
+        function setDeskLamp(on) {
+            state.lampOn = on;
+            deskLampLight.intensity = on ? 2.6 : 0;
+            bulbMat.color.set(on ? '#FFF3B0' : '#94A3B8');
+            document.getElementById('label-lamp').textContent = `Lampu: ${on ? 'ON' : 'OFF'}`;
+            btnLamp.classList.toggle('active', on);
+        }
+
+        function toggleDayNight() {
+            state.isNight = !state.isNight;
+            const night = state.isNight;
+
+            hudRoot.classList.toggle('dark-hud', night);
+            document.getElementById('time-badge').textContent = night ? 'MALAM LO-FI' : 'SIANG';
+            document.getElementById('time-badge').className = night
+                ? 'ml-auto text-[11px] font-mono-code font-semibold px-2 py-0.5 rounded-full bg-indigo-500 text-white border border-indigo-200'
+                : 'ml-auto text-[11px] font-mono-code font-semibold px-2 py-0.5 rounded-full bg-amber-200 text-slate-900 border border-slate-900';
+
+            document.getElementById('icon-daynight').textContent = night ? '🌙' : '☀️';
+            document.getElementById('label-daynight').textContent = night ? 'Mode Siang' : 'Mode Malam';
+
+            if (night) {
+                scene.background.copy(skyColorNight);
+                scene.fog.color.copy(skyColorNight);
+                outsideSkyMat.color.set('#1E1B4B');
+                ambientLight.color.set('#6366F1');
+                ambientLight.intensity = 0.42;
+                sunLight.color.set('#818CF8');
+                sunLight.intensity = 0.28; // Cahaya bulan masuk jendela
+                fillLight.intensity = 0.15;
+                godrayMat.opacity = 0.04;
+                nightLedLight.intensity = 1.45;
+                ledStripMat.color.set('#FF85A1');
+                laptopGlow.intensity = 0.85;
+                // Otomatis nyalakan lampu meja saat malam agar cozy
+                if (!state.lampOn) setDeskLamp(true);
+                showToast('Suasana Malam Cozy aktif ✨');
+            } else {
+                scene.background.copy(skyColorDay);
+                scene.fog.color.copy(skyColorDay);
+                outsideSkyMat.color.set('#90CDF4');
+                ambientLight.color.set('#FFF9F0');
+                ambientLight.intensity = 0.95;
+                sunLight.color.set('#FFF3D6');
+                sunLight.intensity = 1.75;
+                fillLight.intensity = 0.45;
+                godrayMat.opacity = 0.16;
+                nightLedLight.intensity = 0;
+                ledStripMat.color.set('#4A5568');
+                laptopGlow.intensity = 0.35;
+                showToast('Suasana Siang Cerah aktif ☀️');
+            }
+        }
+
+        btnDayNight.addEventListener('click', toggleDayNight);
+
+        btnLamp.addEventListener('click', () => {
+            setDeskLamp(!state.lampOn);
+            showToast(state.lampOn ? 'Lampu belajar dinyalakan 💡' : 'Lampu belajar dimatikan');
+        });
+
+        btnFan.addEventListener('click', () => {
+            state.fanOn = !state.fanOn;
+            document.getElementById('label-fan').textContent = `Kipas: ${state.fanOn ? 'ON' : 'OFF'}`;
+            btnFan.classList.toggle('active', state.fanOn);
+            showToast(state.fanOn ? 'Kipas angin berputar 🌀' : 'Kipas angin dimatikan');
+        });
+
+        btnOutline.addEventListener('click', () => {
+            state.outlineOn = !state.outlineOn;
+            document.getElementById('label-outline').textContent = `Outline: ${state.outlineOn ? 'ON' : 'OFF'}`;
+            btnOutline.classList.toggle('active', state.outlineOn);
+            showToast(state.outlineOn ? 'Outline Toon aktif ✒️' : 'Outline Toon nonaktif');
+        });
+
+        // Kamera Preset Buttons
+        const camButtons = document.querySelectorAll('.cam-btn');
+        function updateCameraButtons(activeKey) {
+            camButtons.forEach(btn => {
+                const isMatch = btn.dataset.cam === activeKey;
+                btn.classList.toggle('active', isMatch);
+                if (!isMatch) {
+                    btn.classList.add('bg-white/90', 'text-slate-900');
+                } else {
+                    btn.classList.remove('bg-white/90', 'text-slate-900');
+                }
+            });
+        }
+
+        camButtons.forEach(btn => {
+            btn.addEventListener('click', () => {
+                const key = btn.dataset.cam;
+                state.activePreset = key;
+                updateCameraButtons(key);
+
+                if (key === 'orbit') {
+                    state.autoOrbit = true;
+                    state.isTransitioning = false;
+                    camLerpTarget.target.copy(cameraPresets.orbit.target);
+                    camLerpTarget.fov = cameraPresets.orbit.fov;
+                    showToast('Tur Auto-Orbit Sinematik aktif 🎥');
+                } else {
+                    state.autoOrbit = false;
+                    state.isTransitioning = true;
+                    const preset = cameraPresets[key];
+                    camLerpTarget.pos.copy(preset.pos);
+                    camLerpTarget.target.copy(preset.target);
+                    camLerpTarget.fov = preset.fov;
+                }
+            });
+        });
+
+        // ==========================================
+        // 7. ANIMATION LOOP & CINEMATIC MOTION
+        // ==========================================
+        const clock = new THREE.Clock();
+
+        function updateWallClock() {
+            const now = new Date();
+            const sec = now.getSeconds() + now.getMilliseconds() / 1000;
+            const min = now.getMinutes() + sec / 60;
+            const hr = (now.getHours() % 12) + min / 60;
+
+            secHand.rotation.z = -(sec / 60) * Math.PI * 2;
+            minHand.rotation.z = -(min / 60) * Math.PI * 2;
+            hourHand.rotation.z = -(hr / 12) * Math.PI * 2;
+        }
+
+        function animateCurtains(elapsed) {
+            const posL = curtainLeft.geometry.attributes.position;
+            const posR = curtainRight.geometry.attributes.position;
+
+            for (let i = 0; i < posL.count; i++) {
+                const idx = i * 3;
+                const origX = curtainOrigPos[idx];
+                const origY = curtainOrigPos[idx + 1];
+                // Faktor ayunan lebih besar di bagian bawah tirai
+                const swayFactor = Math.max(0, (0.9 - origY) / 1.85);
+                const wave = Math.sin(elapsed * 2.2 + origX * 4.5 + origY * 2.0) * 0.045 * swayFactor;
+
+                posL.array[idx + 2] = wave;
+                posR.array[idx + 2] = Math.sin(elapsed * 2.2 + origX * 4.5 + origY * 2.0 + 0.8) * 0.045 * swayFactor;
+            }
+            posL.needsUpdate = true;
+            posR.needsUpdate = true;
+        }
+
+        function animate() {
+            requestAnimationFrame(animate);
+            const delta = clock.getDelta();
+            const elapsed = clock.getElapsedTime();
+
+            // 1. Animasi Kipas Angin (Baling-baling & Osilasi Kepala)
+            if (state.fanOn) {
+                fanBlades.rotation.z += delta * 18.0;
+                fanHead.rotation.y = Math.sin(elapsed * 1.1) * 0.52;
+            }
+
+            // 2. Animasi Tirai Tertiup Angin
+            animateCurtains(elapsed);
+
+            // 3. Animasi Jam Dinding Real-Time
+            updateWallClock();
+
+            // 4. Sinematografi Kamera (Interpolasi Preset, Auto-Orbit, & Breathing Micro-Motion)
+            if (state.isTransitioning) {
+                const lerpSpeed = 1 - Math.exp(-4.2 * delta);
+                camera.position.lerp(camLerpTarget.pos, lerpSpeed);
+                controls.target.lerp(camLerpTarget.target, lerpSpeed);
+                camera.fov = THREE.MathUtils.lerp(camera.fov, camLerpTarget.fov, lerpSpeed);
+                camera.updateProjectionMatrix();
+
+                if (camera.position.distanceTo(camLerpTarget.pos) < 0.02) {
+                    state.isTransitioning = false;
+                }
+            } else if (state.autoOrbit) {
+                const radius = 7.6;
+                const angle = elapsed * 0.28 + 0.78;
+                camera.position.x = Math.cos(angle) * radius;
+                camera.position.z = Math.sin(angle) * radius;
+                camera.position.y = 4.6 + Math.sin(elapsed * 0.5) * 0.35;
+                controls.target.lerp(camLerpTarget.target, 0.05);
+            } else {
+                // Breathing micro-motion halus agar diorama terasa hidup
+                camera.position.y += Math.sin(elapsed * 1.4) * 0.0006;
+            }
+
+            controls.update();
+
+            // 5. Render dengan OutlineEffect atau Standard Renderer
+            if (state.outlineOn) {
+                effect.render(scene, camera);
+            } else {
+                renderer.render(scene, camera);
+            }
+        }
+
+        // Responsive Resize Handler
+        window.addEventListener('resize', () => {
+            camera.aspect = window.innerWidth / window.innerHeight;
+            camera.updateProjectionMatrix();
+            renderer.setSize(window.innerWidth, window.innerHeight);
+            effect.setSize(window.innerWidth, window.innerHeight);
+        });
+
+        // Mulai Aplikasi setelah window siap
+        window.addEventListener('load', () => {
+            const loader = document.getElementById('loader');
+            setTimeout(() => {
+                loader.style.opacity = '0';
+                loader.style.visibility = 'hidden';
+            }, 400);
+            animate();
+        });
+    </script>
+</body>
+</html>

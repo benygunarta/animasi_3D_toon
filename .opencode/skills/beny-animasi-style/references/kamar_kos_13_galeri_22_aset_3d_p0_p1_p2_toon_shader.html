@@ -1,0 +1,2160 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>KAMAR KOS 13 — GALERI 22 ASET (P0 • P1 • P2)</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600;700&display=swap" rel="stylesheet">
+  <style>
+    * { box-sizing: border-box; user-select: none; -webkit-user-select: none; }
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      font-family: 'Inter', sans-serif;
+      background-color: #0b0e14;
+    }
+    #canvas-container {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 1;
+    }
+    canvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+      touch-action: none;
+    }
+    .font-mono-code { font-family: 'JetBrains Mono', monospace; }
+    .custom-scroll::-webkit-scrollbar { width: 5px; height: 5px; }
+    .custom-scroll::-webkit-scrollbar-track { background: rgba(15, 23, 42, 0.4); border-radius: 99px; }
+    .custom-scroll::-webkit-scrollbar-thumb { background: rgba(148, 163, 184, 0.35); border-radius: 99px; }
+    .custom-scroll::-webkit-scrollbar-thumb:hover { background: rgba(251, 191, 36, 0.65); }
+  </style>
+</head>
+<body class="text-slate-100">
+
+  <!-- 3D Viewport -->
+  <div id="canvas-container"></div>
+
+  <!-- Top Cinematic HUD Header -->
+  <header class="fixed top-0 left-0 right-0 z-20 pointer-events-none p-3 sm:p-4 flex flex-col lg:flex-row lg:items-start lg:justify-between gap-2.5">
+    <!-- Title & Status -->
+    <div class="pointer-events-auto bg-slate-950/80 backdrop-blur-md border border-slate-700/70 rounded-2xl px-4 py-3 shadow-2xl max-w-xl">
+      <div class="flex items-center gap-2 flex-wrap">
+        <span class="inline-block w-2.5 h-2.5 rounded-full bg-amber-400 animate-pulse"></span>
+        <span class="text-[10px] sm:text-[11px] font-mono-code uppercase tracking-widest text-amber-400 font-bold">
+          ANIME CEL-SHADED • TOON SHADER 4-STEP + OUTLINEEFFECT
+        </span>
+      </div>
+      <h1 class="text-sm sm:text-lg font-extrabold tracking-tight text-white mt-0.5">
+        KAMAR KOS 13 — GALERI 22 ASET (P0 • P1 • P2)
+      </h1>
+      <p class="text-[11px] sm:text-xs text-slate-400 mt-0.5 leading-snug">
+        Klik langsung objek 3D atau pilih dari katalog kanan untuk kamera <span class="text-amber-300 font-medium">close-up sinematik</span>. Tombol <span class="font-mono-code bg-slate-800 px-1 rounded text-slate-200">1–5</span> untuk preset zona.
+      </p>
+    </div>
+
+    <!-- Action & Shader Controls -->
+    <div class="pointer-events-auto flex flex-wrap items-center gap-1.5 sm:gap-2 self-start">
+      <button id="btn-mood" class="flex items-center gap-2 bg-slate-950/85 hover:bg-slate-900 active:scale-95 transition border border-slate-700/80 rounded-xl px-3 py-2 text-xs font-semibold shadow-lg">
+        <span id="mood-dot" class="w-2.5 h-2.5 rounded-full bg-sky-400"></span>
+        <span id="mood-label">Siang Studio</span>
+      </button>
+
+      <button id="btn-outline" class="flex items-center gap-2 bg-slate-950/85 hover:bg-slate-900 active:scale-95 transition border border-slate-700/80 rounded-xl px-3 py-2 text-xs font-semibold shadow-lg">
+        <span id="outline-dot" class="w-2.5 h-2.5 rounded-full bg-emerald-400"></span>
+        <span id="outline-label">Outline Toon: ON</span>
+      </button>
+
+      <button id="btn-trigger" class="flex items-center gap-2 bg-amber-500 hover:bg-amber-400 text-slate-950 active:scale-95 transition rounded-xl px-3.5 py-2 text-xs font-extrabold shadow-lg">
+        <span>⚡ Trigger Animasi P0/P1</span>
+      </button>
+
+      <button id="btn-toggle-drawer" class="lg:hidden flex items-center gap-1.5 bg-slate-900/90 border border-slate-700 rounded-xl px-3 py-2 text-xs font-semibold">
+        <span>📋 22 Aset</span>
+      </button>
+    </div>
+  </header>
+
+  <!-- Right Collapsible 22-Asset Catalog Drawer -->
+  <aside id="asset-drawer" class="fixed top-28 sm:top-24 right-3 sm:right-4 bottom-20 w-72 sm:w-80 z-20 pointer-events-auto bg-slate-950/85 backdrop-blur-md border border-slate-700/80 rounded-2xl shadow-2xl flex flex-col overflow-hidden transition-transform duration-300 translate-x-full lg:translate-x-0">
+    <div class="px-3.5 py-2.5 border-b border-slate-800 flex items-center justify-between bg-slate-900/60">
+      <span class="text-xs font-bold tracking-wide text-slate-200">DAFTAR 22 ASET BELUM ADA</span>
+      <span id="active-fov-badge" class="text-[10px] font-mono-code px-2 py-0.5 rounded bg-slate-800 text-amber-300">FOV 45°</span>
+    </div>
+
+    <!-- Priority Filter Tabs -->
+    <div class="grid grid-cols-4 gap-1 p-2 border-b border-slate-800/80 bg-slate-950/50 text-[11px] font-bold">
+      <button data-filter="ALL" class="filter-tab py-1.5 rounded-lg bg-amber-500 text-slate-950">Semua (22)</button>
+      <button data-filter="P0" class="filter-tab py-1.5 rounded-lg text-rose-300 hover:bg-slate-800">P0 (9)</button>
+      <button data-filter="P1" class="filter-tab py-1.5 rounded-lg text-amber-300 hover:bg-slate-800">P1 (9)</button>
+      <button data-filter="P2" class="filter-tab py-1.5 rounded-lg text-emerald-300 hover:bg-slate-800">P2 (4)</button>
+    </div>
+
+    <!-- Scrollable Asset List -->
+    <div id="asset-list-container" class="flex-1 overflow-y-auto custom-scroll p-2 space-y-1.5">
+      <!-- Populated dynamically via JS -->
+    </div>
+  </aside>
+
+  <!-- Bottom-Left Selected Asset Inspector Card -->
+  <section id="inspector-card" class="fixed bottom-20 left-3 right-3 sm:left-4 sm:right-auto sm:w-96 z-20 pointer-events-auto bg-slate-950/88 backdrop-blur-md border border-slate-700/80 rounded-2xl p-3.5 sm:p-4 shadow-2xl transition-all duration-300">
+    <div class="flex items-center justify-between gap-2 mb-1">
+      <span id="insp-badge" class="text-[10px] font-mono-code font-bold px-2 py-0.5 rounded bg-amber-500/20 text-amber-300 border border-amber-500/30">
+        OVERVIEW STUDIO • 22 ASET
+      </span>
+      <span id="insp-num" class="text-[11px] font-mono-code text-slate-400">ALL / 22</span>
+    </div>
+    <h2 id="insp-title" class="text-sm sm:text-base font-extrabold text-white leading-snug">
+      Galeri Diorama Kamar Kos 13
+    </h2>
+    <p id="insp-desc" class="text-xs text-slate-300 mt-1 leading-relaxed">
+      Seluruh 22 aset produksi dikelompokkan di atas panggung diorama studio: Zona P0 (kiri/belakang-kiri), Zona P1 (tengah), dan Zona P2 (kanan).
+    </p>
+    <div class="mt-2.5 pt-2 border-t border-slate-800 flex items-center justify-between gap-2 text-[11px]">
+      <span id="insp-meta" class="text-slate-400 truncate">Klik aset mana saja di 3D untuk zoom close-up</span>
+      <button id="btn-cycle-state" class="hidden shrink-0 px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-amber-300 font-semibold border border-slate-600/70 transition">
+        Ganti State
+      </button>
+    </div>
+  </section>
+
+  <!-- Bottom Camera Zone Presets -->
+  <nav class="fixed bottom-3 left-3 right-3 sm:bottom-4 sm:left-4 sm:right-4 z-20 pointer-events-none flex justify-center">
+    <div class="pointer-events-auto flex items-center gap-1.5 bg-slate-950/90 backdrop-blur-md border border-slate-700/80 p-1.5 rounded-2xl shadow-2xl overflow-x-auto custom-scroll max-w-full">
+      <button data-zone="OVERVIEW" class="zone-btn shrink-0 px-3 py-2 rounded-xl text-xs font-bold transition flex items-center gap-1.5 bg-amber-500 text-slate-950 shadow">
+        <span class="font-mono-code opacity-75">1</span> Overview Galeri
+      </button>
+      <button data-zone="P0" class="zone-btn shrink-0 px-3 py-2 rounded-xl text-xs font-bold transition flex items-center gap-1.5 text-rose-300 hover:bg-slate-800">
+        <span class="font-mono-code opacity-70">2</span> Zona P0 Kritis (1–9)
+      </button>
+      <button data-zone="P1" class="zone-btn shrink-0 px-3 py-2 rounded-xl text-xs font-bold transition flex items-center gap-1.5 text-amber-300 hover:bg-slate-800">
+        <span class="font-mono-code opacity-70">3</span> Zona P1 Tengah Seri (10–18)
+      </button>
+      <button data-zone="P2" class="zone-btn shrink-0 px-3 py-2 rounded-xl text-xs font-bold transition flex items-center gap-1.5 text-emerald-300 hover:bg-slate-800">
+        <span class="font-mono-code opacity-70">4</span> Zona P2 Poles (19–22)
+      </button>
+      <button data-zone="ORBIT" id="btn-auto-orbit" class="zone-btn shrink-0 px-3 py-2 rounded-xl text-xs font-bold transition flex items-center gap-1.5 text-sky-300 hover:bg-slate-800">
+        <span class="font-mono-code opacity-70">5</span> Auto-Orbit
+      </button>
+    </div>
+  </nav>
+
+  <!-- Three.js r128, OrbitControls & OutlineEffect -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/effects/OutlineEffect.js"></script>
+
+  <script>
+    // =========================================================================
+    // 1. MASTER METADATA FOR ALL 22 ASSETS (P0, P1, P2)
+    // =========================================================================
+    const ASSETS_DATA = [
+      // === P0 (1 - 9) ===
+      {
+        id: 1, priority: 'P0',
+        name: 'Panel Poster Berengsel + Kompartemen Rahasia',
+        ep: 'EP02 – EP06 • DINDING KAMAR 13',
+        desc: 'Poster band retro berengsel di sisi kiri yang membuka perlahan mengungkap relung dinding tersembunyi berisi map dokumen kasus lama & kunci kuningan.',
+        type: 'Factory 3D + Engsel Animasi',
+        camPos: [-4.45, 2.55, -0.55], target: [-5.35, 2.35, -2.55], fov: 32
+      },
+      {
+        id: 2, priority: 'P0',
+        name: 'Amplop Cokelat + Lembar Kuitansi Close-Up',
+        ep: 'EP04 & EP07–08 • BUKTI TRANSAKSI',
+        desc: 'Amplop manila cokelat terbuka bersegel merah beserta lembar kuitansi close-up bertekstur serat kertas, tulisan tangan, stempel LUNAS merah, dan tanda tangan basah.',
+        type: 'Factory 3D + Tekstur Kanvas HD',
+        camPos: [-3.95, 1.55, 1.25], target: [-4.25, 0.92, 0.25], fov: 30
+      },
+      {
+        id: 3, priority: 'P0',
+        name: 'Kaca Berembun Bertulis “JANGAN BUKA LEMARI”',
+        ep: 'EP03 – EP05 • KAMAR MANDI DALAM',
+        desc: 'Cermin kamar mandi dengan lapisan embun kondensasi semi-transparan dan tulisan jari misterius “JANGAN BUKA LEMARI” & angka “13” yang muncul bertahap.',
+        type: 'Kanvas Embun + Shader Transparan',
+        camPos: [-2.15, 2.15, -0.65], target: [-2.75, 2.02, -2.35], fov: 31
+      },
+      {
+        id: 4, priority: 'P0',
+        name: 'Set Kamar Mandi Dalam Kamar 13',
+        ep: 'EP01 – EP08 • LOKASI INTI',
+        desc: 'Kompartemen kamar mandi dalam berkeramik kusam dengan kloset, bak mandi berisi air keruh kehijauan, gayung plastik merah, keran meneteskan air, dan tirai plastik.',
+        type: 'Set Arsitektur 3D Lengkap',
+        camPos: [-1.65, 2.25, 0.85], target: [-2.65, 1.15, -1.65], fov: 40
+      },
+      {
+        id: 5, priority: 'P0',
+        name: 'Jejak Kaki Basah Manusia',
+        ep: 'EP03 & EP06 • LANTAI KAMAR 13',
+        desc: 'Deretan tapak kaki basah mengkilap yang keluar dari ambang pintu kamar mandi menuju ke arah pintu lemari kayu tua.',
+        type: 'Decal / Mesh Reflektif Basah',
+        camPos: [-2.15, 1.75, 1.75], target: [-2.55, 0.15, 0.15], fov: 34
+      },
+      {
+        id: 6, priority: 'P0',
+        name: 'Lingkaran / Tumpahan Garam Perlindungan',
+        ep: 'EP05 – EP08 • RITUAL PERLINDUNGAN',
+        desc: 'Lingkaran garam putih tebal di atas lantai ubin lengkap dengan ratusan butiran garam kasar instanced yang berceceran di sekitarnya.',
+        type: 'Factory 3D + InstancedMesh',
+        camPos: [-3.85, 1.75, 2.55], target: [-4.15, 0.12, 1.35], fov: 33
+      },
+      {
+        id: 7, priority: 'P0',
+        name: 'Papan Nama Penghuni Dua Keadaan',
+        ep: 'EP01 vs EP08 • PINTU KAMAR 13',
+        desc: 'Plakat pintu “KAMAR 13 - RAKA” dengan dua keadaan interaktif: tercoret spidol hitam kasar secara brutal dan keadaan bersih yang telah dipulihkan.',
+        type: 'Varian Material & Kanvas Toggle',
+        camPos: [-3.45, 2.45, -0.75], target: [-3.95, 2.38, -2.55], fov: 30
+      },
+      {
+        id: 8, priority: 'P0',
+        name: 'Pintu Lemari Kamar 13 Beranimasi',
+        ep: 'EP02 – EP08 • SUMBER TEROR',
+        desc: 'Lemari kayu tua dua pintu yang bergetar hebat secara periodik lalu terbuka celahnya sedikit demi sedikit memancarkan cahaya mistis cyan dari dalam.',
+        type: 'Rig Animasi Getar + Rotasi Engsel',
+        camPos: [-1.15, 1.95, 0.95], target: [-1.45, 1.35, -1.35], fov: 35
+      },
+      {
+        id: 9, priority: 'P0',
+        name: 'Material Hantu Transparan untuk Raka',
+        ep: 'EP04 – EP08 • PENAMPAKAN RAKA',
+        desc: 'Siluet karakter Raka bergaya cel-shaded semi-transparan biru-cyan bercahaya dengan efek rim/fresnel pulsing dan gerakan melayang halus di depan lemari.',
+        type: 'Custom Toon Ghost Shader/Mat',
+        camPos: [-1.55, 1.95, 1.55], target: [-1.85, 1.35, -0.45], fov: 34
+      },
+
+      // === P1 (10 - 18) ===
+      {
+        id: 10, priority: 'P1',
+        name: 'Foto Album Lama + Foto Berbingkai Raka',
+        ep: 'EP04 – EP07 • KENANGAN RAKA',
+        desc: 'Album foto kenangan terbuka dengan lembaran foto antik berdampingan dengan bingkai foto meja berisi potret ilustrasi Raka tersenyum di samping motor kesayangannya.',
+        type: 'Factory 3D + Ilustrasi Kanvas',
+        camPos: [-0.25, 1.58, 1.55], target: [-0.35, 0.96, 0.35], fov: 30
+      },
+      {
+        id: 11, priority: 'P1',
+        name: 'Kaus Motor 2019 Bermotif',
+        ep: 'EP04 & EP06 • BARANG PENINGGALAN',
+        desc: 'Kaus oblong hitam pudar terlipat rapi dengan sablon grafis tipografi “TOURING 2019 • BALI” dan siluet motor klasik di bagian dada.',
+        type: 'Mesh Lipatan + Tekstur Sablon',
+        camPos: [0.35, 1.58, 1.58], target: [0.28, 0.93, 0.38], fov: 30
+      },
+      {
+        id: 12, priority: 'P1',
+        name: 'Partikel Asap / Bara Kotak Perkakas & Meteran',
+        ep: 'EP03 & EP05 • CLUE KORSLETING',
+        desc: 'Kotak perkakas berinisial “R” bersudut hangus dan kotak meteran listrik korslet yang memancarkan partikel asap kelabu naik serta bara api oranye berkedip.',
+        type: 'Sistem Partikel 3D + PointLight',
+        camPos: [0.05, 2.25, 0.15], target: [-0.15, 1.95, -2.35], fov: 34
+      },
+      {
+        id: 13, priority: 'P1',
+        name: 'UI Overlay Live-Stream',
+        ep: 'EP05 – EP08 • SIARAN PEMBURU HANTU',
+        desc: 'Monitor produksi besar menampilkan antarmuka live-stream lengkap dengan badge “14.2K LIVE”, indikator REC berkedip, grafik EMF, dan komentar chat penonton berjalan.',
+        type: 'Overlay Remotion / Kanvas Dinamis',
+        camPos: [1.15, 2.35, -0.35], target: [1.15, 2.15, -2.45], fov: 32
+      },
+      {
+        id: 14, priority: 'P1',
+        name: 'Overlay CCTV Koridor',
+        ep: 'EP03 – EP08 • REKAMAN KEAMANAN',
+        desc: 'Monitor keamanan menampilkan umpan CCTV malam monokrom kehijauan dengan garis scanline, noise statis, dan timestamp “CAM-02 KORIDOR 02:13:13”.',
+        type: 'Overlay Remotion / Kanvas Scanline',
+        camPos: [2.25, 2.35, -0.35], target: [2.25, 2.15, -2.45], fov: 32
+      },
+      {
+        id: 15, priority: 'P1',
+        name: 'Layar HP Close-Up (Transfer • Chat • Ulasan)',
+        ep: 'EP04 – EP08 • BUKTI DIGITAL',
+        desc: 'Smartphone close-up dengan 3 layar interaktif bergantian: Bukti Transfer Rp 1.500.000, Chat Grup Penghuni Kos, dan Ulasan Kos Bintang Lima mencurigakan.',
+        type: 'Kanvas UI Multi-Screen Interaktif',
+        camPos: [0.92, 1.52, 1.52], target: [0.88, 1.02, 0.35], fov: 30
+      },
+      {
+        id: 16, priority: 'P1',
+        name: 'Mangkuk Mi Instan Terseduh + Sendok + Bungkus',
+        ep: 'EP04 & EP06 • ADEGAN MALAM',
+        desc: 'Mangkuk keramik motif ayam jago berisi mi kuning keriting, telur mata sapi, sawi hijau, kepulan uap panas, sendok logam, serta bungkus mi instan sobek terbuka.',
+        type: 'Factory 3D + Partikel Uap',
+        camPos: [1.55, 1.56, 1.55], target: [1.48, 0.94, 0.35], fov: 30
+      },
+      {
+        id: 17, priority: 'P1',
+        name: 'Dupa + Wadah Air Suci Semprot',
+        ep: 'EP06 – EP08 • PERLENGKAPAN PENGUSIRAN',
+        desc: 'Hiolo keramik berisi abu dengan 3 batang dupa menyala merah di ujungnya dan asap tipis naik, berdampingan dengan botol semprot bertuliskan “AIR SUCI”.',
+        type: 'Factory 3D + Emissive Bara',
+        camPos: [2.12, 1.55, 1.52], target: [2.05, 0.95, 0.35], fov: 30
+      },
+      {
+        id: 18, priority: 'P1',
+        name: 'Papan Aturan / Listing Kos',
+        ep: 'EP01 & EP05 • DINDING KORIDOR',
+        desc: 'Papan pengumuman kayu/akrilik bertuliskan “TATA TERTIB KOS & INFO KAMAR” lengkap dengan daftar poin jam malam, larangan tamu, dan tarif sewa bulanan.',
+        type: 'Factory 3D + Tipografi Kanvas',
+        camPos: [2.75, 1.95, 0.45], target: [2.95, 1.75, -1.25], fov: 33
+      },
+
+      // === P2 (19 - 22) ===
+      {
+        id: 19, priority: 'P2',
+        name: 'Karung Beras Kecil + Wadah Garam',
+        ep: 'EP05 & EP07 • STOK DAPUR / RITUAL',
+        desc: 'Karung beras 5kg bermotif teks “BERAS PULEN 5KG” yang terlipat terbuka bagian atasnya memperlihatkan butiran beras putih, beserta toples wadah garam & sendok takar.',
+        type: 'Factory 3D + Tekstur Karung',
+        camPos: [3.95, 1.55, 1.45], target: [3.95, 0.45, -0.35], fov: 33
+      },
+      {
+        id: 20, priority: 'P2',
+        name: 'Tangga Kecil Lipat',
+        ep: 'EP03 & EP05 • AKSES PLAFON/METERAN',
+        desc: 'Tangga lipat aluminium 3 pijakan dengan karet kaki anti-selip yang berdiri kokoh di dekat dinding untuk menjangkau meteran listrik maupun plafon.',
+        type: 'Factory 3D Struktural',
+        camPos: [4.55, 1.85, 0.95], target: [4.85, 0.85, -1.25], fov: 35
+      },
+      {
+        id: 21, priority: 'P2',
+        name: 'Varian Poster Kamar 13 Miring Permanen',
+        ep: 'EP02 – EP08 • DETAIL ATMOSFER',
+        desc: 'Poster vintage Kamar 13 yang terpasang miring permanen 18 derajat dengan sudut selotip kuning terkelupas sebagai penanda visual keganjilan ruang.',
+        type: 'Varian Geometri & Selotip',
+        camPos: [4.15, 2.35, -0.45], target: [4.35, 2.22, -2.55], fov: 31
+      },
+      {
+        id: 22, priority: 'P2',
+        name: 'Kilau Basah Lantai Sesudah Jejak Kaki',
+        ep: 'EP03 & EP06 • CONTINUITY LANTAI',
+        desc: 'Lapisan genangan air tipis reflektif di atas ubin keramik yang mengikuti jalur bekas jejak kaki manusia dari arah kamar mandi.',
+        type: 'Varian Material Specular/Wet',
+        camPos: [3.75, 1.55, 2.45], target: [4.15, 0.12, 1.15], fov: 33
+      }
+    ];
+
+    const ZONE_CAMERAS = {
+      OVERVIEW: {
+        camPos: new THREE.Vector3(0.1, 3.65, 7.65),
+        target: new THREE.Vector3(0.0, 1.25, -0.45),
+        fov: 45,
+        badge: 'OVERVIEW STUDIO • 22 ASET',
+        num: 'ALL / 22',
+        title: 'Galeri Diorama Kamar Kos 13',
+        desc: 'Seluruh 22 aset produksi dikelompokkan rapi di atas panggung studio: Zona P0 Kritis (kiri), Zona P1 Tengah Seri (tengah), dan Zona P2 Poles (kanan).'
+      },
+      P0: {
+        camPos: new THREE.Vector3(-3.05, 2.55, 4.15),
+        target: new THREE.Vector3(-3.25, 1.15, -0.55),
+        fov: 40,
+        badge: 'ZONA P0 • WAJIB SEBELUM RENDER',
+        num: 'ASET 01 – 09',
+        title: 'Zona P0: Aset Inti & Mekanik Cerita',
+        desc: 'Mencakup panel poster rahasia, kuitansi close-up, kaca berembun, kamar mandi dalam, jejak kaki basah, lingkaran garam, papan nama 2-state, lemari beranimasi, dan shader hantu Raka.'
+      },
+      P1: {
+        camPos: new THREE.Vector3(0.85, 2.35, 3.85),
+        target: new THREE.Vector3(0.85, 1.25, -0.55),
+        fov: 40,
+        badge: 'ZONA P1 • TENGAH SERI & CLOSE-UP',
+        num: 'ASET 10 – 18',
+        title: 'Zona P1: Investigasi, UI Overlay & Properti Meja',
+        desc: 'Mencakup album & bingkai foto Raka, kaus touring 2019, partikel bara/asap, layar UI live-stream & CCTV, HP 3-layar, mi instan ayam jago, dupa & air suci, serta papan aturan kos.'
+      },
+      P2: {
+        camPos: new THREE.Vector3(4.35, 2.25, 3.65),
+        target: new THREE.Vector3(4.35, 1.05, -0.65),
+        fov: 38,
+        badge: 'ZONA P2 • POLES & CONTINUITY',
+        num: 'ASET 19 – 22',
+        title: 'Zona P2: Properti Pendukung & Detail Lantai',
+        desc: 'Mencakup karung beras 5kg & toples garam, tangga lipat aluminium, poster miring permanen 18°, serta kilau genangan basah ubin.'
+      }
+    };
+
+    // =========================================================================
+    // 2. TOON SHADER GRADIENT (4-STEP SHARP) & OUTLINEEFFECT SETUP
+    // =========================================================================
+    function createSharpToonGradient() {
+      const steps = 4;
+      const data = new Uint8Array(steps * 4);
+      const shades = [68, 132, 198, 255]; // 4 crisp anime cel bands
+      for (let i = 0; i < steps; i++) {
+        data[i * 4 + 0] = shades[i];
+        data[i * 4 + 1] = shades[i];
+        data[i * 4 + 2] = shades[i];
+        data[i * 4 + 3] = 255;
+      }
+      const tex = new THREE.DataTexture(data, steps, 1, THREE.RGBAFormat);
+      tex.minFilter = THREE.NearestFilter;
+      tex.magFilter = THREE.NearestFilter;
+      tex.needsUpdate = true;
+      return tex;
+    }
+
+    const toonGradient = createSharpToonGradient();
+    function toonMat(params) {
+      return new THREE.MeshToonMaterial({
+        gradientMap: toonGradient,
+        ...params
+      });
+    }
+
+    // Scene, Camera, Renderer, OutlineEffect
+    const container = document.getElementById('canvas-container');
+    const scene = new THREE.Scene();
+    scene.background = new THREE.Color(0x161b24);
+    scene.fog = new THREE.FogExp2(0x161b24, 0.026);
+
+    const camera = new THREE.PerspectiveCamera(45, window.innerWidth / window.innerHeight, 0.1, 80);
+    camera.position.copy(ZONE_CAMERAS.OVERVIEW.camPos);
+
+    const renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
+    renderer.setSize(window.innerWidth, window.innerHeight);
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+    renderer.shadowMap.enabled = true;
+    renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+    renderer.outputEncoding = THREE.sRGBEncoding;
+    container.appendChild(renderer.domElement);
+
+    // Three.js OutlineEffect for crisp anime ink contours
+    const outlineEffect = new THREE.OutlineEffect(renderer, {
+      defaultThickness: 0.0032,
+      defaultColor: [0.06, 0.07, 0.1],
+      defaultAlpha: 0.95,
+      defaultKeepAlive: true
+    });
+    let useOutlineEffect = true;
+
+    const controls = new THREE.OrbitControls(camera, renderer.domElement);
+    controls.target.copy(ZONE_CAMERAS.OVERVIEW.target);
+    controls.enableDamping = true;
+    controls.dampingFactor = 0.06;
+    controls.minDistance = 0.55;
+    controls.maxDistance = 15.0;
+    controls.maxPolarAngle = Math.PI * 0.49;
+
+    // Studio & Horror Lighting Rig
+    const hemiLight = new THREE.HemisphereLight(0xe0f2fe, 0x334155, 0.85);
+    scene.add(hemiLight);
+
+    const keyLight = new THREE.DirectionalLight(0xfffbeb, 1.25);
+    keyLight.position.set(4.5, 8.5, 6.0);
+    keyLight.castShadow = true;
+    keyLight.shadow.mapSize.width = 2048;
+    keyLight.shadow.mapSize.height = 2048;
+    keyLight.shadow.camera.near = 1;
+    keyLight.shadow.camera.far = 25;
+    const d = 7.5;
+    keyLight.shadow.camera.left = -d;
+    keyLight.shadow.camera.right = d;
+    keyLight.shadow.camera.top = d;
+    keyLight.shadow.camera.bottom = -d;
+    keyLight.shadow.bias = -0.0005;
+    scene.add(keyLight);
+
+    const rimLight = new THREE.DirectionalLight(0x38bdf8, 0.45);
+    rimLight.position.set(-6, 4, -5);
+    scene.add(rimLight);
+
+    // Dynamic accent lights
+    const closetGlowLight = new THREE.PointLight(0x22d3ee, 0.0, 3.0);
+    closetGlowLight.position.set(-1.55, 1.35, -1.55);
+    scene.add(closetGlowLight);
+
+    const emberLight = new THREE.PointLight(0xf97316, 1.1, 2.6);
+    emberLight.position.set(-0.15, 2.05, -2.25);
+    scene.add(emberLight);
+
+    // =========================================================================
+    // 3. PROCEDURAL CANVAS TEXTURES FOR ALL 22 ASSETS
+    // =========================================================================
+    function makeTex(w, h, drawFn) {
+      const c = document.createElement('canvas');
+      c.width = w;
+      c.height = h;
+      drawFn(c.getContext('2d'), w, h);
+      const t = new THREE.CanvasTexture(c);
+      t.needsUpdate = true;
+      return t;
+    }
+
+    // Asset 1 & 21: Retro Poster Texture
+    const posterTex = makeTex(360, 512, (ctx, w, h) => {
+      ctx.fillStyle = '#f4e4c1';
+      ctx.fillRect(0, 0, w, h);
+      ctx.fillStyle = '#b91c1c';
+      ctx.fillRect(18, 18, w - 36, 290);
+      // Sunburst circle
+      ctx.fillStyle = '#f59e0b';
+      ctx.beginPath();
+      ctx.arc(w / 2, 165, 88, 0, Math.PI * 2);
+      ctx.fill();
+      // Silhouette guitar / rock band motif
+      ctx.fillStyle = '#1e1b18';
+      ctx.fillRect(w / 2 - 8, 70, 16, 180);
+      ctx.beginPath();
+      ctx.ellipse(w / 2, 205, 42, 34, 0, 0, Math.PI * 2);
+      ctx.fill();
+      // Retro typography
+      ctx.fillStyle = '#1e1b18';
+      ctx.font = '900 34px Impact, sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillText('SENJA ROCK ’98', w / 2, 355);
+      ctx.font = 'bold 17px monospace';
+      ctx.fillStyle = '#7f1d1d';
+      ctx.fillText('TUR MALAM • KAMAR 13', w / 2, 392);
+      ctx.font = '13px monospace';
+      ctx.fillStyle = '#44403c';
+      ctx.fillText('GEDUNG KESENIAN • TIKET Rp 5.000', w / 2, 430);
+      ctx.strokeStyle = '#1e1b18';
+      ctx.lineWidth = 6;
+      ctx.strokeRect(12, 12, w - 24, h - 24);
+    });
+
+    // Asset 2: High-Detail Close-up Receipt Texture
+    const receiptCloseUpTex = makeTex(512, 320, (ctx, w, h) => {
+      ctx.fillStyle = '#fcf6e6';
+      ctx.fillRect(0, 0, w, h);
+      // Paper fibers
+      for (let i = 0; i < 600; i++) {
+        ctx.fillStyle = 'rgba(146, 118, 78, 0.08)';
+        ctx.fillRect(Math.random() * w, Math.random() * h, 4, 1);
+      }
+      ctx.strokeStyle = '#1e293b';
+      ctx.lineWidth = 3;
+      ctx.strokeRect(14, 14, w - 28, h - 28);
+      ctx.fillStyle = '#ede2c8';
+      ctx.fillRect(16, 16, 112, h - 32);
+      ctx.beginPath(); ctx.moveTo(128, 14); ctx.lineTo(128, h - 14); ctx.stroke();
+
+      ctx.fillStyle = '#0f172a';
+      ctx.font = 'bold 18px monospace';
+      ctx.fillText('KUITANSI', 26, 48);
+      ctx.font = '12px monospace';
+      ctx.fillText('NO: 013/K13', 24, 74);
+      ctx.fillText('TGL: 13-09-19', 24, 96);
+
+      ctx.font = 'bold 18px monospace';
+      ctx.fillText('BUKTI PEMBAYARAN SEWA KOS', 146, 46);
+      ctx.font = '15px Georgia, serif';
+      ctx.fillText('Sudah terima dari : Raka Pratama', 146, 86);
+      ctx.fillText('Banyaknya uang    : Satu Juta Lima Ratus Ribu', 146, 116);
+      ctx.fillText('Untuk pembayaran  : Sewa Kamar 13 (Lunas)', 146, 146);
+
+      ctx.strokeRect(146, 182, 185, 44);
+      ctx.font = 'bold 20px monospace';
+      ctx.fillText('Rp 1.500.000,-', 158, 211);
+
+      // Red LUNAS stamp
+      ctx.save();
+      ctx.translate(390, 225);
+      ctx.rotate(-0.18);
+      ctx.strokeStyle = '#dc2626';
+      ctx.lineWidth = 3.5;
+      ctx.strokeRect(-54, -22, 108, 44);
+      ctx.fillStyle = '#dc2626';
+      ctx.font = '900 20px monospace';
+      ctx.textAlign = 'center';
+      ctx.fillText('LUNAS', 0, 7);
+      ctx.restore();
+
+      // Blue wet signature
+      ctx.strokeStyle = '#1d4ed8';
+      ctx.lineWidth = 2.8;
+      ctx.beginPath();
+      ctx.moveTo(350, 265);
+      ctx.bezierCurveTo(372, 225, 392, 275, 420, 232);
+      ctx.bezierCurveTo(435, 215, 448, 262, 470, 245);
+      ctx.stroke();
+    });
+
+    // Asset 3: Foggy Mirror with Finger Writing Texture
+    const foggyMirrorTex = makeTex(512, 640, (ctx, w, h) => {
+      // Base reflective silver-blue mirror
+      const grad = ctx.createLinearGradient(0, 0, w, h);
+      grad.addColorStop(0, '#94a3b8');
+      grad.addColorStop(0.5, '#cbd5e1');
+      grad.addColorStop(1, '#64748b');
+      ctx.fillStyle = grad;
+      ctx.fillRect(0, 0, w, h);
+
+      // Heavy steam/condensation layer
+      ctx.fillStyle = 'rgba(241, 245, 249, 0.78)';
+      ctx.fillRect(0, 0, w, h);
+
+      // Condensation droplets
+      for (let i = 0; i < 450; i++) {
+        ctx.fillStyle = 'rgba(255, 255, 255, 0.45)';
+        ctx.beginPath();
+        ctx.arc(Math.random() * w, Math.random() * h, 1.5 + Math.random() * 3.5, 0, Math.PI * 2);
+        ctx.fill();
+      }
+
+      // Finger-wiped dark reveal strokes ("JANGAN BUKA LEMARI" + "13")
+      ctx.save();
+      ctx.strokeStyle = '#1e293b';
+      ctx.fillStyle = '#1e293b';
+      ctx.lineCap = 'round';
+      ctx.lineJoin = 'round';
+      ctx.font = 'bold 42px "Comic Sans MS", cursive, sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillText('JANGAN', w / 2, 185);
+      ctx.fillText('BUKA', w / 2, 250);
+      ctx.fillText('LEMARI', w / 2, 315);
+
+      ctx.font = '900 96px Georgia, serif';
+      ctx.fillStyle = '#0f172a';
+      ctx.fillText('13', w / 2, 455);
+
+      // Drip trails below letters
+      ctx.lineWidth = 4;
+      [175, 245, 315, 260].forEach((dx, idx) => {
+        ctx.beginPath();
+        ctx.moveTo(dx, 325 + idx * 32);
+        ctx.lineTo(dx, 385 + idx * 35);
+        ctx.stroke();
+      });
+      ctx.restore();
+    });
+
+    // Asset 7: Door Nameplate Two States (Crossed-Out Black Marker vs Restored Clean)
+    function createNameplateTexture(isCrossedOut) {
+      return makeTex(512, 192, (ctx, w, h) => {
+        // Brass/wood plaque
+        ctx.fillStyle = isCrossedOut ? '#d6c7a9' : '#f5e6c4';
+        ctx.fillRect(0, 0, w, h);
+        ctx.strokeStyle = '#451a03';
+        ctx.lineWidth = 10;
+        ctx.strokeRect(8, 8, w - 16, h - 16);
+
+        ctx.fillStyle = '#78350f';
+        ctx.font = 'bold 24px monospace';
+        ctx.textAlign = 'center';
+        ctx.fillText('KAMAR NO. 13', w / 2, 58);
+
+        ctx.fillStyle = '#1c1917';
+        ctx.font = '900 54px Georgia, serif';
+        ctx.fillText('RAKA', w / 2, 134);
+
+        if (isCrossedOut) {
+          // Violent black permanent marker scribbles
+          ctx.strokeStyle = '#09090b';
+          ctx.lineCap = 'round';
+          ctx.lineWidth = 16;
+          ctx.beginPath();
+          ctx.moveTo(95, 112); ctx.lineTo(420, 118);
+          ctx.moveTo(105, 132); ctx.lineTo(410, 102);
+          ctx.moveTo(120, 92);  ctx.lineTo(395, 144);
+          ctx.moveTo(140, 145); ctx.lineTo(380, 88);
+          ctx.stroke();
+        } else {
+          // Clean subtle gold underline
+          ctx.strokeStyle = '#b45309';
+          ctx.lineWidth = 3;
+          ctx.beginPath();
+          ctx.moveTo(145, 152); ctx.lineTo(367, 152);
+          ctx.stroke();
+        }
+      });
+    }
+    const nameplateCrossedTex = createNameplateTexture(true);
+    const nameplateCleanTex = createNameplateTexture(false);
+
+    // Asset 10: Raka Framed Portrait Texture
+    const rakaPhotoTex = makeTex(320, 400, (ctx, w, h) => {
+      // Sky & coastal road background
+      ctx.fillStyle = '#38bdf8';
+      ctx.fillRect(0, 0, w, 250);
+      ctx.fillStyle = '#334155';
+      ctx.fillRect(0, 250, w, 150);
+      // Sun
+      ctx.fillStyle = '#fde047';
+      ctx.beginPath(); ctx.arc(255, 65, 32, 0, Math.PI * 2); ctx.fill();
+
+      // Classic motorcycle silhouette beside Raka
+      ctx.fillStyle = '#0f172a';
+      ctx.beginPath(); ctx.arc(95, 295, 36, 0, Math.PI * 2); ctx.fill();
+      ctx.beginPath(); ctx.arc(215, 295, 36, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = '#dc2626';
+      ctx.fillRect(105, 235, 95, 34);
+
+      // Stylized anime Raka character smiling
+      // Torso (2019 touring tee)
+      ctx.fillStyle = '#1e293b';
+      ctx.beginPath();
+      ctx.roundRect(145, 195, 84, 105, 16);
+      ctx.fill();
+      // Head
+      ctx.fillStyle = '#fed7aa';
+      ctx.beginPath();
+      ctx.arc(187, 152, 34, 0, Math.PI * 2);
+      ctx.fill();
+      // Hair
+      ctx.fillStyle = '#09090b';
+      ctx.beginPath();
+      ctx.arc(187, 142, 36, Math.PI, Math.PI * 2);
+      ctx.fill();
+      // Smile & eyes
+      ctx.fillStyle = '#09090b';
+      ctx.beginPath(); ctx.arc(176, 150, 3.5, 0, Math.PI * 2); ctx.fill();
+      ctx.beginPath(); ctx.arc(198, 150, 3.5, 0, Math.PI * 2); ctx.fill();
+      ctx.strokeStyle = '#9a3412';
+      ctx.lineWidth = 3;
+      ctx.beginPath(); ctx.arc(187, 160, 11, 0.1 * Math.PI, 0.9 * Math.PI); ctx.stroke();
+
+      // Polaroid / photo caption
+      ctx.fillStyle = '#f8fafc';
+      ctx.fillRect(0, 345, w, 55);
+      ctx.fillStyle = '#1e293b';
+      ctx.font = 'bold 16px monospace';
+      ctx.textAlign = 'center';
+      ctx.fillText('RAKA — TOURING 2019', w / 2, 378);
+    });
+
+    // Asset 11: T-Shirt "TOURING 2019 • BALI" Texture
+    const tshirtTex = makeTex(512, 512, (ctx, w, h) => {
+      ctx.fillStyle = '#1c1f26';
+      ctx.fillRect(0, 0, w, h);
+
+      // Vintage cream & orange graphic print
+      ctx.strokeStyle = '#f59e0b';
+      ctx.lineWidth = 6;
+      ctx.beginPath();
+      ctx.arc(w / 2, 235, 130, 0, Math.PI * 2);
+      ctx.stroke();
+
+      ctx.fillStyle = '#fbbf24';
+      ctx.font = '900 42px Impact, sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillText('TOURING 2019', w / 2, 185);
+
+      // Classic motorbike graphic
+      ctx.fillStyle = '#f8fafc';
+      ctx.beginPath(); ctx.arc(195, 255, 26, 0, Math.PI * 2); ctx.fill();
+      ctx.beginPath(); ctx.arc(317, 255, 26, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = '#ef4444';
+      ctx.fillRect(205, 215, 98, 22);
+
+      ctx.fillStyle = '#38bdf8';
+      ctx.font = 'bold 28px monospace';
+      ctx.fillText('• BALI •', w / 2, 322);
+    });
+
+    // Asset 13: Dynamic Live-Stream UI Canvas (Updated in animation loop)
+    const liveCanvas = document.createElement('canvas');
+    liveCanvas.width = 512;
+    liveCanvas.height = 320;
+    const liveCtx = liveCanvas.getContext('2d');
+    const liveStreamTex = new THREE.CanvasTexture(liveCanvas);
+
+    function updateLiveStreamCanvas(t) {
+      const ctx = liveCtx;
+      ctx.fillStyle = '#07120e';
+      ctx.fillRect(0, 0, 512, 320);
+
+      // Night-vision corridor feed silhouette
+      ctx.fillStyle = '#0f2922';
+      ctx.fillRect(40, 35, 240, 250);
+      ctx.strokeStyle = 'rgba(52, 211, 153, 0.25)';
+      ctx.strokeRect(40, 35, 240, 250);
+
+      // Top LIVE badge
+      ctx.fillStyle = '#dc2626';
+      ctx.fillRect(16, 16, 118, 30);
+      ctx.fillStyle = '#ffffff';
+      ctx.font = 'bold 15px monospace';
+      ctx.fillText('● 14.2K LIVE', 24, 36);
+
+      // REC indicator
+      if (Math.sin(t * 6) > 0) {
+        ctx.fillStyle = '#ef4444';
+        ctx.font = 'bold 14px monospace';
+        ctx.fillText('REC 00:47:13', 150, 36);
+      }
+
+      // EMF meter bar
+      const emf = 0.45 + 0.5 * Math.abs(Math.sin(t * 3.7));
+      ctx.fillStyle = '#1e293b';
+      ctx.fillRect(20, 275, 240, 18);
+      ctx.fillStyle = emf > 0.75 ? '#ef4444' : '#10b981';
+      ctx.fillRect(20, 275, 240 * emf, 18);
+      ctx.fillStyle = '#ffffff';
+      ctx.font = 'bold 11px monospace';
+      ctx.fillText(`EMF: ${(emf * 5.0).toFixed(1)} mG`, 26, 288);
+
+      // Scrolling chat panel
+      ctx.fillStyle = 'rgba(15, 23, 42, 0.88)';
+      ctx.fillRect(292, 16, 204, 288);
+      const msgs = [
+        ['@dimas_gh:', 'Pintu lemari gerak!'],
+        ['@sari_kos:', 'Jangan masuk kamar 13!'],
+        ['@nina_live:', 'Ada bayangan biru!!'],
+        ['@hendra99:', 'Cek kaca kamar mandi'],
+        ['@raka_19:', 'JANGAN BUKA...'],
+        ['@viewer77:', '14.2K penonton merinding']
+      ];
+      const offset = Math.floor(t * 1.4) % msgs.length;
+      ctx.font = '12px monospace';
+      for (let i = 0; i < 6; i++) {
+        const [user, text] = msgs[(i + offset) % msgs.length];
+        const y = 48 + i * 42;
+        ctx.fillStyle = user === '@raka_19:' ? '#f87171' : '#38bdf8';
+        ctx.fillText(user, 302, y);
+        ctx.fillStyle = '#e2e8f0';
+        ctx.fillText(text, 302, y + 17);
+      }
+      liveStreamTex.needsUpdate = true;
+    }
+
+    // Asset 14: Dynamic CCTV Overlay Canvas
+    const cctvCanvas = document.createElement('canvas');
+    cctvCanvas.width = 512;
+    cctvCanvas.height = 320;
+    const cctvCtx = cctvCanvas.getContext('2d');
+    const cctvTex = new THREE.CanvasTexture(cctvCanvas);
+
+    function updateCctvCanvas(t) {
+      const ctx = cctvCtx;
+      ctx.fillStyle = '#09140c';
+      ctx.fillRect(0, 0, 512, 320);
+
+      // Perspective corridor lines
+      ctx.strokeStyle = 'rgba(74, 222, 128, 0.35)';
+      ctx.lineWidth = 2;
+      ctx.strokeRect(130, 65, 252, 175);
+      ctx.beginPath();
+      ctx.moveTo(0, 0); ctx.lineTo(130, 65);
+      ctx.moveTo(512, 0); ctx.lineTo(382, 65);
+      ctx.moveTo(0, 320); ctx.lineTo(130, 240);
+      ctx.moveTo(512, 320); ctx.lineTo(382, 240);
+      ctx.stroke();
+
+      // Horizontal CRT scanlines
+      ctx.fillStyle = 'rgba(0, 0, 0, 0.32)';
+      for (let y = 0; y < 320; y += 4) {
+        ctx.fillRect(0, y, 512, 2);
+      }
+
+      // Static snow specks
+      ctx.fillStyle = 'rgba(187, 247, 208, 0.25)';
+      for (let i = 0; i < 65; i++) {
+        ctx.fillRect(Math.random() * 512, Math.random() * 320, 3, 2);
+      }
+
+      // Timestamp HUD
+      const sec = String(13 + (Math.floor(t) % 45)).padStart(2, '0');
+      ctx.fillStyle = '#4ade80';
+      ctx.font = 'bold 16px monospace';
+      ctx.fillText(`CAM-02 KORIDOR  02:13:${sec}`, 22, 34);
+      ctx.fillText('IR NIGHT MODE [ON]', 22, 298);
+      cctvTex.needsUpdate = true;
+    }
+
+    // Asset 15: Multi-Screen Smartphone Close-Up (0: Transfer, 1: Group Chat, 2: 5-Star Review)
+    let phoneScreenMode = 0;
+    const phoneTextures = [0, 1, 2].map(mode => makeTex(320, 580, (ctx, w, h) => {
+      ctx.fillStyle = '#f8fafc';
+      ctx.fillRect(0, 0, w, h);
+
+      // Status bar
+      ctx.fillStyle = '#0f172a';
+      ctx.fillRect(0, 0, w, 34);
+      ctx.fillStyle = '#ffffff';
+      ctx.font = 'bold 13px monospace';
+      ctx.fillText('02:13', 16, 22);
+      ctx.fillText('5G 98%', 238, 22);
+
+      if (mode === 0) {
+        // Screen 1: Bank Transfer Proof Rp 1.500.000
+        ctx.fillStyle = '#059669';
+        ctx.fillRect(0, 34, w, 130);
+        ctx.fillStyle = '#ffffff';
+        ctx.font = 'bold 20px sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillText('TRANSFER BERHASIL ✓', w / 2, 86);
+        ctx.font = '900 30px monospace';
+        ctx.fillText('Rp 1.500.000', w / 2, 130);
+
+        ctx.textAlign = 'left';
+        ctx.fillStyle = '#334155';
+        ctx.font = 'bold 15px sans-serif';
+        ctx.fillText('Penerima : IBU KOS MELATI', 24, 210);
+        ctx.fillText('Pengirim : RAKA PRATAMA', 24, 248);
+        ctx.fillText('Berita   : Sewa Kamar 13', 24, 286);
+        ctx.fillText('Ref ID   : TRF-20190913', 24, 324);
+      } else if (mode === 1) {
+        // Screen 2: Group Chat Penghuni Kos
+        ctx.fillStyle = '#0f766e';
+        ctx.fillRect(0, 34, w, 54);
+        ctx.fillStyle = '#ffffff';
+        ctx.font = 'bold 16px sans-serif';
+        ctx.fillText('GRUP PENGHUNI KOS (12)', 18, 67);
+
+        const chats = [
+          { from: 'Dimas (K.02)', msg: 'Ada yg denger suara ketukan?', me: false },
+          { from: 'Sari (K.04)', msg: 'Dari arah Kamar 13 kan?!', me: false },
+          { from: 'Anda', msg: 'Kamar 13 bukannya kosong?', me: true },
+          { from: 'Ibu Kos', msg: 'Jangan bahas kamar 13 malam2!', me: false }
+        ];
+        chats.forEach((c, idx) => {
+          const y = 115 + idx * 102;
+          ctx.fillStyle = c.me ? '#dcfce7' : '#e2e8f0';
+          ctx.beginPath();
+          ctx.roundRect(c.me ? 56 : 16, y, 248, 76, 12);
+          ctx.fill();
+          ctx.fillStyle = '#0f172a';
+          ctx.font = 'bold 13px sans-serif';
+          ctx.fillText(c.from, c.me ? 68 : 28, y + 24);
+          ctx.font = '13px sans-serif';
+          ctx.fillText(c.msg, c.me ? 68 : 28, y + 50);
+        });
+      } else {
+        // Screen 3: 5-Star Suspicious Boarding House Review
+        ctx.fillStyle = '#1e293b';
+        ctx.fillRect(0, 34, w, 64);
+        ctx.fillStyle = '#fbbf24';
+        ctx.font = 'bold 17px sans-serif';
+        ctx.fillText('ULASAN KOS MELATI', 18, 72);
+
+        ctx.fillStyle = '#f59e0b';
+        ctx.font = '32px sans-serif';
+        ctx.fillText('★★★★★ 5.0', 22, 148);
+
+        ctx.fillStyle = '#0f172a';
+        ctx.font = 'bold 15px sans-serif';
+        ctx.fillText('Akun Anonim • Baru saja', 22, 190);
+        ctx.font = '15px Georgia, serif';
+        ctx.fillStyle = '#334155';
+        ctx.fillText('“Kamar 13 sangat tenang dan', 22, 232);
+        ctx.fillText('sejuk. Penghuni sebelumnya', 22, 258);
+        ctx.fillText('tidak pernah mau keluar lagi.”', 22, 284);
+      }
+    }));
+
+    // Asset 18: Boarding House Rules Board Texture
+    const rulesBoardTex = makeTex(420, 560, (ctx, w, h) => {
+      ctx.fillStyle = '#fef9c3';
+      ctx.fillRect(0, 0, w, h);
+      ctx.strokeStyle = '#78350f';
+      ctx.lineWidth = 12;
+      ctx.strokeRect(8, 8, w - 16, h - 16);
+
+      ctx.fillStyle = '#991b1b';
+      ctx.fillRect(24, 24, w - 48, 72);
+      ctx.fillStyle = '#ffffff';
+      ctx.font = 'bold 21px sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillText('TATA TERTIB & INFO KOS', w / 2, 67);
+
+      ctx.textAlign = 'left';
+      ctx.fillStyle = '#1c1917';
+      ctx.font = 'bold 16px sans-serif';
+      const rules = [
+        '1. Jam malam gerbang 23.00 WITA.',
+        '2. Tamu dilarang menginap.',
+        '3. Matikan kompor dapur umum.',
+        '4. DILARANG MEMBUKA KAMAR 13.',
+        '5. Sewa: Rp 850rb – 1,5jt / bln.'
+      ];
+      rules.forEach((r, idx) => {
+        ctx.fillStyle = idx === 3 ? '#b91c1c' : '#1c1917';
+        ctx.fillText(r, 34, 148 + idx * 58);
+      });
+
+      ctx.fillStyle = '#44403c';
+      ctx.font = 'italic 14px Georgia, serif';
+      ctx.fillText('TTD, Pengelola Kos Melati', 34, 485);
+    });
+
+    // Asset 19: Rice Sack "BERAS PULEN 5KG" Texture
+    const riceSackTex = makeTex(320, 380, (ctx, w, h) => {
+      ctx.fillStyle = '#f8fafc';
+      ctx.fillRect(0, 0, w, h);
+      ctx.fillStyle = '#16a34a';
+      ctx.fillRect(0, 40, w, 75);
+      ctx.fillStyle = '#dc2626';
+      ctx.fillRect(0, 260, w, 55);
+
+      ctx.fillStyle = '#ffffff';
+      ctx.font = '900 32px Impact, sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillText('BERAS PULEN', w / 2, 88);
+
+      ctx.fillStyle = '#15803d';
+      ctx.font = '900 54px monospace';
+      ctx.fillText('5 KG', w / 2, 200);
+
+      ctx.fillStyle = '#fef08a';
+      ctx.font = 'bold 18px sans-serif';
+      ctx.fillText('KUALITAS SUPER', w / 2, 294);
+    });
+
+    // =========================================================================
+    // 4. INTERACTIVE CLICKABLE REGISTRY & STAGE ARCHITECTURE
+    // =========================================================================
+    const clickableMeshes = [];
+    function registerAssetClickable(object3D, assetId) {
+      object3D.traverse(child => {
+        if (child.isMesh) {
+          child.userData.assetId = assetId;
+          clickableMeshes.push(child);
+        }
+      });
+    }
+
+    // Main Diorama Studio Platform (Width 12m covering P0, P1, P2)
+    const stageGroup = new THREE.Group();
+    scene.add(stageGroup);
+
+    const floorMesh = new THREE.Mesh(
+      new THREE.BoxGeometry(12.2, 0.24, 6.2),
+      toonMat({ color: 0x333b48 })
+    );
+    floorMesh.position.set(0, -0.12, 0);
+    floorMesh.receiveShadow = true;
+    stageGroup.add(floorMesh);
+
+    // Zone Floor Dividers & Colored Trim Strips
+    [
+      { x: -3.55, w: 4.8, col: 0xf43f5e }, // P0 Rose strip
+      { x: 0.75,  w: 3.6, col: 0xf59e0b }, // P1 Amber strip
+      { x: 4.25,  w: 3.2, col: 0x10b981 }  // P2 Emerald strip
+    ].forEach(z => {
+      const strip = new THREE.Mesh(
+        new THREE.BoxGeometry(z.w, 0.03, 0.08),
+        new THREE.MeshBasicMaterial({ color: z.col })
+      );
+      strip.position.set(z.x, 0.015, 2.98);
+      stageGroup.add(strip);
+    });
+
+    // Back Gallery Wall
+    const backWall = new THREE.Mesh(
+      new THREE.BoxGeometry(12.2, 3.4, 0.22),
+      toonMat({ color: 0x5c645c })
+    );
+    backWall.position.set(0, 1.7, -2.72);
+    backWall.receiveShadow = true;
+    stageGroup.add(backWall);
+
+    // =========================================================================
+    // 5. BUILD ZONA P0 (ASSETS 01 – 09)
+    // =========================================================================
+    const p0Group = new THREE.Group();
+    scene.add(p0Group);
+
+    // --- ASSET 01: Panel Poster Berengsel + Kompartemen Rahasia ---
+    const asset1Group = new THREE.Group();
+    asset1Group.position.set(-5.35, 2.35, -2.59);
+    p0Group.add(asset1Group);
+
+    // Recessed secret compartment box
+    const recessBox = new THREE.Mesh(
+      new THREE.BoxGeometry(0.54, 0.72, 0.14),
+      toonMat({ color: 0x1e1b18 })
+    );
+    asset1Group.add(recessBox);
+
+    // Hidden folder + brass key inside compartment
+    const secretFolder = new THREE.Mesh(
+      new THREE.BoxGeometry(0.36, 0.48, 0.04),
+      toonMat({ color: 0xd97706 })
+    );
+    secretFolder.position.set(-0.04, -0.04, 0.02);
+    asset1Group.add(secretFolder);
+
+    const secretKey = new THREE.Mesh(
+      new THREE.CylinderGeometry(0.02, 0.02, 0.16, 10),
+      toonMat({ color: 0xfacc15 })
+    );
+    secretKey.position.set(0.16, -0.1, 0.03);
+    asset1Group.add(secretKey);
+
+    // Hinged Poster Pivot on Left Edge
+    const posterHingePivot = new THREE.Group();
+    posterHingePivot.position.set(-0.29, 0, 0.075);
+    asset1Group.add(posterHingePivot);
+
+    const hingedPosterMesh = new THREE.Mesh(
+      new THREE.BoxGeometry(0.58, 0.78, 0.02),
+      toonMat({ map: posterTex })
+    );
+    hingedPosterMesh.position.set(0.29, 0, 0);
+    hingedPosterMesh.castShadow = true;
+    posterHingePivot.add(hingedPosterMesh);
+    registerAssetClickable(asset1Group, 1);
+
+    // --- ASSET 02: Amplop Cokelat + Lembar Kuitansi Close-Up Terpisah ---
+    const asset2Group = new THREE.Group();
+    asset2Group.position.set(-4.25, 0, 0.25);
+    p0Group.add(asset2Group);
+
+    // Display pedestal table for P0 close-up evidence
+    const p0Table = new THREE.Mesh(
+      new THREE.BoxGeometry(0.95, 0.84, 0.65),
+      toonMat({ color: 0x475569 })
+    );
+    p0Table.position.set(0, 0.42, 0);
+    p0Table.castShadow = true;
+    p0Table.receiveShadow = true;
+    asset2Group.add(p0Table);
+
+    // Brown Manila Envelope
+    const envelopeMesh = new THREE.Mesh(
+      new THREE.BoxGeometry(0.42, 0.02, 0.28),
+      toonMat({ color: 0xb47b44 })
+    );
+    envelopeMesh.position.set(-0.14, 0.855, -0.05);
+    envelopeMesh.rotation.y = 0.24;
+    envelopeMesh.castShadow = true;
+    asset2Group.add(envelopeMesh);
+
+    // Red wax seal on envelope
+    const waxSeal = new THREE.Mesh(
+      new THREE.CylinderGeometry(0.035, 0.035, 0.008, 16),
+      toonMat({ color: 0xb91c1c })
+    );
+    waxSeal.position.set(-0.14, 0.868, -0.05);
+    asset2Group.add(waxSeal);
+
+    // Separate High-Detail Close-Up Receipt Sheet
+    const closeUpReceipt = new THREE.Mesh(
+      new THREE.BoxGeometry(0.42, 0.006, 0.26),
+      toonMat({ map: receiptCloseUpTex })
+    );
+    closeUpReceipt.position.set(0.16, 0.875, 0.09);
+    closeUpReceipt.rotation.y = -0.18;
+    closeUpReceipt.rotation.x = 0.08;
+    closeUpReceipt.castShadow = true;
+    asset2Group.add(closeUpReceipt);
+    registerAssetClickable(asset2Group, 2);
+
+    // --- ASSET 04: Set Kamar Mandi Dalam Kamar 13 ---
+    const asset4Group = new THREE.Group();
+    asset4Group.position.set(-2.75, 0, -1.75);
+    p0Group.add(asset4Group);
+
+    // Bathroom tiled back & left walls
+    const bathWallMat = toonMat({ color: 0x94a39e });
+    const bathBack = new THREE.Mesh(new THREE.BoxGeometry(1.45, 2.55, 0.14), bathWallMat);
+    bathBack.position.set(0, 1.275, -0.78);
+    bathBack.receiveShadow = true;
+    asset4Group.add(bathBack);
+
+    const bathSide = new THREE.Mesh(new THREE.BoxGeometry(0.14, 2.55, 1.55), bathWallMat);
+    bathSide.position.set(-0.68, 1.275, -0.05);
+    bathSide.receiveShadow = true;
+    asset4Group.add(bathSide);
+
+    // Water Basin (Bak Mandi) with murky green water + red plastic dipper (gayung)
+    const tubOuter = new THREE.Mesh(
+      new THREE.BoxGeometry(0.62, 0.68, 0.65),
+      toonMat({ color: 0x64748b })
+    );
+    tubOuter.position.set(-0.32, 0.34, -0.38);
+    tubOuter.castShadow = true;
+    asset4Group.add(tubOuter);
+
+    const murkyWater = new THREE.Mesh(
+      new THREE.BoxGeometry(0.50, 0.04, 0.52),
+      toonMat({ color: 0x3f6212 })
+    );
+    murkyWater.position.set(-0.32, 0.64, -0.38);
+    asset4Group.add(murkyWater);
+
+    // Red plastic gayung floating on water
+    const gayungCup = new THREE.Mesh(
+      new THREE.CylinderGeometry(0.085, 0.07, 0.11, 14),
+      toonMat({ color: 0xdc2626 })
+    );
+    gayungCup.position.set(-0.28, 0.68, -0.34);
+    asset4Group.add(gayungCup);
+
+    // Dripping Faucet & Animated Water Drop
+    const faucetPipe = new THREE.Mesh(
+      new THREE.CylinderGeometry(0.018, 0.018, 0.22, 10),
+      toonMat({ color: 0xcbd5e1 })
+    );
+    faucetPipe.rotation.x = Math.PI / 2;
+    faucetPipe.position.set(-0.32, 0.92, -0.64);
+    asset4Group.add(faucetPipe);
+
+    const waterDrop = new THREE.Mesh(
+      new THREE.SphereGeometry(0.018, 10, 10),
+      toonMat({ color: 0x38bdf8 })
+    );
+    waterDrop.position.set(-0.32, 0.88, -0.54);
+    asset4Group.add(waterDrop);
+
+    // Toilet (Kloset)
+    const toiletBase = new THREE.Mesh(
+      new THREE.CylinderGeometry(0.18, 0.15, 0.38, 14),
+      toonMat({ color: 0xe2e8f0 })
+    );
+    toiletBase.position.set(0.32, 0.19, -0.46);
+    toiletBase.castShadow = true;
+    asset4Group.add(toiletBase);
+
+    const toiletTank = new THREE.Mesh(
+      new THREE.BoxGeometry(0.34, 0.36, 0.16),
+      toonMat({ color: 0xe2e8f0 })
+    );
+    toiletTank.position.set(0.32, 0.52, -0.62);
+    asset4Group.add(toiletTank);
+
+    // Shower Curtain
+    const curtain = new THREE.Mesh(
+      new THREE.BoxGeometry(0.03, 1.95, 0.65),
+      toonMat({ color: 0xbae6fd, transparent: true, opacity: 0.72 })
+    );
+    curtain.position.set(0.62, 1.15, -0.35);
+    asset4Group.add(curtain);
+    registerAssetClickable(asset4Group, 4);
+
+    // --- ASSET 03: Kaca Berembun Bertulis ---
+    const asset3Group = new THREE.Group();
+    asset3Group.position.set(-2.75, 2.02, -2.44);
+    p0Group.add(asset3Group);
+
+    const mirrorFrame = new THREE.Mesh(
+      new THREE.BoxGeometry(0.56, 0.72, 0.04),
+      toonMat({ color: 0x334155 })
+    );
+    asset3Group.add(mirrorFrame);
+
+    const mirrorGlass = new THREE.Mesh(
+      new THREE.PlaneGeometry(0.49, 0.65),
+      toonMat({ map: foggyMirrorTex })
+    );
+    mirrorGlass.position.set(0, 0, 0.023);
+    asset3Group.add(mirrorGlass);
+    registerAssetClickable(asset3Group, 3);
+
+    // --- ASSET 05: Jejak Kaki Basah Manusia ---
+    const asset5Group = new THREE.Group();
+    p0Group.add(asset5Group);
+
+    const wetFootMat = new THREE.MeshPhongMaterial({
+      color: 0x38bdf8,
+      shininess: 140,
+      specular: 0xffffff,
+      transparent: true,
+      opacity: 0.68
+    });
+
+    const stepsCoords = [
+      [-2.75, -0.75, -0.1],
+      [-2.58, -0.42, -0.22],
+      [-2.68, -0.08, -0.25],
+      [-2.42,  0.25, -0.35],
+      [-2.35,  0.58, -0.45],
+      [-2.08,  0.88, -0.55]
+    ];
+    stepsCoords.forEach(([fx, fz, rot]) => {
+      const foot = new THREE.Mesh(new THREE.CylinderGeometry(0.055, 0.045, 0.006, 12), wetFootMat);
+      foot.scale.set(0.72, 1, 1.85);
+      foot.position.set(fx, 0.008, fz);
+      foot.rotation.y = rot;
+      asset5Group.add(foot);
+    });
+    registerAssetClickable(asset5Group, 5);
+
+    // --- ASSET 06: Lingkaran / Tumpahan Garam Perlindungan ---
+    const asset6Group = new THREE.Group();
+    asset6Group.position.set(-4.15, 0.01, 1.35);
+    p0Group.add(asset6Group);
+
+    const saltMat = toonMat({ color: 0xf8fafc });
+    const saltRing = new THREE.Mesh(new THREE.TorusGeometry(0.68, 0.026, 8, 36), saltMat);
+    saltRing.rotation.x = Math.PI / 2;
+    saltRing.scale.set(1, 1, 0.45);
+    asset6Group.add(saltRing);
+
+    // Instanced coarse salt grains scattered around circle & spill pile
+    const grainCount = 240;
+    const grainInst = new THREE.InstancedMesh(new THREE.DodecahedronGeometry(0.012, 0), saltMat, grainCount);
+    const dummy = new THREE.Object3D();
+    for (let i = 0; i < grainCount; i++) {
+      if (i < 160) {
+        const a = (i / 160) * Math.PI * 2;
+        const r = 0.68 + (Math.random() - 0.5) * 0.14;
+        dummy.position.set(Math.cos(a) * r, 0.008, Math.sin(a) * r);
+      } else {
+        // Spilled pile on side
+        dummy.position.set(0.45 + (Math.random() - 0.5) * 0.35, 0.008, 0.45 + (Math.random() - 0.5) * 0.35);
+      }
+      dummy.rotation.set(Math.random() * 3, Math.random() * 3, 0);
+      const s = 0.6 + Math.random() * 1.1;
+      dummy.scale.set(s, s * 0.6, s);
+      dummy.updateMatrix();
+      grainInst.setMatrixAt(i, dummy.matrix);
+    }
+    asset6Group.add(grainInst);
+    registerAssetClickable(asset6Group, 6);
+
+    // --- ASSET 07: Papan Nama Penghuni Dua Keadaan ---
+    let nameplateCrossedState = true;
+    const nameplateMat = toonMat({ map: nameplateCrossedTex });
+    const asset7Mesh = new THREE.Mesh(new THREE.BoxGeometry(0.68, 0.26, 0.03), nameplateMat);
+    asset7Mesh.position.set(-3.95, 2.38, -2.59);
+    asset7Mesh.castShadow = true;
+    p0Group.add(asset7Mesh);
+    registerAssetClickable(asset7Mesh, 7);
+
+    // --- ASSET 08: Pintu Lemari Kamar 13 Beranimasi ---
+    const asset8Group = new THREE.Group();
+    asset8Group.position.set(-1.35, 0, -1.75);
+    p0Group.add(asset8Group);
+
+    const woodDarkMat = toonMat({ color: 0x4a2c18 });
+    const closetCarcass = new THREE.Mesh(new THREE.BoxGeometry(1.05, 2.15, 0.58), woodDarkMat);
+    closetCarcass.position.set(0, 1.075, 0);
+    closetCarcass.castShadow = true;
+    closetCarcass.receiveShadow = true;
+    asset8Group.add(closetCarcass);
+
+    // Mystical cyan interior glow slit
+    const closetInnerGlow = new THREE.Mesh(
+      new THREE.PlaneGeometry(0.92, 1.98),
+      new THREE.MeshBasicMaterial({ color: 0x22d3ee })
+    );
+    closetInnerGlow.position.set(0, 1.075, 0.292);
+    asset8Group.add(closetInnerGlow);
+
+    // Left & Right Hinged Closet Doors
+    const leftDoorPivot = new THREE.Group();
+    leftDoorPivot.position.set(-0.50, 1.075, 0.30);
+    asset8Group.add(leftDoorPivot);
+
+    const leftDoor = new THREE.Mesh(new THREE.BoxGeometry(0.49, 2.02, 0.035), toonMat({ color: 0x6b3e21 }));
+    leftDoor.position.set(0.245, 0, 0);
+    leftDoor.castShadow = true;
+    leftDoorPivot.add(leftDoor);
+
+    const rightDoorPivot = new THREE.Group();
+    rightDoorPivot.position.set(0.50, 1.075, 0.30);
+    asset8Group.add(rightDoorPivot);
+
+    const rightDoor = new THREE.Mesh(new THREE.BoxGeometry(0.49, 2.02, 0.035), toonMat({ color: 0x6b3e21 }));
+    rightDoor.position.set(-0.245, 0, 0);
+    rightDoor.castShadow = true;
+    rightDoorPivot.add(rightDoor);
+    registerAssetClickable(asset8Group, 8);
+
+    // --- ASSET 09: Material Hantu Transparan untuk Raka ---
+    const asset9Group = new THREE.Group();
+    asset9Group.position.set(-1.85, 0.15, -0.45);
+    p0Group.add(asset9Group);
+
+    const ghostMat = toonMat({
+      color: 0x38bdf8,
+      emissive: 0x0284c7,
+      emissiveIntensity: 0.65,
+      transparent: true,
+      opacity: 0.56
+    });
+
+    const ghostHead = new THREE.Mesh(new THREE.SphereGeometry(0.16, 16, 16), ghostMat);
+    ghostHead.position.set(0, 1.56, 0);
+    asset9Group.add(ghostHead);
+
+    const ghostTorso = new THREE.Mesh(new THREE.CylinderGeometry(0.18, 0.24, 0.68, 16), ghostMat);
+    ghostTorso.position.set(0, 1.05, 0);
+    asset9Group.add(ghostTorso);
+
+    [-0.25, 0.25].forEach((ax, i) => {
+      const arm = new THREE.Mesh(new THREE.CylinderGeometry(0.055, 0.045, 0.56, 10), ghostMat);
+      arm.position.set(ax, 1.08, 0.06);
+      arm.rotation.z = i === 0 ? 0.18 : -0.18;
+      arm.rotation.x = -0.25;
+      asset9Group.add(arm);
+    });
+
+    const ghostTail = new THREE.Mesh(new THREE.ConeGeometry(0.24, 0.65, 16), ghostMat);
+    ghostTail.rotation.x = Math.PI;
+    ghostTail.position.set(0, 0.40, 0);
+    asset9Group.add(ghostTail);
+    registerAssetClickable(asset9Group, 9);
+
+    // =========================================================================
+    // 6. BUILD ZONA P1 (ASSETS 10 – 18)
+    // =========================================================================
+    const p1Group = new THREE.Group();
+    scene.add(p1Group);
+
+    // Central P1 Inspection Table (holds Assets 10, 11, 15, 16, 17)
+    const p1TableTop = new THREE.Mesh(
+      new THREE.BoxGeometry(3.25, 0.08, 1.05),
+      toonMat({ color: 0x6e472b })
+    );
+    p1TableTop.position.set(0.88, 0.84, 0.35);
+    p1TableTop.castShadow = true;
+    p1TableTop.receiveShadow = true;
+    p1Group.add(p1TableTop);
+
+    [[-0.65, -0.1], [2.4, -0.1], [-0.65, 0.8], [2.4, 0.8]].forEach(([lx, lz]) => {
+      const leg = new THREE.Mesh(new THREE.BoxGeometry(0.08, 0.8, 0.08), toonMat({ color: 0x1e293b }));
+      leg.position.set(lx, 0.4, lz);
+      leg.castShadow = true;
+      p1Group.add(leg);
+    });
+
+    // --- ASSET 10: Foto Album Lama + Foto Berbingkai Raka ---
+    const asset10Group = new THREE.Group();
+    asset10Group.position.set(-0.35, 0.88, 0.35);
+    p1Group.add(asset10Group);
+
+    // Open old photo album
+    const albumLeft = new THREE.Mesh(new THREE.BoxGeometry(0.22, 0.018, 0.28), toonMat({ color: 0xfef3c7 }));
+    albumLeft.position.set(-0.14, 0.01, 0.08);
+    albumLeft.rotation.y = 0.15;
+    asset10Group.add(albumLeft);
+
+    const albumRight = new THREE.Mesh(new THREE.BoxGeometry(0.22, 0.018, 0.28), toonMat({ color: 0xfde68a }));
+    albumRight.position.set(0.08, 0.01, 0.08);
+    albumRight.rotation.y = 0.15;
+    asset10Group.add(albumRight);
+
+    // Standing Framed Photo of Raka
+    const frameStand = new THREE.Mesh(
+      new THREE.BoxGeometry(0.22, 0.28, 0.02),
+      toonMat({ color: 0x451a03 })
+    );
+    frameStand.position.set(0.02, 0.14, -0.18);
+    frameStand.rotation.x = -0.18;
+    frameStand.castShadow = true;
+    asset10Group.add(frameStand);
+
+    const photoPlane = new THREE.Mesh(
+      new THREE.PlaneGeometry(0.185, 0.245),
+      toonMat({ map: rakaPhotoTex })
+    );
+    photoPlane.position.set(0, 0, 0.012);
+    frameStand.add(photoPlane);
+    registerAssetClickable(asset10Group, 10);
+
+    // --- ASSET 11: Kaus Motor 2019 Bermotif ---
+    const asset11Group = new THREE.Group();
+    asset11Group.position.set(0.28, 0.88, 0.38);
+    p1Group.add(asset11Group);
+
+    const foldedShirt = new THREE.Mesh(
+      new THREE.BoxGeometry(0.36, 0.055, 0.44),
+      toonMat({ map: tshirtTex })
+    );
+    foldedShirt.position.set(0, 0.028, 0);
+    foldedShirt.rotation.y = -0.12;
+    foldedShirt.castShadow = true;
+    asset11Group.add(foldedShirt);
+    registerAssetClickable(asset11Group, 11);
+
+    // --- ASSET 12: Partikel Asap/Bara Kotak Perkakas & Meteran ---
+    const asset12Group = new THREE.Group();
+    asset12Group.position.set(-0.15, 1.95, -2.55);
+    p1Group.add(asset12Group);
+
+    // Wall Electrical Meter Box (shorted)
+    const meterBox = new THREE.Mesh(new THREE.BoxGeometry(0.38, 0.48, 0.16), toonMat({ color: 0x475569 }));
+    meterBox.position.set(-0.22, 0.12, 0.08);
+    meterBox.castShadow = true;
+    asset12Group.add(meterBox);
+
+    // Scorched Toolbox "R" mounted on utility shelf below meter
+    const utilityShelf = new THREE.Mesh(new THREE.BoxGeometry(0.95, 0.04, 0.34), toonMat({ color: 0x334155 }));
+    utilityShelf.position.set(0, -0.35, 0.16);
+    asset12Group.add(utilityShelf);
+
+    const miniToolbox = new THREE.Mesh(new THREE.BoxGeometry(0.42, 0.20, 0.22), toonMat({ color: 0x991b1b }));
+    miniToolbox.position.set(0.22, -0.23, 0.16);
+    miniToolbox.castShadow = true;
+    asset12Group.add(miniToolbox);
+
+    const scorchCorner = new THREE.Mesh(new THREE.DodecahedronGeometry(0.065, 0), toonMat({ color: 0x09090b }));
+    scorchCorner.position.set(0.40, -0.22, 0.24);
+    asset12Group.add(scorchCorner);
+
+    // Glowing Orange Embers
+    const emberMeshes = [];
+    for (let e = 0; e < 6; e++) {
+      const emb = new THREE.Mesh(
+        new THREE.SphereGeometry(0.015, 8, 8),
+        new THREE.MeshBasicMaterial({ color: 0xf97316 })
+      );
+      emb.position.set(
+        e < 3 ? -0.18 + (e * 0.05) : 0.38 + ((e - 3) * 0.02),
+        e < 3 ? -0.12 : -0.24,
+        0.22
+      );
+      asset12Group.add(emb);
+      emberMeshes.push(emb);
+    }
+    registerAssetClickable(asset12Group, 12);
+
+    // --- ASSET 13: UI Overlay Live-Stream Monitor ---
+    const asset13Group = new THREE.Group();
+    asset13Group.position.set(1.15, 2.15, -2.55);
+    p1Group.add(asset13Group);
+
+    const liveFrame = new THREE.Mesh(new THREE.BoxGeometry(0.96, 0.62, 0.05), toonMat({ color: 0x0f172a }));
+    asset13Group.add(liveFrame);
+
+    const liveScreen = new THREE.Mesh(
+      new THREE.PlaneGeometry(0.89, 0.55),
+      new THREE.MeshBasicMaterial({ map: liveStreamTex })
+    );
+    liveScreen.position.set(0, 0, 0.028);
+    asset13Group.add(liveScreen);
+    registerAssetClickable(asset13Group, 13);
+
+    // --- ASSET 14: Overlay CCTV Monitor ---
+    const asset14Group = new THREE.Group();
+    asset14Group.position.set(2.25, 2.15, -2.55);
+    p1Group.add(asset14Group);
+
+    const cctvFrame = new THREE.Mesh(new THREE.BoxGeometry(0.96, 0.62, 0.05), toonMat({ color: 0x1e293b }));
+    asset14Group.add(cctvFrame);
+
+    const cctvScreen = new THREE.Mesh(
+      new THREE.PlaneGeometry(0.89, 0.55),
+      new THREE.MeshBasicMaterial({ map: cctvTex })
+    );
+    cctvScreen.position.set(0, 0, 0.028);
+    asset14Group.add(cctvScreen);
+    registerAssetClickable(asset14Group, 14);
+
+    // --- ASSET 15: Layar HP Close-Up (Transfer, Chat Grup, Ulasan 5 Bintang) ---
+    const asset15Group = new THREE.Group();
+    asset15Group.position.set(0.88, 0.88, 0.35);
+    p1Group.add(asset15Group);
+
+    const phoneDock = new THREE.Mesh(new THREE.BoxGeometry(0.16, 0.02, 0.16), toonMat({ color: 0x334155 }));
+    phoneDock.position.set(0, 0.01, 0);
+    asset15Group.add(phoneDock);
+
+    const phoneBody = new THREE.Mesh(new THREE.BoxGeometry(0.20, 0.36, 0.018), toonMat({ color: 0x0f172a }));
+    phoneBody.position.set(0, 0.20, 0);
+    phoneBody.rotation.x = -0.22;
+    phoneBody.castShadow = true;
+    asset15Group.add(phoneBody);
+
+    const phoneScreenMat = new THREE.MeshBasicMaterial({ map: phoneTextures[0] });
+    const phoneScreen = new THREE.Mesh(new THREE.PlaneGeometry(0.18, 0.33), phoneScreenMat);
+    phoneScreen.position.set(0, 0, 0.011);
+    phoneBody.add(phoneScreen);
+    registerAssetClickable(asset15Group, 15);
+
+    // --- ASSET 16: Mangkuk Mi Instan Terseduh + Sendok + Bungkus Terbuka ---
+    const asset16Group = new THREE.Group();
+    asset16Group.position.set(1.48, 0.88, 0.35);
+    p1Group.add(asset16Group);
+
+    // Rooster ceramic bowl
+    const noodleBowl = new THREE.Mesh(
+      new THREE.CylinderGeometry(0.135, 0.075, 0.11, 18),
+      toonMat({ color: 0xf8fafc })
+    );
+    noodleBowl.position.set(-0.05, 0.055, 0);
+    noodleBowl.castShadow = true;
+    asset16Group.add(noodleBowl);
+
+    // Yellow wavy noodles + fried egg + green bok choy
+    const noodleDisc = new THREE.Mesh(
+      new THREE.CylinderGeometry(0.122, 0.122, 0.015, 16),
+      toonMat({ color: 0xfacc15 })
+    );
+    noodleDisc.position.set(-0.05, 0.098, 0);
+    asset16Group.add(noodleDisc);
+
+    const eggWhite = new THREE.Mesh(new THREE.CylinderGeometry(0.045, 0.045, 0.008, 12), toonMat({ color: 0xffffff }));
+    eggWhite.position.set(-0.07, 0.108, -0.02);
+    asset16Group.add(eggWhite);
+
+    const eggYolk = new THREE.Mesh(new THREE.SphereGeometry(0.022, 10, 10), toonMat({ color: 0xf97316 }));
+    eggYolk.position.set(-0.07, 0.112, -0.02);
+    asset16Group.add(eggYolk);
+
+    const greenVeg = new THREE.Mesh(new THREE.BoxGeometry(0.05, 0.012, 0.035), toonMat({ color: 0x16a34a }));
+    greenVeg.position.set(-0.01, 0.108, 0.03);
+    asset16Group.add(greenVeg);
+
+    // Metal spoon
+    const spoonHandle = new THREE.Mesh(new THREE.BoxGeometry(0.15, 0.005, 0.018), toonMat({ color: 0xcbd5e1 }));
+    spoonHandle.position.set(-0.04, 0.116, 0.04);
+    spoonHandle.rotation.y = 0.45;
+    spoonHandle.rotation.z = 0.25;
+    asset16Group.add(spoonHandle);
+
+    // Torn open instant noodle wrapper beside bowl
+    const wrapperMesh = new THREE.Mesh(
+      new THREE.BoxGeometry(0.16, 0.025, 0.13),
+      toonMat({ color: 0xdc2626 })
+    );
+    wrapperMesh.position.set(0.16, 0.015, 0.08);
+    wrapperMesh.rotation.y = -0.35;
+    asset16Group.add(wrapperMesh);
+    registerAssetClickable(asset16Group, 16);
+
+    // --- ASSET 17: Dupa + Wadah Air Suci Semprot ---
+    const asset17Group = new THREE.Group();
+    asset17Group.position.set(2.05, 0.88, 0.35);
+    p1Group.add(asset17Group);
+
+    // Ceramic incense burner (hiolo)
+    const burnerPot = new THREE.Mesh(
+      new THREE.CylinderGeometry(0.075, 0.06, 0.09, 16),
+      toonMat({ color: 0x991b1b })
+    );
+    burnerPot.position.set(-0.08, 0.045, 0);
+    burnerPot.castShadow = true;
+    asset17Group.add(burnerPot);
+
+    // 3 Incense sticks with glowing red tips
+    [-0.02, 0, 0.02].forEach((ix, idx) => {
+      const stick = new THREE.Mesh(
+        new THREE.CylinderGeometry(0.003, 0.003, 0.22, 6),
+        toonMat({ color: 0x92400e })
+      );
+      stick.position.set(-0.08 + ix, 0.16, 0);
+      stick.rotation.z = (idx - 1) * 0.08;
+      asset17Group.add(stick);
+
+      const tip = new THREE.Mesh(
+        new THREE.SphereGeometry(0.005, 8, 8),
+        new THREE.MeshBasicMaterial({ color: 0xff2a2a })
+      );
+      tip.position.set(-0.08 + ix * 1.4, 0.27, 0);
+      asset17Group.add(tip);
+    });
+
+    // Holy Water Spray Bottle ("AIR SUCI")
+    const sprayBody = new THREE.Mesh(
+      new THREE.CylinderGeometry(0.048, 0.052, 0.18, 16),
+      toonMat({ color: 0x38bdf8 })
+    );
+    sprayBody.position.set(0.10, 0.09, 0.04);
+    sprayBody.castShadow = true;
+    asset17Group.add(sprayBody);
+
+    const sprayNozzle = new THREE.Mesh(
+      new THREE.BoxGeometry(0.03, 0.045, 0.08),
+      toonMat({ color: 0xf8fafc })
+    );
+    sprayNozzle.position.set(0.10, 0.20, 0.055);
+    asset17Group.add(sprayNozzle);
+    registerAssetClickable(asset17Group, 17);
+
+    // --- ASSET 18: Papan Aturan / Listing Kos ---
+    const asset18Group = new THREE.Group();
+    asset18Group.position.set(2.95, 1.75, -1.25);
+    asset18Group.rotation.y = -0.35;
+    p1Group.add(asset18Group);
+
+    const rulesBoard = new THREE.Mesh(
+      new THREE.BoxGeometry(0.68, 0.92, 0.04),
+      toonMat({ map: rulesBoardTex })
+    );
+    rulesBoard.castShadow = true;
+    asset18Group.add(rulesBoard);
+    registerAssetClickable(asset18Group, 18);
+
+    // =========================================================================
+    // 7. BUILD ZONA P2 (ASSETS 19 – 22)
+    // =========================================================================
+    const p2Group = new THREE.Group();
+    scene.add(p2Group);
+
+    // --- ASSET 19: Karung Beras Kecil + Wadah Garam ---
+    const asset19Group = new THREE.Group();
+    asset19Group.position.set(3.95, 0, -0.35);
+    p2Group.add(asset19Group);
+
+    const riceSack = new THREE.Mesh(
+      new THREE.CylinderGeometry(0.22, 0.25, 0.56, 16),
+      toonMat({ map: riceSackTex })
+    );
+    riceSack.position.set(-0.14, 0.28, 0);
+    riceSack.castShadow = true;
+    asset19Group.add(riceSack);
+
+    // Visible white rice inside open top
+    const riceFill = new THREE.Mesh(
+      new THREE.CylinderGeometry(0.20, 0.20, 0.03, 16),
+      toonMat({ color: 0xf8fafc })
+    );
+    riceFill.position.set(-0.14, 0.55, 0);
+    asset19Group.add(riceFill);
+
+    // Salt Jar + Measuring Spoon
+    const saltJar = new THREE.Mesh(
+      new THREE.CylinderGeometry(0.11, 0.11, 0.24, 16),
+      toonMat({ color: 0xe0f2fe, transparent: true, opacity: 0.85 })
+    );
+    saltJar.position.set(0.24, 0.12, 0.12);
+    saltJar.castShadow = true;
+    asset19Group.add(saltJar);
+
+    const jarLid = new THREE.Mesh(
+      new THREE.CylinderGeometry(0.115, 0.115, 0.035, 16),
+      toonMat({ color: 0xdc2626 })
+    );
+    jarLid.position.set(0.24, 0.25, 0.12);
+    asset19Group.add(jarLid);
+    registerAssetClickable(asset19Group, 19);
+
+    // --- ASSET 20: Tangga Kecil Lipat (3 Pijakan) ---
+    const asset20Group = new THREE.Group();
+    asset20Group.position.set(4.85, 0, -1.25);
+    asset20Group.rotation.y = -0.25;
+    p2Group.add(asset20Group);
+
+    const aluMat = toonMat({ color: 0xcbd5e1 });
+    // Front & back A-frame rails
+    [-0.22, 0.22].forEach(rx => {
+      const frontRail = new THREE.Mesh(new THREE.BoxGeometry(0.035, 1.35, 0.05), aluMat);
+      frontRail.position.set(rx, 0.65, 0.18);
+      frontRail.rotation.x = -0.24;
+      frontRail.castShadow = true;
+      asset20Group.add(frontRail);
+
+      const backRail = new THREE.Mesh(new THREE.BoxGeometry(0.03, 1.32, 0.04), aluMat);
+      backRail.position.set(rx, 0.64, -0.18);
+      backRail.rotation.x = 0.24;
+      backRail.castShadow = true;
+      asset20Group.add(backRail);
+    });
+
+    // 3 Wide Steps + Top Platform
+    [0.32, 0.64, 0.96].forEach((sy, idx) => {
+      const step = new THREE.Mesh(new THREE.BoxGeometry(0.46, 0.025, 0.14), aluMat);
+      step.position.set(0, sy, 0.26 - idx * 0.075);
+      step.castShadow = true;
+      asset20Group.add(step);
+    });
+    const topStep = new THREE.Mesh(new THREE.BoxGeometry(0.48, 0.035, 0.26), toonMat({ color: 0xf59e0b }));
+    topStep.position.set(0, 1.26, 0.0);
+    asset20Group.add(topStep);
+    registerAssetClickable(asset20Group, 20);
+
+    // --- ASSET 21: Varian Poster Kamar 13 Miring Permanen (18 derajat) ---
+    const asset21Group = new THREE.Group();
+    asset21Group.position.set(4.35, 2.22, -2.59);
+    asset21Group.rotation.z = -0.314; // Permanently tilted 18 degrees
+    p2Group.add(asset21Group);
+
+    const tiltedPoster = new THREE.Mesh(
+      new THREE.BoxGeometry(0.56, 0.76, 0.015),
+      toonMat({ map: posterTex })
+    );
+    tiltedPoster.castShadow = true;
+    asset21Group.add(tiltedPoster);
+
+    // Peeling yellow masking tape corners
+    const tapeMat = toonMat({ color: 0xfde047 });
+    const tapeTopLeft = new THREE.Mesh(new THREE.BoxGeometry(0.12, 0.035, 0.02), tapeMat);
+    tapeTopLeft.position.set(-0.24, 0.36, 0.01);
+    tapeTopLeft.rotation.z = 0.65;
+    asset21Group.add(tapeTopLeft);
+
+    const tapeBottomRight = new THREE.Mesh(new THREE.BoxGeometry(0.12, 0.035, 0.02), tapeMat);
+    tapeBottomRight.position.set(0.24, -0.36, 0.015);
+    tapeBottomRight.rotation.z = 0.45;
+    tapeBottomRight.rotation.x = 0.35; // Peeling off wall
+    asset21Group.add(tapeBottomRight);
+    registerAssetClickable(asset21Group, 21);
+
+    // --- ASSET 22: Kilau Basah Lantai Sesudah Jejak Kaki ---
+    const asset22Group = new THREE.Group();
+    asset22Group.position.set(4.15, 0.006, 1.15);
+    p2Group.add(asset22Group);
+
+    const puddleMat = new THREE.MeshPhongMaterial({
+      color: 0x0ea5e9,
+      shininess: 180,
+      specular: 0xe0f2fe,
+      transparent: true,
+      opacity: 0.42
+    });
+
+    [
+      [0, 0, 0.42, 0.25, 0.2],
+      [0.28, 0.35, 0.34, 0.20, -0.3],
+      [-0.24, -0.32, 0.30, 0.18, 0.4]
+    ].forEach(([px, pz, sx, sz, rot]) => {
+      const puddle = new THREE.Mesh(new THREE.CylinderGeometry(1, 1, 0.004, 24), puddleMat);
+      puddle.scale.set(sx, 1, sz);
+      puddle.position.set(px, 0, pz);
+      puddle.rotation.y = rot;
+      asset22Group.add(puddle);
+    });
+    registerAssetClickable(asset22Group, 22);
+
+    // =========================================================================
+    // 8. PARTICLE SYSTEMS (SMOKE, EMBER SPARKS, NOODLE STEAM, INCENSE)
+    // =========================================================================
+    const smokeParticles = [];
+    const smokeGeo = new THREE.DodecahedronGeometry(0.022, 0);
+
+    for (let i = 0; i < 28; i++) {
+      const mat = toonMat({ color: i < 16 ? 0x94a3b8 : 0xf8fafc, transparent: true, opacity: 0.45 });
+      const p = new THREE.Mesh(smokeGeo, mat);
+      let origin;
+      if (i < 8) origin = new THREE.Vector3(-0.32, 1.85, -2.35);       // Meter box smoke
+      else if (i < 16) origin = new THREE.Vector3(0.25, 1.75, -2.30);   // Toolbox "R" smoke
+      else if (i < 22) origin = new THREE.Vector3(1.43, 1.02, 0.35);    // Hot noodle steam
+      else origin = new THREE.Vector3(1.97, 1.16, 0.35);                // Incense smoke
+
+      p.userData = { origin, offset: Math.random() * 6.28, speed: 0.28 + Math.random() * 0.22 };
+      scene.add(p);
+      smokeParticles.push(p);
+    }
+
+    // =========================================================================
+    // 9. UI CATALOG POPULATION, RAYCASTING & CAMERA CINEMATOGRAPHY
+    // =========================================================================
+    const listContainer = document.getElementById('asset-list-container');
+    const fovBadge = document.getElementById('active-fov-badge');
+    const inspBadge = document.getElementById('insp-badge');
+    const inspNum = document.getElementById('insp-num');
+    const inspTitle = document.getElementById('insp-title');
+    const inspDesc = document.getElementById('insp-desc');
+    const inspMeta = document.getElementById('insp-meta');
+    const btnCycleState = document.getElementById('btn-cycle-state');
+
+    let targetCamPos = ZONE_CAMERAS.OVERVIEW.camPos.clone();
+    let targetLookAt = ZONE_CAMERAS.OVERVIEW.target.clone();
+    let targetFov = 45;
+    let isLerpingCamera = false;
+    let autoOrbit = false;
+    let selectedAssetId = null;
+
+    const prioColors = {
+      P0: 'bg-rose-500/20 text-rose-300 border-rose-500/40',
+      P1: 'bg-amber-500/20 text-amber-300 border-amber-500/40',
+      P2: 'bg-emerald-500/20 text-emerald-300 border-emerald-500/40'
+    };
+
+    function renderAssetList(filter = 'ALL') {
+      listContainer.innerHTML = '';
+      ASSETS_DATA.filter(a => filter === 'ALL' || a.priority === filter).forEach(asset => {
+        const btn = document.createElement('button');
+        const isActive = selectedAssetId === asset.id;
+        btn.className = `w-full text-left p-2.5 rounded-xl border transition flex items-start gap-2.5 ${
+          isActive
+            ? 'bg-amber-500/20 border-amber-400 text-white'
+            : 'bg-slate-900/65 hover:bg-slate-800/90 border-slate-800 text-slate-300'
+        }`;
+        btn.innerHTML = `
+          <span class="shrink-0 text-[10px] font-mono-code font-bold px-1.5 py-0.5 rounded border ${prioColors[asset.priority]}">
+            ${asset.priority}•${String(asset.id).padStart(2, '0')}
+          </span>
+          <div class="min-w-0 flex-1">
+            <div class="text-xs font-bold truncate">${asset.name}</div>
+            <div class="text-[10px] text-slate-400 truncate mt-0.5">${asset.type}</div>
+          </div>
+        `;
+        btn.addEventListener('click', () => focusAsset(asset.id));
+        listContainer.appendChild(btn);
+      });
+    }
+    renderAssetList('ALL');
+
+    // Filter tabs
+    document.querySelectorAll('.filter-tab').forEach(tab => {
+      tab.addEventListener('click', () => {
+        document.querySelectorAll('.filter-tab').forEach(t => {
+          t.classList.remove('bg-amber-500', 'text-slate-950');
+        });
+        tab.classList.add('bg-amber-500', 'text-slate-950');
+        renderAssetList(tab.getAttribute('data-filter'));
+      });
+    });
+
+    function focusAsset(id) {
+      const asset = ASSETS_DATA.find(a => a.id === id);
+      if (!asset) return;
+      selectedAssetId = id;
+      autoOrbit = false;
+      updateZoneBtnStyles(null);
+
+      targetCamPos.set(...asset.camPos);
+      targetLookAt.set(...asset.target);
+      targetFov = asset.fov;
+      isLerpingCamera = true;
+
+      inspBadge.className = `text-[10px] font-mono-code font-bold px-2 py-0.5 rounded border ${prioColors[asset.priority]}`;
+      inspBadge.textContent = `${asset.priority} • ${asset.ep}`;
+      inspNum.textContent = `ASET ${String(asset.id).padStart(2, '0')} / 22`;
+      inspTitle.textContent = asset.name;
+      inspDesc.textContent = asset.desc;
+      inspMeta.textContent = `Bentuk: ${asset.type}`;
+
+      // Show special state button for interactive multi-state assets (1, 7, 8, 15)
+      if ([1, 7, 8, 15].includes(id)) {
+        btnCycleState.classList.remove('hidden');
+      } else {
+        btnCycleState.classList.add('hidden');
+      }
+
+      const activeFilter = document.querySelector('.filter-tab.bg-amber-500')?.getAttribute('data-filter') || 'ALL';
+      renderAssetList(activeFilter);
+    }
+
+    function updateZoneBtnStyles(activeZone) {
+      document.querySelectorAll('.zone-btn').forEach(btn => {
+        const z = btn.getAttribute('data-zone');
+        if (z === activeZone) {
+          btn.classList.add('bg-amber-500', 'text-slate-950', 'shadow');
+        } else {
+          btn.classList.remove('bg-amber-500', 'text-slate-950', 'shadow');
+        }
+      });
+    }
+
+    function focusZone(zoneKey) {
+      if (zoneKey === 'ORBIT') {
+        autoOrbit = !autoOrbit;
+        updateZoneBtnStyles(autoOrbit ? 'ORBIT' : null);
+        return;
+      }
+      const z = ZONE_CAMERAS[zoneKey];
+      if (!z) return;
+      selectedAssetId = null;
+      autoOrbit = false;
+      updateZoneBtnStyles(zoneKey);
+
+      targetCamPos.copy(z.camPos);
+      targetLookAt.copy(z.target);
+      targetFov = z.fov;
+      isLerpingCamera = true;
+
+      inspBadge.className = 'text-[10px] font-mono-code font-bold px-2 py-0.5 rounded bg-amber-500/20 text-amber-300 border border-amber-500/30';
+      inspBadge.textContent = z.badge;
+      inspNum.textContent = z.num;
+      inspTitle.textContent = z.title;
+      inspDesc.textContent = z.desc;
+      inspMeta.textContent = 'Klik aset mana saja di 3D untuk zoom close-up';
+      btnCycleState.classList.add('hidden');
+      renderAssetList(zoneKey === 'OVERVIEW' ? 'ALL' : zoneKey);
+    }
+
+    document.querySelectorAll('.zone-btn').forEach(btn => {
+      btn.addEventListener('click', () => focusZone(btn.getAttribute('data-zone')));
+    });
+
+    // Raycasting for direct click on 3D props
+    const raycaster = new THREE.Raycaster();
+    const pointer = new THREE.Vector2();
+    let downPos = { x: 0, y: 0 };
+
+    renderer.domElement.addEventListener('pointerdown', e => {
+      downPos = { x: e.clientX, y: e.clientY };
+    });
+
+    renderer.domElement.addEventListener('pointerup', e => {
+      const dist = Math.hypot(e.clientX - downPos.x, e.clientY - downPos.y);
+      if (dist > 6) return; // Ignore drag orbits
+      pointer.x = (e.clientX / window.innerWidth) * 2 - 1;
+      pointer.y = -(e.clientY / window.innerHeight) * 2 + 1;
+      raycaster.setFromCamera(pointer, camera);
+      const hits = raycaster.intersectObjects(clickableMeshes, false);
+      if (hits.length > 0 && hits[0].object.userData.assetId) {
+        focusAsset(hits[0].object.userData.assetId);
+      }
+    });
+
+    controls.addEventListener('start', () => {
+      isLerpingCamera = false;
+      autoOrbit = false;
+    });
+
+    // Interactive P0/P1 Animation States
+    let secretPanelOpen = true;
+    let closetDoorOpen = false;
+
+    function triggerInteractiveAnimations() {
+      secretPanelOpen = !secretPanelOpen;
+      closetDoorOpen = !closetDoorOpen;
+
+      // Toggle Asset 07 Nameplate
+      nameplateCrossedState = !nameplateCrossedState;
+      nameplateMat.map = nameplateCrossedState ? nameplateCrossedTex : nameplateCleanTex;
+      nameplateMat.needsUpdate = true;
+
+      // Cycle Asset 15 Smartphone Screen
+      phoneScreenMode = (phoneScreenMode + 1) % phoneTextures.length;
+      phoneScreenMat.map = phoneTextures[phoneScreenMode];
+      phoneScreenMat.needsUpdate = true;
+    }
+
+    document.getElementById('btn-trigger').addEventListener('click', triggerInteractiveAnimations);
+    btnCycleState.addEventListener('click', triggerInteractiveAnimations);
+
+    // Mood Toggle: Siang Studio vs Malam Horor Kos
+    let isNightMood = false;
+    const btnMood = document.getElementById('btn-mood');
+    const moodDot = document.getElementById('mood-dot');
+    const moodLabel = document.getElementById('mood-label');
+
+    btnMood.addEventListener('click', () => {
+      isNightMood = !isNightMood;
+      if (isNightMood) {
+        scene.background.setHex(0x070a10);
+        scene.fog.color.setHex(0x070a10);
+        hemiLight.intensity = 0.24;
+        keyLight.intensity = 0.22;
+        keyLight.color.setHex(0x64748b);
+        rimLight.intensity = 0.85;
+        moodDot.className = 'w-2.5 h-2.5 rounded-full bg-indigo-400';
+        moodLabel.textContent = 'Malam Horor Kos';
+      } else {
+        scene.background.setHex(0x161b24);
+        scene.fog.color.setHex(0x161b24);
+        hemiLight.intensity = 0.85;
+        keyLight.intensity = 1.25;
+        keyLight.color.setHex(0xfffbeb);
+        rimLight.intensity = 0.45;
+        moodDot.className = 'w-2.5 h-2.5 rounded-full bg-sky-400';
+        moodLabel.textContent = 'Siang Studio';
+      }
+    });
+
+    // OutlineEffect Toggle
+    const btnOutline = document.getElementById('btn-outline');
+    const outlineDot = document.getElementById('outline-dot');
+    const outlineLabel = document.getElementById('outline-label');
+
+    btnOutline.addEventListener('click', () => {
+      useOutlineEffect = !useOutlineEffect;
+      outlineDot.className = useOutlineEffect
+        ? 'w-2.5 h-2.5 rounded-full bg-emerald-400'
+        : 'w-2.5 h-2.5 rounded-full bg-slate-500';
+      outlineLabel.textContent = useOutlineEffect ? 'Outline Toon: ON' : 'Outline Toon: OFF';
+    });
+
+    // Mobile Drawer Toggle
+    const drawer = document.getElementById('asset-drawer');
+    document.getElementById('btn-toggle-drawer').addEventListener('click', () => {
+      drawer.classList.toggle('translate-x-full');
+    });
+
+    // Keyboard Shortcuts 1–5
+    window.addEventListener('keydown', e => {
+      if (e.key === '1') focusZone('OVERVIEW');
+      if (e.key === '2') focusZone('P0');
+      if (e.key === '3') focusZone('P1');
+      if (e.key === '4') focusZone('P2');
+      if (e.key === '5') focusZone('ORBIT');
+    });
+
+    window.addEventListener('resize', () => {
+      camera.aspect = window.innerWidth / window.innerHeight;
+      camera.updateProjectionMatrix();
+      renderer.setSize(window.innerWidth, window.innerHeight);
+      outlineEffect.setSize(window.innerWidth, window.innerHeight);
+    });
+
+    // =========================================================================
+    // 10. ANIMATION LOOP (STARTED ON WINDOW LOAD)
+    // =========================================================================
+    const clock = new THREE.Clock();
+    let lastUiUpdate = 0;
+
+    function animate() {
+      requestAnimationFrame(animate);
+      const t = clock.getElapsedTime();
+
+      // Smooth Camera Position, Target & Dynamic FOV Interpolation
+      if (isLerpingCamera) {
+        camera.position.lerp(targetCamPos, 0.065);
+        controls.target.lerp(targetLookAt, 0.065);
+        camera.fov = THREE.MathUtils.lerp(camera.fov, targetFov, 0.07);
+        camera.updateProjectionMatrix();
+        fovBadge.textContent = `FOV ${Math.round(camera.fov)}°`;
+
+        if (
+          camera.position.distanceTo(targetCamPos) < 0.015 &&
+          controls.target.distanceTo(targetLookAt) < 0.015 &&
+          Math.abs(camera.fov - targetFov) < 0.1
+        ) {
+          isLerpingCamera = false;
+        }
+      } else if (autoOrbit) {
+        const radius = 7.4;
+        camera.position.x = Math.sin(t * 0.28) * radius;
+        camera.position.z = Math.cos(t * 0.28) * radius;
+        camera.position.y = 3.35 + Math.sin(t * 0.4) * 0.35;
+        controls.target.set(0, 1.25, -0.45);
+      }
+
+      // Asset 01: Hinged Secret Poster smooth opening/closing
+      const desiredPosterAngle = secretPanelOpen ? -1.15 : 0.0;
+      posterHingePivot.rotation.y = THREE.MathUtils.lerp(posterHingePivot.rotation.y, desiredPosterAngle, 0.06);
+
+      // Asset 04: Bathroom faucet water droplet loop
+      const dropPhase = (t * 1.4) % 1;
+      waterDrop.position.y = 0.88 - dropPhase * 0.24;
+      waterDrop.scale.setScalar(1 - dropPhase * 0.3);
+
+      // Asset 08: Closet 13 periodic violent rattle + gradual opening
+      const rattleCycle = Math.sin(t * 1.5);
+      if (rattleCycle > 0.65) {
+        asset8Group.position.x = -1.35 + Math.sin(t * 58) * 0.014;
+      } else {
+        asset8Group.position.x = -1.35;
+      }
+      const targetDoorAngle = closetDoorOpen ? 0.55 : (0.08 + Math.max(0, Math.sin(t * 0.9)) * 0.16);
+      leftDoorPivot.rotation.y = THREE.MathUtils.lerp(leftDoorPivot.rotation.y, -targetDoorAngle, 0.06);
+      rightDoorPivot.rotation.y = THREE.MathUtils.lerp(rightDoorPivot.rotation.y, targetDoorAngle * 0.85, 0.06);
+      closetGlowLight.intensity = 0.4 + targetDoorAngle * 2.4;
+
+      // Asset 09: Ghost Raka floating & opacity pulse
+      asset9Group.position.y = 0.18 + Math.sin(t * 2.1) * 0.07;
+      ghostMat.opacity = 0.44 + Math.sin(t * 3.2) * 0.16;
+
+      // Asset 12: Ember flicker & smoke particles
+      emberMeshes.forEach((emb, i) => {
+        emb.scale.setScalar(0.75 + Math.sin(t * 18 + i) * 0.35);
+      });
+      emberLight.intensity = 0.7 + Math.sin(t * 21) * 0.45;
+
+      smokeParticles.forEach(p => {
+        const prog = (t * p.userData.speed + p.userData.offset) % 1;
+        p.position.copy(p.userData.origin);
+        p.position.y += prog * 0.48;
+        p.position.x += Math.sin(t * 2.2 + p.userData.offset) * 0.035 * prog;
+        const sc = 0.5 + prog * 1.5;
+        p.scale.setScalar(sc);
+        p.material.opacity = (1 - prog) * 0.45;
+      });
+
+      // Asset 13 & 14: Update Live-Stream & CCTV Canvases at ~12 FPS
+      if (t - lastUiUpdate > 0.08) {
+        updateLiveStreamCanvas(t);
+        updateCctvCanvas(t);
+        lastUiUpdate = t;
+      }
+
+      controls.update();
+
+      if (useOutlineEffect) {
+        outlineEffect.render(scene, camera);
+      } else {
+        renderer.render(scene, camera);
+      }
+    }
+
+    window.onload = function () {
+      animate();
+    };
+  </script>
+</body>
+</html>

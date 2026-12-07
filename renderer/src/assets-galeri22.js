@@ -1,6 +1,6 @@
 // Factory galeri 22 aset Kamar 13 P0/P1/P2 (porting dari
-// kamar_13_koleksi_properti_3d_p1_toon_shader.html — sumber verbatim disimpan
-// di references skill). Adaptasi: material memakai gradientMap + outlineMat
+// kamar_kos_13_galeri_22_aset_3d_p0_p1_p2_toon_shader.html — sumber verbatim
+// disimpan di references skill). Adaptasi: material memakai gradientMap + outlineMat
 // BERSAMA karakter (bukan gradient 4-langkah + OutlineEffect sumber);
 // penempatan diorama sumber dibuang sehingga tiap factory ber-origin di
 // propertinya sendiri; klik/raycast UI sumber tidak ikut. Animasi tertentu
