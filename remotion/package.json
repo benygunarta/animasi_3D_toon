@@ -6,7 +6,26 @@
   "scripts": {
     "start": "remotion studio src/index.ts",
     "still": "remotion still src/index.ts BenyScene out/still.png --frame=90 --gl=swangle",
-    "render": "remotion render src/index.ts BenyScene out/sample.mp4 --gl=swangle"
+    "render": "remotion render src/index.ts BenyScene out/sample.mp4 --gl=swangle",
+    "still:ep01-narasi": "remotion still src/index.ts Ep01Narasi out/ep01-narasi/still.png --gl=angle --frame=600",
+    "render:ep01-narasi": "remotion render src/index.ts Ep01Narasi out/ep01-narasi/tumbal-pesugihan-babi-ep01-narasi.mp4 --gl=angle --concurrency=8",
+    "render:ep01-narasi:swangle": "remotion render src/index.ts Ep01Narasi out/ep01-narasi/tumbal-pesugihan-babi-ep01-narasi.mp4 --gl=swangle --concurrency=4",
+    "sfx:ep01": "python scripts/make-ep01-sfx.py",
+    "still:ep02-narasi": "remotion still src/index.ts Ep02Narasi out/ep02-narasi/still.png --gl=angle --frame=600",
+    "render:ep02-narasi": "remotion render src/index.ts Ep02Narasi out/ep02-narasi/tumbal-pesugihan-babi-ep02-narasi.mp4 --gl=angle --concurrency=8",
+    "render:ep02-narasi:swangle": "remotion render src/index.ts Ep02Narasi out/ep02-narasi/tumbal-pesugihan-babi-ep02-narasi.mp4 --gl=swangle --concurrency=4",
+    "sfx:ep02": "python scripts/make-ep02-sfx.py",
+    "still:ep03-narasi": "remotion still src/index.ts Ep03Narasi out/ep03-narasi/still.png --gl=angle --frame=600",
+    "render:ep03-narasi": "remotion render src/index.ts Ep03Narasi out/ep03-narasi/tumbal-pesugihan-babi-ep03-narasi.mp4 --gl=angle --concurrency=8",
+    "render:ep03-narasi:swangle": "remotion render src/index.ts Ep03Narasi out/ep03-narasi/tumbal-pesugihan-babi-ep03-narasi.mp4 --gl=swangle --concurrency=4",
+    "sfx:ep03": "python scripts/make-ep03-sfx.py",
+    "still:ep03-narasi": "remotion still src/index.ts Ep03Narasi out/ep03-narasi/still.png --gl=angle --frame=600",
+    "render:ep03-narasi": "remotion render src/index.ts Ep03Narasi out/ep03-narasi/tumbal-pesugihan-babi-ep03-narasi.mp4 --gl=angle --concurrency=8",
+    "render:ep03-narasi:swangle": "remotion render src/index.ts Ep03Narasi out/ep03-narasi/tumbal-pesugihan-babi-ep03-narasi.mp4 --gl=swangle --concurrency=4",
+    "still:ep04-narasi": "remotion still src/index.ts Ep04Narasi out/ep04-narasi/still.png --gl=angle --frame=600",
+    "render:ep04-narasi": "remotion render src/index.ts Ep04Narasi out/ep04-narasi/tumbal-pesugihan-babi-ep04-narasi.mp4 --gl=angle --concurrency=8",
+    "render:ep04-narasi:swangle": "remotion render src/index.ts Ep04Narasi out/ep04-narasi/tumbal-pesugihan-babi-ep04-narasi.mp4 --gl=swangle --concurrency=4",
+    "sfx:ep04": "python scripts/make-ep04-sfx.py"
   },
   "dependencies": {
     "@remotion/cli": "^4.0.0",

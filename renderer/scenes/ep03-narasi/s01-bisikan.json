@@ -1,0 +1,171 @@
+{
+  "version": "1.0-ext",
+  "width": 1080,
+  "height": 1920,
+  "fps": 30,
+  "duration": 12.14,
+  "location": "ladang-sumur",
+  "renderer": {
+    "toneMapping": "aces",
+    "exposure": 0.95,
+    "outlineThickness": 0.032
+  },
+  "objects": [],
+  "characters": [
+    {
+      "config": {
+        "gender": "laki",
+        "age": "dewasa",
+        "bodyType": "kurus",
+        "skinColor": "#e0ac69",
+        "hairColor": "#27272a",
+        "hairStyle": "neat",
+        "expression": "suspicious",
+        "shirtStyle": "jacket",
+        "shirtColor": "#1c1917",
+        "pantsColor": "#0f172a",
+        "shoeColor": "#111827",
+        "hasGlasses": false,
+        "hasCane": false,
+        "customHairOverride": true
+      },
+      "vibe": "normal",
+      "keyframes": [
+        {
+          "time": 0,
+          "pos": [
+            2.6,
+            0,
+            3.4
+          ],
+          "rot": [
+            0,
+            2.206,
+            0
+          ],
+          "scale": [
+            1,
+            1,
+            1
+          ]
+        },
+        {
+          "time": 2.6,
+          "pos": [
+            2.6,
+            0,
+            3.4
+          ],
+          "rot": [
+            0,
+            -1.976,
+            0
+          ],
+          "scale": [
+            1,
+            1,
+            1
+          ]
+        },
+        {
+          "time": 5,
+          "pos": [
+            2.6,
+            0,
+            3.4
+          ],
+          "rot": [
+            0,
+            -2.884,
+            0
+          ],
+          "scale": [
+            1,
+            1,
+            1
+          ]
+        },
+        {
+          "time": 5.48,
+          "pos": [
+            2.6,
+            0,
+            3.4
+          ],
+          "rot": [
+            0,
+            -2.884,
+            0
+          ],
+          "scale": [
+            1,
+            1,
+            1
+          ]
+        },
+        {
+          "time": 7.68,
+          "pos": [
+            1.35,
+            0,
+            -1.35
+          ],
+          "rot": [
+            0,
+            -2.559,
+            0
+          ],
+          "scale": [
+            1,
+            1,
+            1
+          ]
+        },
+        {
+          "time": 12.14,
+          "pos": [
+            1.35,
+            0,
+            -1.35
+          ],
+          "rot": [
+            0,
+            -2.559,
+            0
+          ],
+          "scale": [
+            1,
+            1,
+            1
+          ]
+        }
+      ],
+      "tracks": [
+        {
+          "time": 0,
+          "animation": "idle",
+          "expression": "suspicious"
+        },
+        {
+          "time": 5.48,
+          "animation": "walk",
+          "expression": "suspicious"
+        },
+        {
+          "time": 7.68,
+          "animation": "idle",
+          "expression": "suspicious"
+        },
+        {
+          "time": 8.86,
+          "animation": "idle",
+          "expression": "scared"
+        }
+      ]
+    }
+  ],
+  "shots": [
+    "ep03v1-s01-wide",
+    "ep03v1-s01-masuk"
+  ]
+}

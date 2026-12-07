@@ -1,0 +1,323 @@
+{
+  "version": "1.0-ext",
+  "width": 1080,
+  "height": 1920,
+  "fps": 30,
+  "duration": 13.9,
+  "location": {
+    "ref": "ladang-kering",
+    "background": {
+      "preset": "#2a1a0f",
+      "fogDensity": 0.012
+    },
+    "lighting": {
+      "preset": "golden_hour",
+      "exposure": 0.95,
+      "key": {
+        "intensity": 1.15
+      }
+    },
+    "atmosphere": {
+      "sun": false,
+      "godRays": false,
+      "motes": 0,
+      "groundMist": false,
+      "seed": 4
+    }
+  },
+  "renderer": {
+    "toneMapping": "aces",
+    "exposure": 0.95,
+    "outlineThickness": 0.032
+  },
+  "objects": [
+    {
+      "assetId": "tanda_ladang",
+      "color": "#241a12",
+      "accentColor": "#9a825f",
+      "keyframes": [
+        {
+          "time": 0,
+          "pos": [
+            0.75,
+            0.02,
+            -0.9
+          ],
+          "rot": [
+            0,
+            0,
+            0
+          ],
+          "scale": [
+            1.25,
+            1,
+            1.25
+          ]
+        }
+      ]
+    },
+    {
+      "assetId": "label_nenek_rukiyah",
+      "keyframes": [
+        {
+          "time": 0,
+          "pos": [
+            -0.5,
+            3.02,
+            0.95
+          ],
+          "rot": [
+            0,
+            0.35,
+            0
+          ],
+          "scale": [
+            0.62,
+            0.62,
+            0.62
+          ]
+        },
+        {
+          "time": 7.39,
+          "pos": [
+            -0.5,
+            3.02,
+            0.95
+          ],
+          "rot": [
+            0,
+            0.35,
+            0
+          ],
+          "scale": [
+            0.62,
+            0.62,
+            0.62
+          ]
+        },
+        {
+          "time": 7.4,
+          "pos": [
+            -0.5,
+            3.02,
+            0.95
+          ],
+          "rot": [
+            0,
+            0.35,
+            0
+          ],
+          "scale": [
+            0.01,
+            0.01,
+            0.01
+          ]
+        }
+      ]
+    },
+    {
+      "assetId": "label_yuda_kecil",
+      "keyframes": [
+        {
+          "time": 0,
+          "pos": [
+            0.48,
+            2.42,
+            0.95
+          ],
+          "rot": [
+            0,
+            0.35,
+            0
+          ],
+          "scale": [
+            0.62,
+            0.62,
+            0.62
+          ]
+        },
+        {
+          "time": 7.39,
+          "pos": [
+            0.48,
+            2.42,
+            0.95
+          ],
+          "rot": [
+            0,
+            0.35,
+            0
+          ],
+          "scale": [
+            0.62,
+            0.62,
+            0.62
+          ]
+        },
+        {
+          "time": 7.4,
+          "pos": [
+            0.48,
+            2.42,
+            0.95
+          ],
+          "rot": [
+            0,
+            0.35,
+            0
+          ],
+          "scale": [
+            0.01,
+            0.01,
+            0.01
+          ]
+        }
+      ]
+    }
+  ],
+  "characters": [
+    {
+      "config": {
+        "gender": "perempuan",
+        "age": "tua",
+        "bodyType": "kurus",
+        "skinColor": "#ffdbac",
+        "hairColor": "#e2e8f0",
+        "hairStyle": "bun",
+        "expression": "happy",
+        "shirtStyle": "dress",
+        "shirtColor": "#e7e5e4",
+        "pantsColor": "#d6d3d1",
+        "shoeColor": "#57534e",
+        "hasEyelashes": true,
+        "hasGlasses": true,
+        "hasCane": false,
+        "customHairOverride": false
+      },
+      "vibe": "normal",
+      "keyframes": [
+        {
+          "time": 0,
+          "pos": [
+            -0.42,
+            0,
+            0.95
+          ],
+          "rot": [
+            0,
+            0.35,
+            0
+          ],
+          "scale": [
+            1,
+            1,
+            1
+          ]
+        },
+        {
+          "time": 13.9,
+          "pos": [
+            -0.42,
+            0,
+            0.95
+          ],
+          "rot": [
+            0,
+            0.35,
+            0
+          ],
+          "scale": [
+            1,
+            1,
+            1
+          ]
+        }
+      ],
+      "tracks": [
+        {
+          "time": 0,
+          "animation": "hold_hand_l",
+          "expression": "happy"
+        },
+        {
+          "time": 7.4,
+          "animation": "hold_hand_l",
+          "expression": "sad"
+        }
+      ]
+    },
+    {
+      "config": {
+        "gender": "laki",
+        "age": "anak",
+        "bodyType": "kurus",
+        "skinColor": "#e0ac69",
+        "hairColor": "#27272a",
+        "hairStyle": "neat",
+        "expression": "happy",
+        "shirtStyle": "jacket",
+        "shirtColor": "#1c1917",
+        "pantsColor": "#0f172a",
+        "shoeColor": "#111827",
+        "hasGlasses": false,
+        "hasCane": false,
+        "customHairOverride": true
+      },
+      "vibe": "normal",
+      "keyframes": [
+        {
+          "time": 0,
+          "pos": [
+            0.33,
+            0,
+            0.95
+          ],
+          "rot": [
+            0,
+            0.35,
+            0
+          ],
+          "scale": [
+            1,
+            1,
+            1
+          ]
+        },
+        {
+          "time": 13.9,
+          "pos": [
+            0.33,
+            0,
+            0.95
+          ],
+          "rot": [
+            0,
+            0.35,
+            0
+          ],
+          "scale": [
+            1,
+            1,
+            1
+          ]
+        }
+      ],
+      "tracks": [
+        {
+          "time": 0,
+          "animation": "hold_hand_r",
+          "expression": "happy"
+        },
+        {
+          "time": 7.4,
+          "animation": "hold_hand_r",
+          "expression": "surprised"
+        }
+      ]
+    }
+  ],
+  "shots": [
+    "ep03v1-s03-wide",
+    "ep03v1-s03-genggaman"
+  ]
+}

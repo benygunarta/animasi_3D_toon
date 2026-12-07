@@ -3,6 +3,10 @@ import { Composition } from 'remotion';
 import { BenyScene } from './BenyScene';
 import { BenyPesugihanVO } from './BenyPesugihanVO';
 import { Ep01Scenes } from './Ep01Scenes';
+import { Ep01Narasi, EP01_NARASI_DURATION } from './Ep01Narasi';
+import { Ep02Narasi, EP02_NARASI_DURATION } from './Ep02Narasi';
+import { Ep03Narasi, EP03_NARASI_DURATION } from './Ep03Narasi';
+import { Ep04Narasi, EP04_NARASI_DURATION } from './Ep04Narasi';
 // Scene JSON yang sama dengan pipeline PNG/ffmpeg (renderer/scenes/).
 import sample from '../../renderer/scenes/sample.json';
 import sampleSit from '../../renderer/scenes/sample-sit.json';
@@ -31,6 +35,38 @@ export const RemotionRoot: React.FC = () => {
         height={1920}
         fps={30}
         durationInFrames={8 * 450}
+      />
+      <Composition
+        id="Ep01Narasi"
+        component={Ep01Narasi}
+        width={1080}
+        height={1920}
+        fps={30}
+        durationInFrames={EP01_NARASI_DURATION}
+      />
+      <Composition
+        id="Ep02Narasi"
+        component={Ep02Narasi}
+        width={1080}
+        height={1920}
+        fps={30}
+        durationInFrames={EP02_NARASI_DURATION}
+      />
+      <Composition
+        id="Ep03Narasi"
+        component={Ep03Narasi}
+        width={1080}
+        height={1920}
+        fps={30}
+        durationInFrames={EP03_NARASI_DURATION}
+      />
+      <Composition
+        id="Ep04Narasi"
+        component={Ep04Narasi}
+        width={1080}
+        height={1920}
+        fps={30}
+        durationInFrames={EP04_NARASI_DURATION}
       />
     </>
   );

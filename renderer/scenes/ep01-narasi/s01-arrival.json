@@ -1,0 +1,199 @@
+{
+  "version": "1.0-ext",
+  "width": 1080,
+  "height": 1920,
+  "fps": 30,
+  "duration": 15.6,
+  "location": "dusun-jalan",
+  "renderer": {
+    "toneMapping": "aces",
+    "exposure": 0.95,
+    "outlineThickness": 0.032
+  },
+  "objects": [
+    {
+      "assetId": "motor",
+      "source": "studio",
+      "color": "#7f1d1d",
+      "accentColor": "#111827",
+      "keyframes": [
+        {
+          "time": 0,
+          "pos": [
+            -1.15,
+            0,
+            -0.9
+          ],
+          "rot": [
+            0,
+            1.25,
+            0
+          ],
+          "scale": [
+            0.95,
+            0.95,
+            0.95
+          ]
+        }
+      ]
+    }
+  ],
+  "characters": [
+    {
+      "config": {
+        "gender": "laki",
+        "age": "dewasa",
+        "bodyType": "kurus",
+        "skinColor": "#e0ac69",
+        "hairColor": "#27272a",
+        "hairStyle": "neat",
+        "expression": "suspicious",
+        "shirtStyle": "jacket",
+        "shirtColor": "#1c1917",
+        "pantsColor": "#0f172a",
+        "shoeColor": "#111827",
+        "hasGlasses": false,
+        "hasCane": false,
+        "customHairOverride": true
+      },
+      "vibe": "normal",
+      "keyframes": [
+        {
+          "time": 0,
+          "pos": [
+            -0.15,
+            0,
+            -0.55
+          ],
+          "rot": [
+            0,
+            2.285,
+            0
+          ],
+          "scale": [
+            1,
+            1,
+            1
+          ]
+        },
+        {
+          "time": 1,
+          "pos": [
+            -0.15,
+            0,
+            -0.55
+          ],
+          "rot": [
+            0,
+            2.285,
+            0
+          ],
+          "scale": [
+            1,
+            1,
+            1
+          ]
+        },
+        {
+          "time": 2,
+          "pos": [
+            1.35,
+            0,
+            -1.85
+          ],
+          "rot": [
+            0,
+            2.285,
+            0
+          ],
+          "scale": [
+            1,
+            1,
+            1
+          ]
+        },
+        {
+          "time": 5.49,
+          "pos": [
+            1.35,
+            0,
+            -1.85
+          ],
+          "rot": [
+            0,
+            2.285,
+            0
+          ],
+          "scale": [
+            1,
+            1,
+            1
+          ]
+        },
+        {
+          "time": 5.5,
+          "pos": [
+            1.35,
+            0,
+            -1.85
+          ],
+          "rot": [
+            0,
+            -0.55,
+            0
+          ],
+          "scale": [
+            1,
+            1,
+            1
+          ]
+        },
+        {
+          "time": 15.6,
+          "pos": [
+            1.35,
+            0,
+            -1.85
+          ],
+          "rot": [
+            0,
+            -0.75,
+            0
+          ],
+          "scale": [
+            1,
+            1,
+            1
+          ]
+        }
+      ],
+      "tracks": [
+        {
+          "time": 0,
+          "animation": "idle",
+          "expression": "suspicious"
+        },
+        {
+          "time": 1,
+          "animation": "walk",
+          "expression": "suspicious"
+        },
+        {
+          "time": 2,
+          "animation": "idle",
+          "expression": "suspicious"
+        },
+        {
+          "time": 12,
+          "animation": "idle",
+          "expression": "scared"
+        }
+      ]
+    }
+  ],
+  "shots": [
+    "ep01v3-s01-wide",
+    "ep01v3-s01-medium",
+    "ep01v3-s01-crane"
+  ]
+}

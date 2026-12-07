@@ -1,0 +1,156 @@
+{
+  "version": "1.0-ext",
+  "width": 1080,
+  "height": 1920,
+  "fps": 30,
+  "duration": 8.3,
+  "location": "rumah-senja",
+  "renderer": {
+    "toneMapping": "aces",
+    "exposure": 0.95,
+    "outlineThickness": 0.032
+  },
+  "objects": [
+    {
+      "assetId": "sudut_goresan",
+      "color": "#9a8a72",
+      "accentColor": "#17110c",
+      "keyframes": [
+        {
+          "time": 0,
+          "pos": [
+            -2,
+            0.2,
+            -4.7
+          ],
+          "rot": [
+            0,
+            0.12,
+            0
+          ],
+          "scale": [
+            1,
+            1,
+            1
+          ]
+        }
+      ]
+    }
+  ],
+  "characters": [
+    {
+      "config": {
+        "gender": "laki",
+        "age": "dewasa",
+        "bodyType": "kurus",
+        "skinColor": "#e0ac69",
+        "hairColor": "#27272a",
+        "hairStyle": "neat",
+        "expression": "sad",
+        "shirtStyle": "jacket",
+        "shirtColor": "#1c1917",
+        "pantsColor": "#0f172a",
+        "shoeColor": "#111827",
+        "hasGlasses": false,
+        "hasCane": false,
+        "customHairOverride": true
+      },
+      "vibe": "normal",
+      "keyframes": [
+        {
+          "time": 0,
+          "pos": [
+            0.1,
+            0.2,
+            -2.4
+          ],
+          "rot": [
+            0,
+            -2.535,
+            0
+          ],
+          "scale": [
+            1,
+            1,
+            1
+          ]
+        },
+        {
+          "time": 2.9,
+          "pos": [
+            0.1,
+            0.2,
+            -2.4
+          ],
+          "rot": [
+            0,
+            -2.535,
+            0
+          ],
+          "scale": [
+            1,
+            1,
+            1
+          ]
+        },
+        {
+          "time": 3.1,
+          "pos": [
+            0.1,
+            0.2,
+            -2.4
+          ],
+          "rot": [
+            0,
+            0.7,
+            0
+          ],
+          "scale": [
+            1,
+            1,
+            1
+          ]
+        },
+        {
+          "time": 8.3,
+          "pos": [
+            0.1,
+            0.2,
+            -2.4
+          ],
+          "rot": [
+            0,
+            0.7,
+            0
+          ],
+          "scale": [
+            1,
+            1,
+            1
+          ]
+        }
+      ],
+      "tracks": [
+        {
+          "time": 0,
+          "animation": "idle",
+          "expression": "sad"
+        },
+        {
+          "time": 4,
+          "animation": "idle",
+          "expression": "scared"
+        },
+        {
+          "time": 7,
+          "animation": "idle",
+          "expression": "sad"
+        }
+      ]
+    }
+  ],
+  "shots": [
+    "ep01v3-s06-back",
+    "ep01v3-s06-crane"
+  ]
+}

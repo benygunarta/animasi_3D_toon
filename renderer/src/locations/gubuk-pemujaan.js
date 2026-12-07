@@ -5,7 +5,7 @@
 // jadi ground global dimatikan. PENTING: skala set ini skala diorama — pintu badan 1,62
 // hanya setinggi pinggul karakter kita. Karakter TIDAK boleh masuk ke dalam/berdiri di
 // teras set ini (kepala menembus atap teras); staging yang sah adalah di tanah di depan
-// tangga (Kyai menyapa dari bawah teras, Bayu menghadap dari tanah) — interior gubuk
+// tangga (Mbah menyapa dari bawah teras, Bayu menghadap dari tanah) — interior gubuk
 // dibaca lewat pintu ajar dan jendela rusak dari luar.
 export const location = {
   name: 'gubuk-pemujaan',
@@ -18,7 +18,7 @@ export const location = {
   },
   atmosphere: { sun: false, godRays: false, motes: 40, groundMist: true, seed: 5 },
   marks: {
-    kyai_tangga: [0.38, 0.16, 3.3],
+    mbah_tangga: [0.38, 0.16, 3.3],
     bayu_depan: [0.38, 0.16, 5.2],
     tangga_bawah: [0.38, 0.16, 2.9],
     pintu: [0.45, 0.97, 0.45],

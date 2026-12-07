@@ -1,0 +1,280 @@
+{
+  "version": "1.0-ext",
+  "width": 1080,
+  "height": 1920,
+  "fps": 30,
+  "duration": 12.14,
+  "location": "ladang-kering",
+  "renderer": {
+    "toneMapping": "aces",
+    "exposure": 0.95,
+    "outlineThickness": 0.032
+  },
+  "objects": [
+    {
+      "assetId": "tanda_ladang",
+      "color": "#241a12",
+      "accentColor": "#9a825f",
+      "keyframes": [
+        {
+          "time": 0,
+          "pos": [
+            0.75,
+            0.02,
+            -0.9
+          ],
+          "rot": [
+            0,
+            0,
+            0
+          ],
+          "scale": [
+            1.25,
+            1,
+            1.25
+          ]
+        }
+      ]
+    }
+  ],
+  "characters": [
+    {
+      "config": {
+        "gender": "laki",
+        "age": "dewasa",
+        "bodyType": "kurus",
+        "skinColor": "#e0ac69",
+        "hairColor": "#27272a",
+        "hairStyle": "neat",
+        "expression": "suspicious",
+        "shirtStyle": "jacket",
+        "shirtColor": "#1c1917",
+        "pantsColor": "#0f172a",
+        "shoeColor": "#111827",
+        "hasGlasses": false,
+        "hasCane": false,
+        "customHairOverride": true
+      },
+      "vibe": "normal",
+      "keyframes": [
+        {
+          "time": 0,
+          "pos": [
+            0.3,
+            0,
+            5.4
+          ],
+          "rot": [
+            0,
+            3.142,
+            0
+          ],
+          "scale": [
+            1,
+            1,
+            1
+          ]
+        },
+        {
+          "time": 0.4,
+          "pos": [
+            0.3,
+            0,
+            5.4
+          ],
+          "rot": [
+            0,
+            3.142,
+            0
+          ],
+          "scale": [
+            1,
+            1,
+            1
+          ]
+        },
+        {
+          "time": 1.9700000000000002,
+          "pos": [
+            0.45,
+            0,
+            1.9
+          ],
+          "rot": [
+            0,
+            3.142,
+            0
+          ],
+          "scale": [
+            1,
+            1,
+            1
+          ]
+        },
+        {
+          "time": 2.5,
+          "pos": [
+            0.45,
+            0,
+            1.9
+          ],
+          "rot": [
+            0,
+            2.2,
+            0
+          ],
+          "scale": [
+            1,
+            1,
+            1
+          ]
+        },
+        {
+          "time": 3,
+          "pos": [
+            0.45,
+            0,
+            1.9
+          ],
+          "rot": [
+            0,
+            4.05,
+            0
+          ],
+          "scale": [
+            1,
+            1,
+            1
+          ]
+        },
+        {
+          "time": 3.4,
+          "pos": [
+            0.45,
+            0,
+            1.9
+          ],
+          "rot": [
+            0,
+            -0.032,
+            0
+          ],
+          "scale": [
+            1,
+            1,
+            1
+          ]
+        },
+        {
+          "time": 5.2,
+          "pos": [
+            0.45,
+            0,
+            1.9
+          ],
+          "rot": [
+            0,
+            -0.032,
+            0
+          ],
+          "scale": [
+            1,
+            1,
+            1
+          ]
+        },
+        {
+          "time": 5.6,
+          "pos": [
+            0.45,
+            0,
+            1.9
+          ],
+          "rot": [
+            0,
+            3.142,
+            0
+          ],
+          "scale": [
+            1,
+            1,
+            1
+          ]
+        },
+        {
+          "time": 6.4799999999999995,
+          "pos": [
+            0.6,
+            0,
+            -0.05
+          ],
+          "rot": [
+            0,
+            3.142,
+            0
+          ],
+          "scale": [
+            1,
+            1,
+            1
+          ]
+        },
+        {
+          "time": 12.14,
+          "pos": [
+            0.6,
+            0,
+            -0.05
+          ],
+          "rot": [
+            0,
+            3.142,
+            0
+          ],
+          "scale": [
+            1,
+            1,
+            1
+          ]
+        }
+      ],
+      "tracks": [
+        {
+          "time": 0,
+          "animation": "idle",
+          "expression": "suspicious"
+        },
+        {
+          "time": 0.4,
+          "animation": "walk",
+          "expression": "suspicious"
+        },
+        {
+          "time": 1.9700000000000002,
+          "animation": "idle",
+          "expression": "suspicious"
+        },
+        {
+          "time": 3.4,
+          "animation": "idle",
+          "expression": "scared"
+        },
+        {
+          "time": 5.6,
+          "animation": "walk",
+          "expression": "suspicious"
+        },
+        {
+          "time": 6.4799999999999995,
+          "animation": "idle",
+          "expression": "suspicious"
+        }
+      ]
+    }
+  ],
+  "shots": [
+    "ep03v1-s01-wide",
+    "ep03v1-s01-zoom",
+    "ep03v1-s01-medium"
+  ]
+}

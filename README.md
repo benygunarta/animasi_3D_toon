@@ -41,9 +41,9 @@ renderer/
 │   ├── sample-run.json          # contoh walk→run: kecepatan lintasan disamakan ke langkah (2,23→4,95 m/s), kamera mengikuti (§14)
 │   ├── sample-sebut.json        # contoh cue narasi: disebut tampil (onScreen) vs disebut off-screen disengaja (§15)
 │   ├── sample-kaki.json         # contoh pilihan framing: full-body → shoot kaki, keduanya bertag & terverifikasi (§17)
-│   ├── sample-gubuk.json        # contoh set gubuk_tua: Kyai menyapa di depan tangga (lokasi gubuk-pemujaan)
+│   ├── sample-gubuk.json        # contoh set gubuk_tua: Mbah menyapa di depan tangga (lokasi gubuk-pemujaan)
 │   ├── sample-buku.json         # contoh buku_tua: tertutup → terbuka → halaman membalik via bookTimeline
-│   ├── sample-gubuk-dalam.json  # contoh interior_gubuk: Kyai & Bayu di dalam gubuk (lokasi gubuk-dalam)
+│   ├── sample-gubuk-dalam.json  # contoh interior_gubuk: Mbah & Bayu di dalam gubuk (lokasi gubuk-dalam)
 │   ├── sample-surat.json        # contoh surat_kuno: tersegel → terbuka terbaca via letterTimeline
 │   └── sample-altar.json        # contoh altar_pemujaan: paviliun altar, sesajen, lilin & dupa
 │   └── sample-fauna.json        # contoh fauna: singa/jerapah/merak/penguin (source fauna) + orbit

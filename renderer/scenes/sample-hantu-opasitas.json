@@ -1,0 +1,31 @@
+{
+  "version": "1.0-ext",
+  "width": 1080, "height": 1920, "fps": 30, "duration": 8,
+  "location": "kos-melati",
+  "characters": [
+    {
+      "config": { "gender": "laki", "age": "dewasa", "bodyType": "kurus", "skinColor": "#e0ac69", "hairColor": "#27272a", "hairStyle": "neat", "expression": "scared", "shirtStyle": "jacket", "shirtColor": "#1c1917", "pantsColor": "#0f172a", "shoeColor": "#111827", "hasGlasses": false, "hasCane": false, "customHairOverride": true },
+      "keyframes": [{ "time": 0, "pos": [0.2, 0.41, -0.8], "rot": [0, -0.61, 0], "scale": [1, 1, 1] }],
+      "tracks": [
+        { "time": 0, "animation": "idle", "expression": "scared" }
+      ]
+    },
+    {
+      "config": { "gender": "laki", "age": "dewasa", "bodyType": "kurus", "skinColor": "#cbd5e1", "hairColor": "#1e1b18", "hairStyle": "messy", "expression": "sad", "shirtStyle": "tshirt", "shirtColor": "#38bdf8", "pantsColor": "#1e293b", "shoeColor": "#111827", "hasGlasses": false, "hasCane": false, "customHairOverride": true },
+      "keyframes": [{ "time": 0, "pos": [1.5, 0.41, -1.9], "rot": [0, -0.87, 0], "scale": [1, 1, 1] }],
+      "tracks": [
+        { "time": 0, "animation": "idle", "expression": "sad", "opacity": 0.25 },
+        { "time": 8, "animation": "idle", "expression": "happy", "opacity": 0.85 }
+      ]
+    }
+  ],
+  "shots": [
+    {
+      "time": 0, "end": 8, "preset": "push_in", "transition": "cut",
+      "cameraKeyframes": [
+        { "time": 0, "pos": [-4.2, 10.0, 7.5], "target": [0.4, 0.8, -0.8], "fov": 45 },
+        { "time": 8, "pos": [-3.9, 9.7, 7.2], "target": [0.4, 0.8, -0.8], "fov": 45 }
+      ]
+    }
+  ]
+}

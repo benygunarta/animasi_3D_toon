@@ -15,7 +15,7 @@ export const location = {
   atmosphere: { sun: false, godRays: false, motes: 35, groundMist: false, seed: 11 },
   marks: {
     tengah: [0, 0, 1.2],
-    kyai: [1.8, 0, 1.35],
+    mbah: [1.8, 0, 1.35],
     bayu: [-1.35, 0, 2.25],
     meja_kerja: [-2.13, 1.32, 0.22],
     tungku: [2.13, 0, -1.92],

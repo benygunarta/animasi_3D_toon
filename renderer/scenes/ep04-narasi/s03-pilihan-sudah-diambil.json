@@ -1,0 +1,257 @@
+{
+  "version": "1.0-ext",
+  "width": 1080,
+  "height": 1920,
+  "fps": 30,
+  "duration": 4.5,
+  "location": {
+    "ref": "gubuk-dalam",
+    "lighting": {
+      "preset": "horror",
+      "exposure": 1.05,
+      "flicker": 0.08
+    }
+  },
+  "renderer": {
+    "toneMapping": "aces",
+    "exposure": 0.95,
+    "outlineThickness": 0.032
+  },
+  "objects": [
+    {
+      "assetId": "kursi_kayu",
+      "keyframes": [
+        {
+          "time": 0,
+          "pos": [
+            -0.35,
+            0,
+            1.55
+          ],
+          "rot": [
+            0,
+            -2.835,
+            0
+          ],
+          "scale": [
+            1,
+            1,
+            1
+          ]
+        }
+      ]
+    }
+  ],
+  "characters": [
+    {
+      "config": {
+        "gender": "laki",
+        "age": "tua",
+        "bodyType": "kurus",
+        "skinColor": "#e0ac69",
+        "hairColor": "#e2e8f0",
+        "hairStyle": "bald",
+        "expression": "creepy",
+        "shirtStyle": "jacket",
+        "shirtColor": "#14532d",
+        "pantsColor": "#1c1917",
+        "shoeColor": "#111827",
+        "hasGlasses": false,
+        "hasMustache": false,
+        "hasCane": false,
+        "customHairOverride": false
+      },
+      "vibe": "normal",
+      "keyframes": [
+        {
+          "time": 0,
+          "pos": [
+            -1,
+            0,
+            -0.5
+          ],
+          "rot": [
+            0,
+            0.2,
+            0
+          ],
+          "scale": [
+            1,
+            1,
+            1
+          ]
+        }
+      ],
+      "tracks": [
+        {
+          "time": 0,
+          "animation": "idle",
+          "expression": "creepy"
+        },
+        {
+          "time": 0.35,
+          "animation": "talk",
+          "expression": "creepy"
+        },
+        {
+          "time": 3.55,
+          "animation": "idle",
+          "expression": "creepy"
+        }
+      ]
+    },
+    {
+      "config": {
+        "gender": "laki",
+        "age": "dewasa",
+        "bodyType": "kurus",
+        "skinColor": "#ffdbac",
+        "hairColor": "#1e1b18",
+        "hairStyle": "messy",
+        "expression": "scared",
+        "shirtStyle": "tshirt",
+        "shirtColor": "#b91c1c",
+        "pantsColor": "#1e3a8a",
+        "shoeColor": "#111827",
+        "hasGlasses": false,
+        "hasCane": false,
+        "customHairOverride": true
+      },
+      "vibe": "normal",
+      "keyframes": [
+        {
+          "time": 0,
+          "pos": [
+            -0.35,
+            0,
+            1.55
+          ],
+          "rot": [
+            0,
+            -2.835,
+            0
+          ],
+          "scale": [
+            1,
+            1,
+            1
+          ]
+        }
+      ],
+      "tracks": [
+        {
+          "time": 0,
+          "animation": "sit",
+          "expression": "scared"
+        },
+        {
+          "time": 3.4,
+          "animation": "sit",
+          "expression": "sad"
+        }
+      ]
+    },
+    {
+      "config": {
+        "gender": "laki",
+        "age": "dewasa",
+        "bodyType": "kurus",
+        "skinColor": "#e0ac69",
+        "hairColor": "#27272a",
+        "hairStyle": "neat",
+        "expression": "suspicious",
+        "shirtStyle": "jacket",
+        "shirtColor": "#1c1917",
+        "pantsColor": "#0f172a",
+        "shoeColor": "#111827",
+        "hasGlasses": false,
+        "hasCane": false,
+        "customHairOverride": true
+      },
+      "vibe": "normal",
+      "keyframes": [
+        {
+          "time": 0,
+          "pos": [
+            1.25,
+            0,
+            1.5
+          ],
+          "rot": [
+            0,
+            -1.493,
+            0
+          ],
+          "scale": [
+            1,
+            1,
+            1
+          ]
+        }
+      ],
+      "tracks": [
+        {
+          "time": 0,
+          "animation": "idle",
+          "expression": "suspicious"
+        },
+        {
+          "time": 3.6,
+          "animation": "idle",
+          "expression": "scared"
+        }
+      ]
+    },
+    {
+      "config": {
+        "gender": "perempuan",
+        "age": "dewasa",
+        "bodyType": "normal",
+        "skinColor": "#f1c27d",
+        "hairColor": "#1e1b18",
+        "hairStyle": "ponytail",
+        "expression": "suspicious",
+        "shirtStyle": "jacket",
+        "shirtColor": "#292524",
+        "pantsColor": "#1c1917",
+        "shoeColor": "#111827",
+        "hasEyelashes": true,
+        "hasGlasses": false,
+        "hasCane": false,
+        "customHairOverride": true
+      },
+      "vibe": "normal",
+      "keyframes": [
+        {
+          "time": 0,
+          "pos": [
+            1.95,
+            0,
+            0.95
+          ],
+          "rot": [
+            0,
+            -0.855,
+            0
+          ],
+          "scale": [
+            1,
+            1,
+            1
+          ]
+        }
+      ],
+      "tracks": [
+        {
+          "time": 0,
+          "animation": "idle",
+          "expression": "suspicious"
+        }
+      ]
+    }
+  ],
+  "shots": [
+    "ep04v1-s03-mbah",
+    "ep04v1-s03-berdua"
+  ]
+}

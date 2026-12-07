@@ -1,39 +1,39 @@
 // Sudut kamera "ep01v3-s08-orbit" — EP01 narasi final (satu sudut = satu file).
 export const shot = {
   "time": 8,
-  "end": 17,
+  "end": 16,
   "preset": "orbit_arc",
   "transition": "cut",
   "cameraKeyframes": [
     {
       "time": 8,
       "pos": [
-        0.35,
-        2,
-        6.2
+        -0.7,
+        2.6,
+        1.6
       ],
       "target": [
-        -0.1,
-        1.6,
-        -2.9
+        -0.9,
+        2.3,
+        -4.6
       ]
     },
     {
-      "time": 17,
+      "time": 16,
       "pos": [
-        0.25,
-        1.95,
-        5.9
+        -0.7,
+        2.6,
+        1.6
       ],
       "target": [
-        -0.1,
-        1.6,
-        -2.9
+        -0.9,
+        2.3,
+        -4.6
       ]
     }
   ],
   "params": {
-    "degrees": 28
+    "degrees": 20
   }
 };
 export default shot;

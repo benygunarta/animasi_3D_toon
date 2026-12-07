@@ -1,0 +1,206 @@
+{
+  "version": "1.0-ext",
+  "width": 1080,
+  "height": 1920,
+  "fps": 30,
+  "duration": 20.3,
+  "location": "rumah-senja",
+  "renderer": {
+    "toneMapping": "aces",
+    "exposure": 0.95,
+    "outlineThickness": 0.032
+  },
+  "objects": [],
+  "characters": [
+    {
+      "config": {
+        "gender": "perempuan",
+        "age": "dewasa",
+        "bodyType": "normal",
+        "skinColor": "#f1c27d",
+        "hairColor": "#1e1b18",
+        "hairStyle": "long",
+        "expression": "sad",
+        "shirtStyle": "shirt",
+        "shirtColor": "#0f766e",
+        "pantsColor": "#134e4a",
+        "shoeColor": "#1e293b",
+        "hasEyelashes": true,
+        "hasGlasses": false,
+        "hasCane": false,
+        "customHairOverride": true
+      },
+      "vibe": "normal",
+      "keyframes": [
+        {
+          "time": 0,
+          "pos": [
+            -1.45,
+            0.2,
+            -3.35
+          ],
+          "rot": [
+            0,
+            0.988,
+            0
+          ],
+          "scale": [
+            1,
+            1,
+            1
+          ]
+        }
+      ],
+      "tracks": [
+        {
+          "time": 0,
+          "animation": "idle",
+          "expression": "sad"
+        },
+        {
+          "time": 5.55,
+          "animation": "idle",
+          "expression": "suspicious"
+        },
+        {
+          "time": 5.9,
+          "animation": "talk",
+          "expression": "sad"
+        },
+        {
+          "time": 8.3,
+          "animation": "idle",
+          "expression": "sad"
+        }
+      ]
+    },
+    {
+      "config": {
+        "gender": "laki",
+        "age": "dewasa",
+        "bodyType": "kurus",
+        "skinColor": "#e0ac69",
+        "hairColor": "#27272a",
+        "hairStyle": "neat",
+        "expression": "sad",
+        "shirtStyle": "jacket",
+        "shirtColor": "#1c1917",
+        "pantsColor": "#0f172a",
+        "shoeColor": "#111827",
+        "hasGlasses": false,
+        "hasCane": false,
+        "customHairOverride": true
+      },
+      "vibe": "normal",
+      "keyframes": [
+        {
+          "time": 0,
+          "pos": [
+            1.5,
+            0.2,
+            -3.2
+          ],
+          "rot": [
+            0,
+            -1.054,
+            0
+          ],
+          "scale": [
+            1,
+            1,
+            1
+          ]
+        }
+      ],
+      "tracks": [
+        {
+          "time": 0,
+          "animation": "idle",
+          "expression": "sad"
+        },
+        {
+          "time": 10.15,
+          "animation": "idle",
+          "expression": "suspicious"
+        },
+        {
+          "time": 10.5,
+          "animation": "talk",
+          "expression": "suspicious"
+        },
+        {
+          "time": 13.5,
+          "animation": "idle",
+          "expression": "suspicious"
+        }
+      ]
+    },
+    {
+      "config": {
+        "gender": "laki",
+        "age": "dewasa",
+        "bodyType": "kurus",
+        "skinColor": "#ffdbac",
+        "hairColor": "#1e1b18",
+        "hairStyle": "messy",
+        "expression": "suspicious",
+        "shirtStyle": "tshirt",
+        "shirtColor": "#b91c1c",
+        "pantsColor": "#1e3a8a",
+        "shoeColor": "#111827",
+        "hasGlasses": false,
+        "hasCane": false,
+        "customHairOverride": true
+      },
+      "vibe": "normal",
+      "keyframes": [
+        {
+          "time": 0,
+          "pos": [
+            0.05,
+            0.2,
+            -1.8
+          ],
+          "rot": [
+            0,
+            1.52,
+            0
+          ],
+          "scale": [
+            1,
+            1,
+            1
+          ]
+        }
+      ],
+      "tracks": [
+        {
+          "time": 0,
+          "animation": "idle",
+          "expression": "suspicious"
+        },
+        {
+          "time": 14.65,
+          "animation": "idle",
+          "expression": "sad"
+        },
+        {
+          "time": 15,
+          "animation": "talk",
+          "expression": "sad"
+        },
+        {
+          "time": 19.8,
+          "animation": "idle",
+          "expression": "sad"
+        }
+      ]
+    }
+  ],
+  "shots": [
+    "ep01v3-s02-wide",
+    "ep01v3-s02-ibu",
+    "ep01v3-s02-medium",
+    "ep01v3-s02-bayu"
+  ]
+}

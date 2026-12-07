@@ -1,0 +1,132 @@
+{
+  "version": "1.0-ext",
+  "width": 1080,
+  "height": 1920,
+  "fps": 30,
+  "duration": 18.7,
+  "location": "ladang-sumur",
+  "renderer": {
+    "toneMapping": "aces",
+    "exposure": 0.95,
+    "outlineThickness": 0.032
+  },
+  "objects": [],
+  "characters": [
+    {
+      "config": {
+        "gender": "laki",
+        "age": "dewasa",
+        "bodyType": "kurus",
+        "skinColor": "#e0ac69",
+        "hairColor": "#27272a",
+        "hairStyle": "neat",
+        "expression": "scared",
+        "shirtStyle": "jacket",
+        "shirtColor": "#1c1917",
+        "pantsColor": "#0f172a",
+        "shoeColor": "#111827",
+        "hasGlasses": false,
+        "hasCane": false,
+        "customHairOverride": true
+      },
+      "vibe": "normal",
+      "keyframes": [
+        {
+          "time": 0,
+          "pos": [
+            1.35,
+            0,
+            -1.35
+          ],
+          "rot": [
+            0,
+            -2.046,
+            0
+          ],
+          "scale": [
+            1,
+            1,
+            1
+          ]
+        },
+        {
+          "time": 6.5,
+          "pos": [
+            1.35,
+            0,
+            -1.35
+          ],
+          "rot": [
+            0,
+            -1.67,
+            0
+          ],
+          "scale": [
+            1,
+            1,
+            1
+          ]
+        },
+        {
+          "time": 10.7,
+          "pos": [
+            1.35,
+            0,
+            -1.35
+          ],
+          "rot": [
+            0,
+            -2.559,
+            0
+          ],
+          "scale": [
+            1,
+            1,
+            1
+          ]
+        },
+        {
+          "time": 18.7,
+          "pos": [
+            1.35,
+            0,
+            -1.35
+          ],
+          "rot": [
+            0,
+            -2.559,
+            0
+          ],
+          "scale": [
+            1,
+            1,
+            1
+          ]
+        }
+      ],
+      "tracks": [
+        {
+          "time": 0,
+          "animation": "idle",
+          "expression": "scared"
+        },
+        {
+          "time": 8,
+          "animation": "idle",
+          "expression": "surprised"
+        },
+        {
+          "time": 10.7,
+          "animation": "idle",
+          "expression": "scared"
+        }
+      ]
+    }
+  ],
+  "shots": [
+    "ep01v3-s09-wide",
+    "ep01v3-s09-jejak",
+    "ep01v3-s09-hold",
+    "ep01v3-s09-hold2"
+  ]
+}

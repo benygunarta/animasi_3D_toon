@@ -1,0 +1,204 @@
+{
+  "version": "1.0-ext",
+  "width": 1080,
+  "height": 1920,
+  "fps": 30,
+  "duration": 17.26,
+  "location": {
+    "ref": "gubuk-pemujaan",
+    "background": {
+      "preset": "night",
+      "fogDensity": 0.05
+    },
+    "lighting": {
+      "preset": "night_moody",
+      "exposure": 1.05,
+      "rim": {
+        "color": "#4ade80",
+        "intensity": 1.1,
+        "pos": [
+          -8,
+          5,
+          -10
+        ]
+      }
+    }
+  },
+  "renderer": {
+    "toneMapping": "aces",
+    "exposure": 0.95,
+    "outlineThickness": 0.032
+  },
+  "objects": [],
+  "characters": [
+    {
+      "config": {
+        "gender": "laki",
+        "age": "tua",
+        "bodyType": "kurus",
+        "skinColor": "#e0ac69",
+        "hairColor": "#e2e8f0",
+        "hairStyle": "bald",
+        "expression": "creepy",
+        "shirtStyle": "jacket",
+        "shirtColor": "#14532d",
+        "pantsColor": "#1c1917",
+        "shoeColor": "#111827",
+        "hasGlasses": false,
+        "hasMustache": false,
+        "hasCane": false,
+        "customHairOverride": false
+      },
+      "vibe": "normal",
+      "keyframes": [
+        {
+          "time": 0,
+          "pos": [
+            0.38,
+            0.16,
+            3.3
+          ],
+          "rot": [
+            0,
+            0,
+            0
+          ],
+          "scale": [
+            1,
+            1,
+            1
+          ]
+        }
+      ],
+      "tracks": [
+        {
+          "time": 0,
+          "animation": "idle",
+          "expression": "creepy"
+        },
+        {
+          "time": 5.05,
+          "animation": "idle",
+          "expression": "suspicious"
+        },
+        {
+          "time": 5.4,
+          "animation": "talk",
+          "expression": "creepy"
+        },
+        {
+          "time": 11.04,
+          "animation": "idle",
+          "expression": "creepy"
+        }
+      ]
+    },
+    {
+      "config": {
+        "gender": "laki",
+        "age": "dewasa",
+        "bodyType": "kurus",
+        "skinColor": "#ffdbac",
+        "hairColor": "#1e1b18",
+        "hairStyle": "messy",
+        "expression": "suspicious",
+        "shirtStyle": "tshirt",
+        "shirtColor": "#b91c1c",
+        "pantsColor": "#1e3a8a",
+        "shoeColor": "#111827",
+        "hasGlasses": false,
+        "hasCane": false,
+        "customHairOverride": true
+      },
+      "vibe": "normal",
+      "keyframes": [
+        {
+          "time": 0,
+          "pos": [
+            0.38,
+            0.16,
+            5.2
+          ],
+          "rot": [
+            0,
+            2.042,
+            0
+          ],
+          "scale": [
+            1,
+            1,
+            1
+          ]
+        }
+      ],
+      "tracks": [
+        {
+          "time": 0,
+          "animation": "idle",
+          "expression": "suspicious"
+        },
+        {
+          "time": 11.94,
+          "animation": "idle",
+          "expression": "scared"
+        }
+      ]
+    },
+    {
+      "config": {
+        "gender": "laki",
+        "age": "dewasa",
+        "bodyType": "kurus",
+        "skinColor": "#e0ac69",
+        "hairColor": "#27272a",
+        "hairStyle": "neat",
+        "expression": "suspicious",
+        "shirtStyle": "jacket",
+        "shirtColor": "#1c1917",
+        "pantsColor": "#0f172a",
+        "shoeColor": "#111827",
+        "hasGlasses": false,
+        "hasCane": false,
+        "customHairOverride": true
+      },
+      "vibe": "normal",
+      "keyframes": [
+        {
+          "time": 0,
+          "pos": [
+            -1.15,
+            0.16,
+            6.3
+          ],
+          "rot": [
+            0,
+            1.735,
+            0
+          ],
+          "scale": [
+            1,
+            1,
+            1
+          ]
+        }
+      ],
+      "tracks": [
+        {
+          "time": 0,
+          "animation": "idle",
+          "expression": "suspicious"
+        },
+        {
+          "time": 11.94,
+          "animation": "idle",
+          "expression": "scared"
+        }
+      ]
+    }
+  ],
+  "shots": [
+    "ep02v1-s03-hero",
+    "ep02v1-s03-mbah",
+    "ep02v1-s03-bayu"
+  ]
+}

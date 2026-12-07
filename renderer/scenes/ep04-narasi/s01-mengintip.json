@@ -1,0 +1,267 @@
+{
+  "version": "1.0-ext",
+  "width": 1080,
+  "height": 1920,
+  "fps": 30,
+  "duration": 13.06,
+  "location": {
+    "ref": "gubuk-pemujaan",
+    "lighting": {
+      "preset": "horror",
+      "rim": {
+        "color": "#2fbf71",
+        "intensity": 1.05,
+        "pos": [
+          -8,
+          5,
+          -10
+        ]
+      },
+      "exposure": 1,
+      "flicker": 0.08
+    }
+  },
+  "renderer": {
+    "toneMapping": "aces",
+    "exposure": 0.95,
+    "outlineThickness": 0.032
+  },
+  "objects": [],
+  "characters": [
+    {
+      "config": {
+        "gender": "laki",
+        "age": "dewasa",
+        "bodyType": "kurus",
+        "skinColor": "#ffdbac",
+        "hairColor": "#1e1b18",
+        "hairStyle": "messy",
+        "expression": "suspicious",
+        "shirtStyle": "tshirt",
+        "shirtColor": "#b91c1c",
+        "pantsColor": "#1e3a8a",
+        "shoeColor": "#111827",
+        "hasGlasses": false,
+        "hasCane": false,
+        "customHairOverride": true
+      },
+      "vibe": "normal",
+      "keyframes": [
+        {
+          "time": 0,
+          "pos": [
+            0.95,
+            0.16,
+            7.3
+          ],
+          "rot": [
+            0,
+            -3.059,
+            0
+          ],
+          "scale": [
+            1,
+            1,
+            1
+          ]
+        },
+        {
+          "time": 4.83,
+          "pos": [
+            0.95,
+            0.16,
+            7.3
+          ],
+          "rot": [
+            0,
+            -3.059,
+            0
+          ],
+          "scale": [
+            1,
+            1,
+            1
+          ]
+        },
+        {
+          "time": 6.14,
+          "pos": [
+            0.6,
+            0.16,
+            4.35
+          ],
+          "rot": [
+            0,
+            -3.086,
+            0
+          ],
+          "scale": [
+            1,
+            1,
+            1
+          ]
+        },
+        {
+          "time": 13.06,
+          "pos": [
+            0.6,
+            0.16,
+            4.35
+          ],
+          "rot": [
+            0,
+            -3.086,
+            0
+          ],
+          "scale": [
+            1,
+            1,
+            1
+          ]
+        }
+      ],
+      "tracks": [
+        {
+          "time": 0,
+          "animation": "idle",
+          "expression": "suspicious"
+        },
+        {
+          "time": 4.83,
+          "animation": "walk",
+          "expression": "suspicious"
+        },
+        {
+          "time": 6.14,
+          "animation": "idle",
+          "expression": "suspicious"
+        },
+        {
+          "time": 8.6,
+          "animation": "idle",
+          "expression": "scared"
+        }
+      ]
+    },
+    {
+      "config": {
+        "gender": "laki",
+        "age": "dewasa",
+        "bodyType": "kurus",
+        "skinColor": "#e0ac69",
+        "hairColor": "#27272a",
+        "hairStyle": "neat",
+        "expression": "suspicious",
+        "shirtStyle": "jacket",
+        "shirtColor": "#1c1917",
+        "pantsColor": "#0f172a",
+        "shoeColor": "#111827",
+        "hasGlasses": false,
+        "hasCane": false,
+        "customHairOverride": true
+      },
+      "vibe": "normal",
+      "keyframes": [
+        {
+          "time": 0,
+          "pos": [
+            -0.55,
+            0.16,
+            7.7
+          ],
+          "rot": [
+            0,
+            3.015,
+            0
+          ],
+          "scale": [
+            1,
+            1,
+            1
+          ]
+        },
+        {
+          "time": 4.83,
+          "pos": [
+            -0.55,
+            0.16,
+            7.7
+          ],
+          "rot": [
+            0,
+            3.015,
+            0
+          ],
+          "scale": [
+            1,
+            1,
+            1
+          ]
+        },
+        {
+          "time": 6.14,
+          "pos": [
+            -0.3,
+            0.16,
+            4.8
+          ],
+          "rot": [
+            0,
+            2.988,
+            0
+          ],
+          "scale": [
+            1,
+            1,
+            1
+          ]
+        },
+        {
+          "time": 13.06,
+          "pos": [
+            -0.3,
+            0.16,
+            4.8
+          ],
+          "rot": [
+            0,
+            2.988,
+            0
+          ],
+          "scale": [
+            1,
+            1,
+            1
+          ]
+        }
+      ],
+      "tracks": [
+        {
+          "time": 0,
+          "animation": "idle",
+          "expression": "suspicious"
+        },
+        {
+          "time": 4.83,
+          "animation": "walk",
+          "expression": "suspicious"
+        },
+        {
+          "time": 6.14,
+          "animation": "idle",
+          "expression": "suspicious"
+        },
+        {
+          "time": 8.6,
+          "animation": "idle",
+          "expression": "scared"
+        }
+      ]
+    }
+  ],
+  "shots": [
+    "ep04v1-s01-wide",
+    "ep04v1-s01-jalan",
+    "ep04v1-s01-intip"
+  ]
+}

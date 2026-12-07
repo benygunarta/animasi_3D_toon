@@ -120,17 +120,25 @@ export class CharacterPose {
       lArmZ = -0.12; rArmZ = 0.12;
     } else if (anim === 'hold_hand_l' || anim === 'hold_hand_r') {
       // Berdampingan searah, lengan DALAM turun ke dalam dan bertemu tangan pasangan —
-      // cara yang benar untuk tinggi berbeda (nenek–cucu): tangan yang lebih tinggi
-      // turun alami sampai setinggi tangan anak. _l = lengan kiri yang ke dalam,
-      // _r = lengan kanan yang ke dalam; pasangan memakai varian berlawanan.
-      // Jarak origin ±0,8–0,95 m (lihat sinematografi.md §12.2).
-      bodyPitch += 0.08;
+      // cara yang benar untuk tinggi berbeda (nenek–cucu). _l = lengan kiri yang ke
+      // dalam, _r = lengan kanan yang ke dalam; pasangan memakai varian berlawanan.
+      // Jarak origin ±0,65–0,85 m (lihat sinematografi.md §12.2).
+      // Tinggi bahu TIDAK bertemu dengan sudut lengan yang sama: bahu orang tua
+      // ~0,65 m di atas bahu anak, jadi lengan dalam dikompensasi per proporsi —
+      // yang pendek mengangkat lengan jauh ke depan-atas (mendekati horizontal),
+      // yang tinggi membiarkannya turun lebih vertikal dan membungkuk sedikit
+      // lebih dalam, supaya bola tangan bertemu di titik yang sama.
+      const hs = p.heightScale; // anak 0.72, tua 0.91, dewasa 1.0
+      const lift = Math.max(0, 0.95 - hs); // anak 0.23, tua 0.04, dewasa 0
+      const innerX = -(0.38 + lift * 4.3);
+      const innerZ = 0.30 + lift * 0.8;
+      bodyPitch += 0.10 + Math.max(0, Math.min(hs, 0.91) - 0.72) * 0.8;
       headPitch += 0.06;
       if (anim === 'hold_hand_l') {
-        lArmX = -0.52; lArmZ = -0.34; // kiri ke dalam & ke depan (tangan terlihat di antara kedua badan)
+        lArmX = innerX; lArmZ = -innerZ; // kiri ke dalam & ke depan (tangan terlihat di antara kedua badan)
         rArmX = 0.04; rArmZ = -0.14;
       } else {
-        rArmX = -0.52; rArmZ = 0.34; // kanan ke dalam & ke depan
+        rArmX = innerX; rArmZ = innerZ; // kanan ke dalam & ke depan
         lArmX = 0.04; lArmZ = 0.14;
       }
     } else if (anim === 'eat') {

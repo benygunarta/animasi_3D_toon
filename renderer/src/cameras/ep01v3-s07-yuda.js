@@ -1,37 +1,37 @@
 // Sudut kamera "ep01v3-s07-yuda" — EP01 narasi final (satu sudut = satu file).
 export const shot = {
-  "time": 12,
+  "time": 11.5,
   "end": 16.1,
   "preset": "handheld",
   "transition": "cut",
   "cameraKeyframes": [
     {
-      "time": 12,
+      "time": 11.5,
       "pos": [
-        1.5,
-        1.9,
-        5.2
+        1.55,
+        2.6,
+        2.3
       ],
       "target": [
-        1.1,
-        1.6,
-        -3.5
+        1.5,
+        2.35,
+        -3.2
       ]
     },
     {
       "time": 16.1,
       "pos": [
-        1.4,
-        1.85,
-        4.8
+        1.5,
+        2.55,
+        1.9
       ],
       "target": [
-        1.1,
-        1.6,
-        -3.5
+        1.5,
+        2.35,
+        -3.2
       ]
     }
   ],
-  "shake": 0.03
+  "shake": 0.01
 };
 export default shot;

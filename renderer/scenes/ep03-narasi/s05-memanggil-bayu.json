@@ -1,0 +1,179 @@
+{
+  "version": "1.0-ext",
+  "width": 1080,
+  "height": 1920,
+  "fps": 30,
+  "duration": 7.1,
+  "location": "ladang-kering",
+  "renderer": {
+    "toneMapping": "aces",
+    "exposure": 0.95,
+    "outlineThickness": 0.032
+  },
+  "objects": [
+    {
+      "assetId": "tanda_ladang",
+      "color": "#241a12",
+      "accentColor": "#9a825f",
+      "keyframes": [
+        {
+          "time": 0,
+          "pos": [
+            0.75,
+            0.02,
+            -0.9
+          ],
+          "rot": [
+            0,
+            0,
+            0
+          ],
+          "scale": [
+            1.25,
+            1,
+            1.25
+          ]
+        }
+      ]
+    }
+  ],
+  "characters": [
+    {
+      "config": {
+        "gender": "laki",
+        "age": "dewasa",
+        "bodyType": "kurus",
+        "skinColor": "#e0ac69",
+        "hairColor": "#27272a",
+        "hairStyle": "neat",
+        "expression": "suspicious",
+        "shirtStyle": "jacket",
+        "shirtColor": "#1c1917",
+        "pantsColor": "#0f172a",
+        "shoeColor": "#111827",
+        "hasGlasses": false,
+        "hasCane": false,
+        "customHairOverride": true
+      },
+      "vibe": "normal",
+      "keyframes": [
+        {
+          "time": 0,
+          "pos": [
+            0.6,
+            0,
+            1.5
+          ],
+          "rot": [
+            0,
+            3.142,
+            0
+          ],
+          "scale": [
+            1,
+            1,
+            1
+          ]
+        },
+        {
+          "time": 0.9,
+          "pos": [
+            0.6,
+            0,
+            1.5
+          ],
+          "rot": [
+            0,
+            2.3,
+            0
+          ],
+          "scale": [
+            1,
+            1,
+            1
+          ]
+        },
+        {
+          "time": 1.7,
+          "pos": [
+            0.6,
+            0,
+            1.5
+          ],
+          "rot": [
+            0,
+            4,
+            0
+          ],
+          "scale": [
+            1,
+            1,
+            1
+          ]
+        },
+        {
+          "time": 2.4,
+          "pos": [
+            0.6,
+            0,
+            1.5
+          ],
+          "rot": [
+            0,
+            3.142,
+            0
+          ],
+          "scale": [
+            1,
+            1,
+            1
+          ]
+        },
+        {
+          "time": 7.1,
+          "pos": [
+            0.6,
+            0,
+            1.5
+          ],
+          "rot": [
+            0,
+            3.142,
+            0
+          ],
+          "scale": [
+            1,
+            1,
+            1
+          ]
+        }
+      ],
+      "tracks": [
+        {
+          "time": 0,
+          "animation": "idle",
+          "expression": "suspicious"
+        },
+        {
+          "time": 0.4,
+          "animation": "talk",
+          "expression": "scared"
+        },
+        {
+          "time": 2.2,
+          "animation": "idle",
+          "expression": "scared"
+        },
+        {
+          "time": 4.5,
+          "animation": "idle",
+          "expression": "suspicious"
+        }
+      ]
+    }
+  ],
+  "shots": [
+    "ep03v1-s05-medium",
+    "ep03v1-s05-wide"
+  ]
+}

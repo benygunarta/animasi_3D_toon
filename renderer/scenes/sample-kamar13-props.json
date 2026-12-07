@@ -1,0 +1,37 @@
+{
+  "version": "1.0-ext",
+  "width": 1080, "height": 1920, "fps": 30, "duration": 8,
+  "location": "kos-melati",
+  "objects": [
+    { "assetId": "buku_besar_ledger", "keyframes": [{ "time": 0, "pos": [1.22, 1.7, -2.3], "rot": [0, -0.2, 0], "scale": [1.7, 1.7, 1.7] }] },
+    { "assetId": "kotak_perkakas_r", "keyframes": [{ "time": 0, "pos": [-1.15, 0.41, -0.5], "rot": [0, 0.4, 0], "scale": [1.7, 1.7, 1.7] }] },
+    { "assetId": "meteran_listrik", "keyframes": [{ "time": 0, "pos": [-2.55, 2.9, -2.85], "rot": [0, 0, 0], "scale": [1.7, 1.7, 1.7] }] },
+    { "assetId": "papan_kunci", "keyframes": [{ "time": 0, "pos": [-2.45, 3.6, 3.42], "rot": [0, 0, 0], "scale": [1.7, 1.7, 1.7] }] },
+    { "assetId": "live_kit", "keyframes": [{ "time": 0, "pos": [-1.5, 0.41, 1.9], "rot": [0, 0.4, 0], "scale": [1.7, 1.7, 1.7] }] },
+    { "assetId": "dapur_umum", "keyframes": [{ "time": 0, "pos": [10.5, 0.41, 7.5], "rot": [0, -0.4, 0], "scale": [1.55, 1.55, 1.55] }] },
+    { "assetId": "poster_panel_rahasia", "keyframes": [{ "time": 0, "pos": [-1.9, 2.7, -2.82], "rot": [0, 0, 0], "scale": [1.7, 1.7, 1.7] }] },
+    { "assetId": "jejak_kaki_basah", "keyframes": [{ "time": 0, "pos": [0, 0.41, 0], "rot": [0, 0, 0], "scale": [1.7, 1.7, 1.7] }] },
+    { "assetId": "lingkaran_garam", "keyframes": [{ "time": 0, "pos": [0.3, 0.42, 1.2], "rot": [0, 0, 0], "scale": [1.7, 1.7, 1.7] }] },
+    { "assetId": "papan_nama_penghuni", "keyframes": [{ "time": 0, "pos": [-2.5, 3.2, -2.88], "rot": [0, 0, 0], "scale": [1.7, 1.7, 1.7] }] },
+    { "assetId": "siluet_hantu_raka", "keyframes": [{ "time": 0, "pos": [1.35, 0.41, -1.9], "rot": [0, 0.5, 0], "scale": [1.7, 1.7, 1.7] }] },
+    { "assetId": "album_foto_raka", "keyframes": [{ "time": 0, "pos": [-1.45, 1.12, -1.05], "rot": [0, -0.3, 0], "scale": [1.7, 1.7, 1.7] }] }
+  ],
+  "characters": [
+    {
+      "config": { "gender": "laki", "age": "dewasa", "bodyType": "kurus", "skinColor": "#e0ac69", "hairColor": "#27272a", "hairStyle": "neat", "expression": "scared", "shirtStyle": "jacket", "shirtColor": "#1c1917", "pantsColor": "#0f172a", "shoeColor": "#111827", "hasGlasses": false, "hasCane": false, "customHairOverride": true },
+      "keyframes": [{ "time": 0, "pos": [0.2, 0.41, -0.8], "rot": [0, -0.61, 0], "scale": [1, 1, 1] }],
+      "tracks": [
+        { "time": 0, "animation": "idle", "expression": "scared" }
+      ]
+    }
+  ],
+  "shots": [
+    {
+      "time": 0, "end": 8, "preset": "push_in", "transition": "cut",
+      "cameraKeyframes": [
+        { "time": 0, "pos": [-4.2, 10.0, 7.5], "target": [0.4, 0.8, -0.8], "fov": 45 },
+        { "time": 8, "pos": [-3.9, 9.7, 7.2], "target": [0.4, 0.8, -0.8], "fov": 45 }
+      ]
+    }
+  ]
+}

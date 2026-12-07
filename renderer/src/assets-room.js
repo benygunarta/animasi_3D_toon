@@ -108,7 +108,7 @@ function createParquetTexture() {
         texture.wrapS = THREE.RepeatWrapping;
         texture.wrapT = THREE.RepeatWrapping;
         texture.repeat.set(3, 3);
-        texture.encoding = THREE.sRGBEncoding;
+        texture.colorSpace = THREE.SRGBColorSpace;
         return texture;
       }
 
@@ -155,7 +155,7 @@ function createParquetTexture() {
         ctx.stroke();
 
         const texture = new THREE.CanvasTexture(canvas);
-        texture.encoding = THREE.sRGBEncoding;
+        texture.colorSpace = THREE.SRGBColorSpace;
         return texture;
       }
 
@@ -181,7 +181,7 @@ function createParquetTexture() {
         ctx.strokeRect(26, 26, canvas.width - 52, canvas.height - 52);
 
         const texture = new THREE.CanvasTexture(canvas);
-        texture.encoding = THREE.sRGBEncoding;
+        texture.colorSpace = THREE.SRGBColorSpace;
         return texture;
       }
 
@@ -228,7 +228,7 @@ function createParquetTexture() {
         ctx.fill();
 
         const texture = new THREE.CanvasTexture(canvas);
-        texture.encoding = THREE.sRGBEncoding;
+        texture.colorSpace = THREE.SRGBColorSpace;
         return texture;
       }
 

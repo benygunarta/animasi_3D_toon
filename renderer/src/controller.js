@@ -684,6 +684,27 @@ export function createSceneController(sceneJsonIn, canvas) {
     state.holder.add(state.rig.root);
     threeScene.add(state.holder);
     state.pose = new CharacterPose(state.rig);
+    // Opasitas karakter (hantu): kumpulkan material rig ini. Outline bersama
+    // (`sharedOutlineMat`) TIDAK boleh diubah per karakter — bila karakter ini
+    // memakai opasitas <1 atau track opacity, ia mendapat material outline
+    // sendiri (ketebalan sama) supaya bisa ikut memudar tanpa mengubah
+    // karakter lain. Di luar itu rig tidak disentuh sama sekali.
+    state.opacityEntries = null;
+    const usesOpacity = typeof state.config.opacity === 'number'
+      || typeof state.entry.opacity === 'number'
+      || state.tracks.some((tr) => typeof tr.opacity === 'number');
+    if (usesOpacity) {
+      const ownOutlineMat = createCartoonOutlineMaterial(sceneJson.renderer?.outlineThickness ?? 0.032);
+      state.opacityEntries = [];
+      state.rig.root.traverse((obj) => {
+        if (!obj.isMesh) return;
+        if (obj.material === sharedOutlineMat) obj.material = ownOutlineMat;
+        if (obj.material) {
+          if (obj.userData._castSaved === undefined) obj.userData._castSaved = obj.castShadow;
+          state.opacityEntries.push({ mesh: obj, mat: obj.material, cast: obj.userData._castSaved });
+        }
+      });
+    }
   }
 
   function buildCharacterState(entry) {
@@ -702,12 +723,46 @@ export function createSceneController(sceneJsonIn, canvas) {
     return state;
   }
 
+  // Opasitas karakter: nilai dasar dari config.opacity / entry.opacity (0..1,
+  // default 1), dimainkan lewat field `opacity` pada track yang diinterpolasi
+  // smoothstep antar-keyframe. Hanya aktif bila rig mengumpulkan entries
+  // (lihat rebuildCharacterRig). Bayangan dimatikan saat transparan.
+  function applyCharacterOpacity(state, t) {
+    if (!state.opacityEntries) return;
+    let v = typeof state.config.opacity === 'number' ? state.config.opacity
+      : (typeof state.entry.opacity === 'number' ? state.entry.opacity : 1);
+    const keys = state.tracks.filter((tr) => typeof tr.opacity === 'number');
+    if (keys.length) {
+      if (t <= keys[0].time) v = keys[0].opacity;
+      else if (t >= keys[keys.length - 1].time) v = keys[keys.length - 1].opacity;
+      else {
+        for (let i = 1; i < keys.length; i++) {
+          if (t <= keys[i].time) {
+            const a = keys[i - 1], b = keys[i];
+            const span = Math.max(1e-6, b.time - a.time);
+            const u = Math.min(1, Math.max(0, (t - a.time) / span));
+            const s = u * u * (3 - 2 * u);
+            v = a.opacity + (b.opacity - a.opacity) * s;
+            break;
+          }
+        }
+      }
+    }
+    v = Math.max(0, Math.min(1, v));
+    for (const e of state.opacityEntries) {
+      e.mat.transparent = v < 0.999;
+      e.mat.opacity = v;
+      e.mesh.castShadow = v >= 0.999 ? e.cast : false;
+    }
+  }
+
   function poseCharacter(state, t) {
     const track = activeStepTrack(state.tracks, t);
     const anim = track?.animation || 'idle';
     const expr = track?.expression || state.config.expression || (state.vibe === 'horror' ? 'creepy' : 'happy');
     if (expr !== state.currentExpression) rebuildCharacterRig(state, expr);
     state.pose.setTime(t, { ...state.config, expression: expr }, anim, state.vibe);
+    applyCharacterOpacity(state, t);
     const st = evaluateTrack(state.keyframes, t);
     if (st) {
       if (st.pos) state.holder.position.set(...st.pos);
@@ -909,8 +964,11 @@ export function createSceneController(sceneJsonIn, canvas) {
     for (const c of charStates) poseCharacter(c, tt);
     applyCamera(tt);
     if (activeFlicker > 0) {
-      const stepNoise = noise1(Math.floor(tt * 12) * 0.37);
-      lights.dir.intensity = baseKeyIntensity * (1 - activeFlicker * (0.5 + 0.5 * stepNoise) * 2 * 0.5);
+      // Kontinu (tanpa tangga floor): noise1 adalah jumlah sinus halus, jadi
+      // intensitas key berosilasi mulus — versi tangga sebelumnya melonjak
+      // acak ±flicker tiap 1/12 dtk dan terbaca sebagai perubahan cahaya mendadak.
+      const flickerNoise = noise1(tt * 1.35);
+      lights.dir.intensity = baseKeyIntensity * (1 - activeFlicker * (0.5 + 0.5 * flickerNoise) * 2 * 0.5);
     }
     animateAtmosphere(tt);
     renderer.render(threeScene, camera);

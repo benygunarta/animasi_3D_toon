@@ -1,0 +1,316 @@
+{
+  "version": "1.0-ext",
+  "width": 1080,
+  "height": 1920,
+  "fps": 30,
+  "duration": 16.02,
+  "location": "ladang-sumur",
+  "renderer": {
+    "toneMapping": "aces",
+    "exposure": 0.95,
+    "outlineThickness": 0.032
+  },
+  "objects": [
+    {
+      "assetId": "tambang_batu",
+      "keyframes": [
+        {
+          "time": 0,
+          "pos": [
+            0.95,
+            0,
+            -2.35
+          ],
+          "rot": [
+            0,
+            -2.406,
+            0
+          ],
+          "scale": [
+            1,
+            1,
+            1
+          ]
+        }
+      ]
+    }
+  ],
+  "characters": [
+    {
+      "config": {
+        "gender": "laki",
+        "age": "dewasa",
+        "bodyType": "kurus",
+        "skinColor": "#e0ac69",
+        "hairColor": "#27272a",
+        "hairStyle": "neat",
+        "expression": "suspicious",
+        "shirtStyle": "jacket",
+        "shirtColor": "#1c1917",
+        "pantsColor": "#0f172a",
+        "shoeColor": "#111827",
+        "hasGlasses": false,
+        "hasCane": false,
+        "customHairOverride": true
+      },
+      "vibe": "normal",
+      "keyframes": [
+        {
+          "time": 0,
+          "pos": [
+            2.6,
+            0,
+            2.2
+          ],
+          "rot": [
+            0,
+            -2.803,
+            0
+          ],
+          "scale": [
+            1,
+            1,
+            1
+          ]
+        },
+        {
+          "time": 0.4,
+          "pos": [
+            2.6,
+            0,
+            2.2
+          ],
+          "rot": [
+            0,
+            -2.803,
+            0
+          ],
+          "scale": [
+            1,
+            1,
+            1
+          ]
+        },
+        {
+          "time": 2.09,
+          "pos": [
+            1.35,
+            0,
+            -1.35
+          ],
+          "rot": [
+            0,
+            -1.795,
+            0
+          ],
+          "scale": [
+            1,
+            1,
+            1
+          ]
+        },
+        {
+          "time": 16.02,
+          "pos": [
+            1.35,
+            0,
+            -1.35
+          ],
+          "rot": [
+            0,
+            -1.795,
+            0
+          ],
+          "scale": [
+            1,
+            1,
+            1
+          ]
+        }
+      ],
+      "tracks": [
+        {
+          "time": 0,
+          "animation": "idle",
+          "expression": "suspicious"
+        },
+        {
+          "time": 0.4,
+          "animation": "walk",
+          "expression": "suspicious"
+        },
+        {
+          "time": 2.09,
+          "animation": "idle",
+          "expression": "suspicious"
+        },
+        {
+          "time": 7.24,
+          "animation": "idle",
+          "expression": "surprised"
+        },
+        {
+          "time": 7.55,
+          "animation": "talk",
+          "expression": "scared"
+        },
+        {
+          "time": 11.9,
+          "animation": "idle",
+          "expression": "scared"
+        }
+      ]
+    },
+    {
+      "config": {
+        "gender": "laki",
+        "age": "dewasa",
+        "bodyType": "kurus",
+        "skinColor": "#ffdbac",
+        "hairColor": "#1e1b18",
+        "hairStyle": "messy",
+        "expression": "sad",
+        "shirtStyle": "tshirt",
+        "shirtColor": "#b91c1c",
+        "pantsColor": "#1e3a8a",
+        "shoeColor": "#111827",
+        "hasGlasses": false,
+        "hasCane": false,
+        "customHairOverride": true
+      },
+      "vibe": "normal",
+      "keyframes": [
+        {
+          "time": 0,
+          "pos": [
+            0.95,
+            0,
+            -2.35
+          ],
+          "rot": [
+            0,
+            -2.406,
+            0
+          ],
+          "scale": [
+            1,
+            1,
+            1
+          ]
+        }
+      ],
+      "tracks": [
+        {
+          "time": 0,
+          "animation": "kneel",
+          "expression": "sad"
+        }
+      ]
+    },
+    {
+      "config": {
+        "gender": "laki",
+        "age": "tua",
+        "bodyType": "kurus",
+        "skinColor": "#e0ac69",
+        "hairColor": "#e2e8f0",
+        "hairStyle": "bald",
+        "expression": "creepy",
+        "shirtStyle": "jacket",
+        "shirtColor": "#14532d",
+        "pantsColor": "#1c1917",
+        "shoeColor": "#111827",
+        "hasGlasses": false,
+        "hasMustache": false,
+        "hasCane": false,
+        "customHairOverride": false
+      },
+      "vibe": "normal",
+      "keyframes": [
+        {
+          "time": 0,
+          "pos": [
+            -0.55,
+            0,
+            -2.3
+          ],
+          "rot": [
+            0,
+            0.72,
+            0
+          ],
+          "scale": [
+            1,
+            1,
+            1
+          ]
+        }
+      ],
+      "tracks": [
+        {
+          "time": 0,
+          "animation": "idle",
+          "expression": "creepy"
+        },
+        {
+          "time": 11,
+          "animation": "idle",
+          "expression": "suspicious"
+        }
+      ]
+    },
+    {
+      "config": {
+        "gender": "perempuan",
+        "age": "dewasa",
+        "bodyType": "normal",
+        "skinColor": "#f1c27d",
+        "hairColor": "#1e1b18",
+        "hairStyle": "ponytail",
+        "expression": "suspicious",
+        "shirtStyle": "jacket",
+        "shirtColor": "#292524",
+        "pantsColor": "#1c1917",
+        "shoeColor": "#111827",
+        "hasEyelashes": true,
+        "hasGlasses": false,
+        "hasCane": false,
+        "customHairOverride": true
+      },
+      "vibe": "normal",
+      "keyframes": [
+        {
+          "time": 0,
+          "pos": [
+            1.95,
+            0,
+            -2.75
+          ],
+          "rot": [
+            0,
+            -0.774,
+            0
+          ],
+          "scale": [
+            1,
+            1,
+            1
+          ]
+        }
+      ],
+      "tracks": [
+        {
+          "time": 0,
+          "animation": "idle",
+          "expression": "suspicious"
+        }
+      ]
+    }
+  ],
+  "shots": [
+    "ep04v1-s08-wide",
+    "ep04v1-s08-tambang",
+    "ep04v1-s08-panggil",
+    "ep04v1-s08-hold"
+  ]
+}

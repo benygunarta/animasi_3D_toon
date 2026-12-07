@@ -1,0 +1,263 @@
+{
+  "version": "1.0-ext",
+  "width": 1080,
+  "height": 1920,
+  "fps": 30,
+  "duration": 16.5,
+  "location": "ladang-kering",
+  "renderer": {
+    "toneMapping": "aces",
+    "exposure": 0.95,
+    "outlineThickness": 0.032
+  },
+  "objects": [
+    {
+      "assetId": "tanda_ladang",
+      "color": "#241a12",
+      "accentColor": "#9a825f",
+      "keyframes": [
+        {
+          "time": 0,
+          "pos": [
+            0.75,
+            0.02,
+            -0.9
+          ],
+          "rot": [
+            0,
+            0,
+            0
+          ],
+          "scale": [
+            1.25,
+            1,
+            1.25
+          ]
+        },
+        {
+          "time": 4.14,
+          "pos": [
+            0.75,
+            0.02,
+            -0.9
+          ],
+          "rot": [
+            0,
+            0,
+            0
+          ],
+          "scale": [
+            1.25,
+            1,
+            1.25
+          ]
+        },
+        {
+          "time": 5.2,
+          "pos": [
+            0.75,
+            0.02,
+            -0.9
+          ],
+          "rot": [
+            0,
+            0,
+            0
+          ],
+          "scale": [
+            1.4,
+            1,
+            1.4
+          ]
+        },
+        {
+          "time": 6.6,
+          "pos": [
+            0.75,
+            0.02,
+            -0.9
+          ],
+          "rot": [
+            0,
+            0,
+            0
+          ],
+          "scale": [
+            1.4,
+            1,
+            1.4
+          ]
+        },
+        {
+          "time": 8.54,
+          "pos": [
+            0.75,
+            0.02,
+            -0.9
+          ],
+          "rot": [
+            0,
+            0,
+            0
+          ],
+          "scale": [
+            1.38,
+            1,
+            1.38
+          ]
+        },
+        {
+          "time": 9.3,
+          "pos": [
+            0.75,
+            0.02,
+            -0.9
+          ],
+          "rot": [
+            0,
+            0,
+            0
+          ],
+          "scale": [
+            1.3,
+            1,
+            1.3
+          ]
+        }
+      ]
+    }
+  ],
+  "characters": [
+    {
+      "config": {
+        "gender": "laki",
+        "age": "dewasa",
+        "bodyType": "kurus",
+        "skinColor": "#e0ac69",
+        "hairColor": "#27272a",
+        "hairStyle": "neat",
+        "expression": "suspicious",
+        "shirtStyle": "jacket",
+        "shirtColor": "#1c1917",
+        "pantsColor": "#0f172a",
+        "shoeColor": "#111827",
+        "hasGlasses": false,
+        "hasCane": false,
+        "customHairOverride": true
+      },
+      "vibe": "normal",
+      "keyframes": [
+        {
+          "time": 0,
+          "pos": [
+            0.6,
+            0,
+            -0.05
+          ],
+          "rot": [
+            0,
+            3.142,
+            0
+          ],
+          "scale": [
+            1,
+            1,
+            1
+          ]
+        },
+        {
+          "time": 9.3,
+          "pos": [
+            0.6,
+            0,
+            -0.05
+          ],
+          "rot": [
+            0,
+            -2.423,
+            0
+          ],
+          "scale": [
+            1,
+            1,
+            1
+          ]
+        },
+        {
+          "time": 10.84,
+          "pos": [
+            -1.28,
+            0,
+            -2.92
+          ],
+          "rot": [
+            0,
+            -2.423,
+            0
+          ],
+          "scale": [
+            1,
+            1,
+            1
+          ]
+        },
+        {
+          "time": 16.5,
+          "pos": [
+            -1.28,
+            0,
+            -2.92
+          ],
+          "rot": [
+            0,
+            -2.423,
+            0
+          ],
+          "scale": [
+            1,
+            1,
+            1
+          ]
+        }
+      ],
+      "tracks": [
+        {
+          "time": 0,
+          "animation": "idle",
+          "expression": "suspicious"
+        },
+        {
+          "time": 2.5,
+          "animation": "idle",
+          "expression": "scared"
+        },
+        {
+          "time": 9.3,
+          "animation": "walk",
+          "expression": "suspicious"
+        },
+        {
+          "time": 10.84,
+          "animation": "idle",
+          "expression": "suspicious"
+        },
+        {
+          "time": 11.62,
+          "animation": "hold_hand_l",
+          "expression": "suspicious"
+        },
+        {
+          "time": 14.2,
+          "animation": "idle",
+          "expression": "scared"
+        }
+      ]
+    }
+  ],
+  "shots": [
+    "ep03v1-s02-medium",
+    "ep03v1-s02-tanda",
+    "ep03v1-s02-tiang",
+    "ep03v1-s02-reaksi"
+  ]
+}

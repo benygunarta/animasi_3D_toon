@@ -5,7 +5,7 @@
   "renderer": { "toneMapping": "aces", "exposure": 1.05, "outlineThickness": 0.032 },
   "characters": [
     {
-      "config": { "name": "Kyai Gemblung", "gender": "laki", "age": "tua", "bodyType": "kurus", "skinColor": "#e8c39e", "hairColor": "#e2e8f0", "hairStyle": "auto", "expression": "creepy", "shirtColor": "#14532d", "pantsColor": "#1c1917", "shoeColor": "#111827", "hasGlasses": false, "hasCane": false },
+      "config": { "name": "Mbah Gemblung", "gender": "laki", "age": "tua", "bodyType": "kurus", "skinColor": "#e8c39e", "hairColor": "#e2e8f0", "hairStyle": "auto", "expression": "creepy", "shirtColor": "#14532d", "pantsColor": "#1c1917", "shoeColor": "#111827", "hasGlasses": false, "hasCane": false },
       "keyframes": [{ "time": 0, "pos": [1.5, 0, 1.35], "rot": [0, -1.2, 0], "scale": [1, 1, 1] }],
       "tracks": [
         { "time": 0, "animation": "idle", "expression": "creepy" },

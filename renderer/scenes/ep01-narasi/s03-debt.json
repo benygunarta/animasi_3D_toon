@@ -1,0 +1,150 @@
+{
+  "version": "1.0-ext",
+  "width": 1080,
+  "height": 1920,
+  "fps": 30,
+  "duration": 17.7,
+  "location": "rumah-senja",
+  "renderer": {
+    "toneMapping": "aces",
+    "exposure": 0.95,
+    "outlineThickness": 0.032
+  },
+  "objects": [
+    {
+      "assetId": "meja_hutang",
+      "color": "#6b4632",
+      "accentColor": "#e8dcc0",
+      "keyframes": [
+        {
+          "time": 0,
+          "pos": [
+            -0.1,
+            0.2,
+            -2.7
+          ],
+          "rot": [
+            0,
+            -0.32,
+            0
+          ],
+          "scale": [
+            1,
+            1,
+            1
+          ]
+        }
+      ]
+    }
+  ],
+  "characters": [
+    {
+      "config": {
+        "gender": "perempuan",
+        "age": "dewasa",
+        "bodyType": "normal",
+        "skinColor": "#f1c27d",
+        "hairColor": "#1e1b18",
+        "hairStyle": "long",
+        "expression": "sad",
+        "shirtStyle": "shirt",
+        "shirtColor": "#0f766e",
+        "pantsColor": "#134e4a",
+        "shoeColor": "#1e293b",
+        "hasEyelashes": true,
+        "hasGlasses": false,
+        "hasCane": false,
+        "customHairOverride": true
+      },
+      "vibe": "normal",
+      "keyframes": [
+        {
+          "time": 0,
+          "pos": [
+            -1.15,
+            0.2,
+            -3.05
+          ],
+          "rot": [
+            0,
+            0.812,
+            0
+          ],
+          "scale": [
+            1,
+            1,
+            1
+          ]
+        }
+      ],
+      "tracks": [
+        {
+          "time": 0,
+          "animation": "idle",
+          "expression": "sad"
+        }
+      ]
+    },
+    {
+      "config": {
+        "gender": "laki",
+        "age": "dewasa",
+        "bodyType": "kurus",
+        "skinColor": "#e0ac69",
+        "hairColor": "#27272a",
+        "hairStyle": "neat",
+        "expression": "suspicious",
+        "shirtStyle": "jacket",
+        "shirtColor": "#1c1917",
+        "pantsColor": "#0f172a",
+        "shoeColor": "#111827",
+        "hasGlasses": false,
+        "hasCane": false,
+        "customHairOverride": true
+      },
+      "vibe": "normal",
+      "keyframes": [
+        {
+          "time": 0,
+          "pos": [
+            0.95,
+            0.2,
+            -2.35
+          ],
+          "rot": [
+            0,
+            -1.23,
+            0
+          ],
+          "scale": [
+            1,
+            1,
+            1
+          ]
+        }
+      ],
+      "tracks": [
+        {
+          "time": 0,
+          "animation": "idle",
+          "expression": "suspicious"
+        },
+        {
+          "time": 6.5,
+          "animation": "idle",
+          "expression": "sad"
+        },
+        {
+          "time": 12,
+          "animation": "idle",
+          "expression": "suspicious"
+        }
+      ]
+    }
+  ],
+  "shots": [
+    "ep01v3-s03-wide",
+    "ep01v3-s03-ibu",
+    "ep01v3-s03-reaksi"
+  ]
+}

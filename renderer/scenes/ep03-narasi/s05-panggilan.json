@@ -1,0 +1,135 @@
+{
+  "version": "1.0-ext",
+  "width": 1080,
+  "height": 1920,
+  "fps": 30,
+  "duration": 7.1,
+  "location": "ladang-sumur",
+  "renderer": {
+    "toneMapping": "aces",
+    "exposure": 0.95,
+    "outlineThickness": 0.032
+  },
+  "objects": [],
+  "characters": [
+    {
+      "config": {
+        "gender": "laki",
+        "age": "dewasa",
+        "bodyType": "kurus",
+        "skinColor": "#e0ac69",
+        "hairColor": "#27272a",
+        "hairStyle": "neat",
+        "expression": "surprised",
+        "shirtStyle": "jacket",
+        "shirtColor": "#1c1917",
+        "pantsColor": "#0f172a",
+        "shoeColor": "#111827",
+        "hasGlasses": false,
+        "hasCane": false,
+        "customHairOverride": true
+      },
+      "vibe": "normal",
+      "keyframes": [
+        {
+          "time": 0,
+          "pos": [
+            1.35,
+            0,
+            -1.35
+          ],
+          "rot": [
+            0,
+            0.669,
+            0
+          ],
+          "scale": [
+            1,
+            1,
+            1
+          ]
+        },
+        {
+          "time": 1.1,
+          "pos": [
+            1.35,
+            0,
+            -1.35
+          ],
+          "rot": [
+            0,
+            -1.505,
+            0
+          ],
+          "scale": [
+            1,
+            1,
+            1
+          ]
+        },
+        {
+          "time": 2.06,
+          "pos": [
+            1.35,
+            0,
+            -1.35
+          ],
+          "rot": [
+            0,
+            -2.559,
+            0
+          ],
+          "scale": [
+            1,
+            1,
+            1
+          ]
+        },
+        {
+          "time": 7.1,
+          "pos": [
+            1.35,
+            0,
+            -1.35
+          ],
+          "rot": [
+            0,
+            -2.559,
+            0
+          ],
+          "scale": [
+            1,
+            1,
+            1
+          ]
+        }
+      ],
+      "tracks": [
+        {
+          "time": 0,
+          "animation": "idle",
+          "expression": "surprised"
+        },
+        {
+          "time": 0.3,
+          "animation": "talk",
+          "expression": "suspicious"
+        },
+        {
+          "time": 2.06,
+          "animation": "idle",
+          "expression": "suspicious"
+        },
+        {
+          "time": 2.54,
+          "animation": "idle",
+          "expression": "scared"
+        }
+      ]
+    }
+  ],
+  "shots": [
+    "ep03v1-s05-panggil",
+    "ep03v1-s05-wide"
+  ]
+}

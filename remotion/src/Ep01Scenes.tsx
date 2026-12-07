@@ -23,6 +23,6 @@ export const Ep01Scenes: React.FC = () => (
         <BenyScene scene={scene} />
       </Sequence>
     ))}
-    <Audio src={staticFile('ep01-mix.wav')} />
+    <Audio src={staticFile('ep01-dubbing-mix.wav')} />
   </AbsoluteFill>
 );

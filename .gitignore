@@ -3,3 +3,4 @@ renderer/frames/
 renderer/output/
 remotion/out/
 *.log
+*-backup.wav

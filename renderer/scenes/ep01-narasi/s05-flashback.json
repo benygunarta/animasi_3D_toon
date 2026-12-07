@@ -1,0 +1,165 @@
+{
+  "version": "1.0-ext",
+  "width": 1080,
+  "height": 1920,
+  "fps": 30,
+  "duration": 6,
+  "location": {
+    "ref": "rumah-senja",
+    "background": {
+      "preset": "#17100b",
+      "fogDensity": 0.003
+    },
+    "lighting": {
+      "preset": "golden_hour",
+      "exposure": 1.05
+    },
+    "atmosphere": {
+      "sun": false,
+      "motes": 0,
+      "groundMist": false,
+      "seed": 4
+    }
+  },
+  "renderer": {
+    "toneMapping": "aces",
+    "exposure": 0.95,
+    "outlineThickness": 0.032
+  },
+  "objects": [
+    {
+      "assetId": "sudut_goresan",
+      "color": "#9a8a72",
+      "accentColor": "#17110c",
+      "keyframes": [
+        {
+          "time": 0,
+          "pos": [
+            -2,
+            0.2,
+            -4.7
+          ],
+          "rot": [
+            0,
+            0.12,
+            0
+          ],
+          "scale": [
+            1,
+            1,
+            1
+          ]
+        }
+      ]
+    }
+  ],
+  "characters": [
+    {
+      "config": {
+        "gender": "perempuan",
+        "age": "tua",
+        "bodyType": "kurus",
+        "skinColor": "#f1c27d",
+        "hairColor": "#e2e8f0",
+        "hairStyle": "bun",
+        "expression": "happy",
+        "shirtStyle": "dress",
+        "shirtColor": "#7c2d12",
+        "pantsColor": "#5b3413",
+        "shoeColor": "#292524",
+        "hasEyelashes": true,
+        "hasGlasses": true,
+        "hasCane": false,
+        "customHairOverride": false
+      },
+      "vibe": "normal",
+      "keyframes": [
+        {
+          "time": 0,
+          "pos": [
+            -0.45,
+            0.2,
+            -3.15
+          ],
+          "rot": [
+            0,
+            0.5,
+            0
+          ],
+          "scale": [
+            1,
+            1,
+            1
+          ]
+        }
+      ],
+      "tracks": [
+        {
+          "time": 0,
+          "animation": "hold_hand_l",
+          "expression": "happy"
+        },
+        {
+          "time": 4.2,
+          "animation": "hold_hand_l",
+          "expression": "sad"
+        }
+      ]
+    },
+    {
+      "config": {
+        "gender": "laki",
+        "age": "anak",
+        "bodyType": "kurus",
+        "skinColor": "#e0ac69",
+        "hairColor": "#27272a",
+        "hairStyle": "neat",
+        "expression": "happy",
+        "shirtStyle": "jacket",
+        "shirtColor": "#1c1917",
+        "pantsColor": "#0f172a",
+        "shoeColor": "#111827",
+        "hasGlasses": false,
+        "hasCane": false,
+        "customHairOverride": false
+      },
+      "vibe": "normal",
+      "keyframes": [
+        {
+          "time": 0,
+          "pos": [
+            0.23,
+            0.2,
+            -3.15
+          ],
+          "rot": [
+            0,
+            0.5,
+            0
+          ],
+          "scale": [
+            1,
+            1,
+            1
+          ]
+        }
+      ],
+      "tracks": [
+        {
+          "time": 0,
+          "animation": "hold_hand_r",
+          "expression": "happy"
+        },
+        {
+          "time": 4.8,
+          "animation": "hold_hand_r",
+          "expression": "surprised"
+        }
+      ]
+    }
+  ],
+  "shots": [
+    "ep01v3-s05-match",
+    "ep01v3-s05-hand"
+  ]
+}

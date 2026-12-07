@@ -99,22 +99,30 @@ const WARGA = (i) => ({
 const scene = (location, objects, characters, shots, extra = {}) => ({
   version: '1.0-ext', width: W, height: H, fps: FPS, duration: DUR,
   location,
-  renderer: { toneMapping: 'aces', exposure: 0.9, outlineThickness: 0.032 },
+  renderer: { toneMapping: 'aces', exposure: 0.95, outlineThickness: 0.032 },
   objects, characters, shots,
   ...extra,
 });
 
 // ---------- S01 kedatangan (kuburan: jalan berkabut di antara beringin) ----------
-const Y1A = [2.4, 0.2, 4.2], Y1B = [0.9, 0.2, 0.9];
-const s01 = scene('kuburan', [],
+// Perbaiki framing 9:16 (sinematografi §1-2, CUT_FULL_WALK): jalan MENYAMPING
+// (sumbu X) dilihat dari samping-depan, bukan mendekati kamera. Jarak kamera
+// ±7m agar lebar frame (±1,65m di subjek) menampung seluruh lintasan.
+// Motor terparkir memakai aset katalog `motor` (dirender dari factory yang sama).
+const Y1A = [-1.1, 0.2, 0.8], Y1B = [1.15, 0.2, -0.6];
+const s01 = scene('kuburan',
+  [{ assetId: 'motor', source: 'studio', color: '#7f1d1d', accentColor: '#111827',
+     keyframes: [{ time: 0, pos: [0.35, 0, -3.1], rot: [0, 0.45, 0], scale: [0.85, 0.85, 0.85] }] }],
   [ch('dito', YUDA('suspicious'), 'normal',
-    [KF(0, Y1A, dirTo(Y1A, Y1B)), KF(15, Y1B, -1.9)],
+    [KF(0, Y1A, dirTo(Y1A, Y1B)), KF(9, Y1B, -0.7), KF(15, Y1B, -0.55)],
     [TR(0, 'walk', 'suspicious'), TR(9, 'idle', 'scared')])],
-  [shot('ep01-s01-wide', 0, 7, [1.8, 2.6, 10], [1.2, 2.3, 8.4], [0.8, 1.3, -2]),
-   shot('ep01-s01-medium', 7, 15, [1.4, 2.0, 4.8], [1.2, 1.9, 4.1], [1.4, 1.35, 1.1])]);
+  [shot('ep01-s01-wide', 0, 7, [-0.35, 2.05, 8.0], [-0.1, 1.95, 7.4], [0.0, 1.5, 0.1]),
+   shot('ep01-s01-medium', 7, 15, [0.85, 1.9, 5.9], [1.0, 1.85, 5.4], [1.1, 1.55, -0.5])]);
 
-// ---------- S02 rumah tua: Ibu <-> Yuda berdialog, Bayu duduk di samping ----------
-const IBU2 = [-1.5, 0.2, -2.8], YUDA2 = [1.3, 0.2, -0.6], BAYU2 = [-2.6, 0.2, -3.2];
+// ---------- S02 rumah tua: Ibu <-> Yuda berdialog, Bayu duduk di belakang ----------
+// Rentang-x dirapatkan (Ibu..Yuda 2,3m) + berjenjang kedalaman diagonal
+// (sinematografi §2): Bayu duduk di tengah-belakang sebagai titik ketiga segitiga.
+const IBU2 = [-1.25, 0.2, -2.9], YUDA2 = [1.05, 0.2, -1.5], BAYU2 = [0.1, 0.0, -3.55];
 const s02 = scene('rumah-senja', [],
   [ch('maya', IBU('sad'), 'normal',
       [KF(0, IBU2, faceTo(IBU2, YUDA2))],
@@ -125,11 +133,11 @@ const s02 = scene('rumah-senja', [],
    ch('rudi', BAYU('suspicious'), 'normal',
       [KF(0, BAYU2, faceTo(BAYU2, IBU2))],
       [TR(0, 'sit', 'sad'), TR(9.5, 'talk', 'suspicious'), TR(13.5, 'idle', 'suspicious')])],
-  [shot('ep01-s02-wide', 0, 7, [0.6, 2.4, 9.6], [0.3, 2.25, 8.6], [-0.4, 1.3, -1.9]),
-   shot('ep01-s02-medium', 7, 15, [0.5, 1.8, 6.3], [0.3, 1.75, 5.6], [-0.1, 1.3, -1.7])]);
+  [shot('ep01-s02-wide', 0, 7, [0.35, 2.15, 7.6], [0.15, 2.05, 6.9], [-0.1, 1.55, -2.4]),
+   shot('ep01-s02-medium', 7, 15, [-0.55, 1.95, 6.6], [-0.4, 1.9, 6.1], [0.1, 1.6, -2.0])]);
 
 // ---------- S03 catatan hutang: Ibu <-> Yuda, berjenjang kedalaman ----------
-const IBU3 = [-1.5, 0.2, -2.6], YUDA3 = [1.3, 0.2, 0.4];
+const IBU3 = [-1.15, 0.2, -2.7], YUDA3 = [1.0, 0.2, -1.4];
 const s03 = scene('rumah-senja', [],
   [ch('maya', IBU('sad'), 'normal',
       [KF(0, IBU3, faceTo(IBU3, YUDA3))],
@@ -137,11 +145,11 @@ const s03 = scene('rumah-senja', [],
    ch('dito', YUDA('suspicious'), 'normal',
       [KF(0, YUDA3, faceTo(YUDA3, IBU3))],
       [TR(0, 'idle', 'suspicious'), TR(3, 'talk', 'sad'), TR(7, 'idle', 'sad')])],
-  [shot('ep01-s03-wide', 0, 7, [0.35, 2.0, 7.2], [0.1, 1.9, 6.4], [-0.1, 1.25, -1.1]),
-   shot('ep01-s03-medium', 7, 15, [0.5, 1.8, 6.6], [0.3, 1.75, 5.9], [-0.1, 1.3, -1.1])]);
+  [shot('ep01-s03-wide', 0, 7, [0.5, 2.1, 7.8], [0.3, 2.0, 7.1], [-0.05, 1.55, -2.1]),
+   shot('ep01-s03-medium', 7, 15, [1.5, 1.95, 6.2], [1.35, 1.9, 5.8], [0.35, 1.6, -1.9])]);
 
 // ---------- S04 memori Nenek: Yuda menghadap sosok nenek ----------
-const NENEK4 = [-1.4, 0.3, -2.6], YUDA4 = [1.4, 0.2, 1.2];
+const NENEK4 = [-1.35, 0.3, -2.7], YUDA4 = [1.15, 0.2, -1.1];
 const s04 = scene('kuburan', [],
   [ch('wati', NENEK, 'horror',
       [KF(0, NENEK4, faceTo(NENEK4, YUDA4))],
@@ -149,11 +157,12 @@ const s04 = scene('kuburan', [],
    ch('dito', YUDA('sad'), 'normal',
       [KF(0, YUDA4, faceTo(YUDA4, NENEK4))],
       [TR(0, 'idle', 'sad'), TR(10, 'kneel', 'sad')])],
-  [shot('ep01-s04-wide', 0, 7, [1.4, 2.4, 9], [0.8, 2.2, 7.6], [0, 1.3, -3]),
-   shot('ep01-s04-ghost', 7, 15, [-0.9, 2.1, 4.5], [-0.7, 2.0, 3.9], [-1.3, 1.55, -2.6])]);
+  [shot('ep01-s04-wide', 0, 7, [0.3, 2.15, 7.4], [0.15, 2.05, 6.8], [-0.1, 1.55, -2.0]),
+   shot('ep01-s04-ghost', 7, 15, [-0.75, 1.95, 3.4], [-0.65, 1.9, 3.0], [-1.3, 1.6, -2.6])]);
 
 // ---------- S05 legenda di gang: tiga warga bergantian bicara, saling menghadap ----------
-const WG = [[-2, 0.2, -2.6], [-0.3, 0.2, -3.0], [1.4, 0.2, -3.4]];
+// Rentang dirapatkan ke 2,35m + stagger kedalaman agar muat di lebar 9:16.
+const WG = [[-1.25, 0.2, -2.7], [-0.1, 0.2, -3.3], [1.1, 0.2, -2.5]];
 const s05 = scene('kuburan', [],
   WG.map((p, i) => {
     const partner = i === 1 ? WG[0] : WG[1];
@@ -162,11 +171,11 @@ const s05 = scene('kuburan', [],
       [KF(0, p, faceTo(p, partner))],
       [TR(0, 'idle', 'suspicious'), TR(talkAt, 'talk', 'suspicious'), TR(talkAt + 3.5, 'idle', 'suspicious')]);
   }),
-  [shot('ep01-s05-wide', 0, 7, [0.4, 2.5, 9.4], [0, 2.3, 8], [-0.3, 1.3, -3]),
-   shot('ep01-s05-medium', 7, 15, [0.6, 2.1, 5.2], [0.3, 2.0, 4.6], [-0.3, 1.4, -3])]);
+  [shot('ep01-s05-wide', 0, 7, [0.25, 2.2, 7.6], [0.05, 2.1, 6.9], [-0.1, 1.55, -2.9]),
+   shot('ep01-s05-medium', 7, 15, [0.35, 2.0, 5.4], [0.2, 1.95, 5.0], [-0.05, 1.6, -2.9])]);
 
 // ---------- S06 janji cepat: Bayu <-> Yuda berhadapan ----------
-const BAYU6 = [-1.2, 0.2, -1.0], YUDA6 = [1.5, 0.2, -2.4];
+const BAYU6 = [-1.05, 0.2, -1.3], YUDA6 = [1.1, 0.2, -2.3];
 const s06 = scene('rumah-senja', [],
   [ch('rudi', BAYU('scared'), 'normal',
       [KF(0, BAYU6, faceTo(BAYU6, YUDA6))],
@@ -174,23 +183,25 @@ const s06 = scene('rumah-senja', [],
    ch('dito', YUDA('angry'), 'normal',
       [KF(0, YUDA6, faceTo(YUDA6, BAYU6))],
       [TR(0, 'idle', 'angry'), TR(8.5, 'talk', 'angry')])],
-  [shot('ep01-s06-wide', 0, 7, [0.35, 1.95, 6.8], [0.1, 1.9, 6.0], [0.15, 1.35, -1.65]),
-   shot('ep01-s06-medium', 7, 15, [0.4, 1.85, 6.7], [0.2, 1.8, 6.1], [-0.05, 1.35, -1.65])]);
+  [shot('ep01-s06-wide', 0, 7, [0.25, 2.1, 7.4], [0.05, 2.0, 6.8], [0.0, 1.55, -1.8]),
+   shot('ep01-s06-medium', 7, 15, [-0.35, 1.95, 6.4], [-0.2, 1.9, 6.0], [0.1, 1.6, -1.8])]);
 
 // ---------- S07 malam mendekat: Yuda berjalan ke arah kuntilanak ----------
-const Y7A = [2.8, 0.2, 4.6], Y7B = [1.1, 0.2, 1.2], K7 = [-0.9, 0.3, -2.8];
+// Lintasan menyamping (sumbu X) seperti S01 — profil berjalan terbaca penuh
+// (CUT_FULL_WALK), berhenti menghadap kuntilanak di kiri-belakang.
+const Y7A = [1.5, 0.2, -0.2], Y7B = [-0.7, 0.2, -0.8], K7 = [-2.1, 0.3, -3.4];
 const s07 = scene('kuburan', [],
   [ch('dito', YUDA('scared'), 'normal',
-      [KF(0, Y7A, dirTo(Y7A, Y7B)), KF(15, Y7B, faceTo(Y7B, K7))],
+      [KF(0, Y7A, dirTo(Y7A, Y7B)), KF(11, Y7B, faceTo(Y7B, K7)), KF(15, Y7B, faceTo(Y7B, K7))],
       [TR(0, 'walk', 'scared'), TR(11, 'idle', 'scared')]),
    ch('maya', KUNTILANAK, 'horror',
       [KF(0, K7, faceTo(K7, Y7B))],
       [TR(0, 'haunt', 'creepy')])],
-  [shot('ep01-s07-wide', 0, 7, [1.6, 2.5, 10], [1, 2.3, 8.4], [0.6, 1.3, -2]),
-   shot('ep01-s07-medium', 7, 15, [1.6, 2.0, 5.2], [1.2, 1.9, 4.4], [0.1, 1.4, -0.8])]);
+  [shot('ep01-s07-wide', 0, 7, [0.25, 2.05, 7.2], [0.05, 1.95, 6.6], [-0.2, 1.5, -1.2]),
+   shot('ep01-s07-medium', 7, 15, [-2.6, 2.0, 6.0], [-2.45, 1.95, 5.6], [-1.4, 1.6, -2.1])]);
 
 // ---------- S08 jejak pertama: Yuda menghadap kuntilanak & pocong ----------
-const Y8 = [1.3, 0.2, 1.0], K8 = [-1.6, 0.3, -3.0], P8 = [2.6, 0.2, -3.6];
+const Y8 = [1.0, 0.2, -0.9], K8 = [-1.35, 0.3, -2.7], P8 = [0.85, 0.2, -4.3];
 const s08 = scene('kuburan', [],
   [ch('dito', YUDA('scared'), 'normal',
       [KF(0, Y8, faceTo(Y8, K8))],
@@ -201,8 +212,8 @@ const s08 = scene('kuburan', [],
    ch('rudi', POCONG, 'horror',
       [KF(0, P8, faceTo(P8, Y8))],
       [TR(0, 'pocong_hop', 'creepy')])],
-  [shot('ep01-s08-wide', 0, 7, [1.4, 2.4, 9.2], [0.9, 2.2, 7.8], [0, 1.3, -2]),
-   shot('ep01-s08-medium', 7, 15, [1.5, 2.0, 5.4], [1.1, 1.9, 4.6], [0.9, 1.4, 0.8])]);
+  [shot('ep01-s08-wide', 0, 7, [0.25, 2.15, 7.4], [0.1, 2.05, 6.8], [0.1, 1.55, -1.9]),
+   shot('ep01-s08-medium', 7, 15, [-1.7, 2.0, 7.0], [-1.55, 1.95, 6.5], [0.05, 1.55, -2.0])]);
 
 const scenes = [s01, s02, s03, s04, s05, s06, s07, s08];
 const names = ['s01-arrival', 's02-family', 's03-debt', 's04-grandma', 's05-legend', 's06-temptation', 's07-night', 's08-footprint'];
