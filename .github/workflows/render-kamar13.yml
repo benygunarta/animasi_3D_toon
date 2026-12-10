@@ -79,7 +79,14 @@ jobs:
       - name: Install deps + Chrome
         run: |
           npm install --no-audit --no-fund
-          which ffmpeg || (sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg)
+          if ! which ffmpeg >/dev/null 2>&1; then (sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg) || true; fi
+          if ! which ffmpeg >/dev/null 2>&1; then
+            mkdir -p "$HOME/ffmpeg-bin"
+            curl -fsSL https://johnvansickle.com/ffmpeg/releases/ffmpeg-release-amd64-static.tar.xz | tar -xJ -C "$HOME/ffmpeg-bin" --strip-components=1
+            echo "$HOME/ffmpeg-bin" >> "$GITHUB_PATH"
+            export PATH="$HOME/ffmpeg-bin:$PATH"
+          fi
+          which ffmpeg
           npx -y puppeteer browsers install chrome
           CHROME=$(find ~/.cache/puppeteer/chrome -name chrome -type f | head -1)
           echo "BROWSER_PATH=$CHROME" >> "$GITHUB_ENV"
@@ -117,7 +124,14 @@ jobs:
       - name: Install deps (subtitle burn)
         run: |
           npm install --no-audit --no-fund
-          which ffmpeg || (sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg)
+          if ! which ffmpeg >/dev/null 2>&1; then (sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg) || true; fi
+          if ! which ffmpeg >/dev/null 2>&1; then
+            mkdir -p "$HOME/ffmpeg-bin"
+            curl -fsSL https://johnvansickle.com/ffmpeg/releases/ffmpeg-release-amd64-static.tar.xz | tar -xJ -C "$HOME/ffmpeg-bin" --strip-components=1
+            echo "$HOME/ffmpeg-bin" >> "$GITHUB_PATH"
+            export PATH="$HOME/ffmpeg-bin:$PATH"
+          fi
+          which ffmpeg
       - uses: actions/download-artifact@v4
         with:
           path: parts
