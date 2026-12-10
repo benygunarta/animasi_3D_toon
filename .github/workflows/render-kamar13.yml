@@ -106,7 +106,9 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 60
     env:
-      EP: ${{ needs.daftar-scene.outputs.ep }}
+      # needs hanya berisi direct dependency (render-scene), jadi EP diambil
+      # seperti job daftar-scene: dari input dispatch, default ep04 saat push.
+      EP: ${{ inputs.ep || 'ep04' }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
