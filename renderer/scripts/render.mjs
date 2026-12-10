@@ -28,12 +28,17 @@ const sceneArg = opt('--scene', 'scenes/sample.json');
 const sceneAbs = resolve(rendererRoot, sceneArg);
 if (!existsSync(sceneAbs)) throw new Error('Scene tidak ditemukan: ' + sceneAbs);
 const sceneJson = JSON.parse(readFileSync(sceneAbs, 'utf8'));
+const sceneBase = sceneAbs.replace(/\.[^.]+$/, '').split(sep).pop();
 const width = sceneJson.width || 1080;
 const height = sceneJson.height || 1920;
 const fps = sceneJson.fps || 30;
 const duration = sceneJson.duration || 8;
 const totalFrames = Math.round(duration * fps);
 const sceneUrlPath = '/' + relative(rendererRoot, sceneAbs).split(sep).join('/');
+// Scene footage CCTV (S04b Kamar 13 EP02) -> sertakan overlay HUD CCTV final
+// (REC + titik merah berkedip, label kamera, timestamp, scanlines/vignette/
+// glitch/roll-bar) seperti di preview-ep02.html (syncCctv, scene index 4).
+const isCctvScene = sceneBase.includes('cctv');
 
 // server statis folder renderer/
 const MIME = { '.html': 'text/html', '.js': 'text/javascript', '.mjs': 'text/javascript', '.json': 'application/json', '.png': 'image/png', '.css': 'text/css' };
@@ -90,12 +95,77 @@ try {
   const fogArg = opt('--fog', null);
   if (fogArg !== null) query.set('fog', fogArg);
   if (hasFlag('--mist')) query.set('mist', '1');
+  const gradeArg = opt('--grade', null);
+  if (gradeArg) query.set('grade', gradeArg);
+  const dofArg = opt('--dof', null);
+  if (dofArg) query.set('dof', dofArg);
   const sceneQuery = query.toString();
   await page.goto(`http://127.0.0.1:${port}/index.html?${sceneQuery}`, { waitUntil: 'load', timeout: 60000 });
   await page.waitForFunction(() => window.__ready === true || window.__error, { timeout: 60000 });
   const pageError = await page.evaluate(() => window.__error || null);
   if (pageError) throw new Error('Halaman renderer gagal: ' + pageError);
   console.log(`Scene siap: ${width}x${height} @ ${fps}fps, durasi ${duration}s (${totalFrames} frame)`);
+
+  // ---------- overlay HUD CCTV (hanya scene footage CCTV) ----------
+  const setCctvHud = async (t) => {
+    if (!isCctvScene) return;
+    await page.evaluate((tt) => {
+      const hud = document.getElementById('cctvHud');
+      const ts = document.getElementById('cctvTs');
+      const dot = document.getElementById('cctvDot');
+      if (!hud) return;
+      if (hud.style.display === 'none') hud.style.display = 'block';
+      const base = 2 * 3600 + 13 * 60 + tt; // timestamp rekaman mulai 02:13:00:00
+      const p2 = (n) => String(Math.floor(n)).padStart(2, '0');
+      const HH = p2(Math.floor(base / 3600) % 24);
+      const MM = p2(Math.floor(base / 60) % 60);
+      const SS = p2(Math.floor(base) % 60);
+      const FF = p2(Math.floor((base % 1) * 30));
+      ts.textContent = `${HH}:${MM}:${SS}:${FF}`;
+      if (dot) dot.style.animation = 'cctvBlink 1.2s steps(2, jump-none) infinite';
+    }, t);
+  };
+  if (isCctvScene) {
+    await page.evaluate(() => {
+      const cctvStyleEl = document.createElement('style');
+      cctvStyleEl.textContent = [
+        '#cctvHud { position: fixed; inset: 0; z-index: 9999; pointer-events: none; display: none; overflow: hidden; }',
+        '#cctvScan { position: absolute; inset: 0; background: repeating-linear-gradient(0deg, rgba(0,0,0,.20) 0 1px, transparent 1px 3px); opacity: .55; animation: cctvFlicker 3.7s steps(1) infinite; }',
+        '#cctvVig { position: absolute; inset: 0; background: radial-gradient(ellipse at center, transparent 52%, rgba(0,0,0,.55) 100%); }',
+        '#cctvGlitch { position: absolute; left: 0; right: 0; height: 4%; top: 32%; background: rgba(255,255,255,.07); border-top: 1px solid rgba(255,255,255,.15); opacity: 0; animation: cctvTear 5.3s steps(1) infinite; }',
+        '#cctvRoll { position: absolute; left: 0; right: 0; height: 9%; top: -12%; background: linear-gradient(180deg, transparent, rgba(0,0,0,.28), transparent); animation: cctvRoll 7.1s linear infinite; }',
+        '@keyframes cctvFlicker { 0% { opacity: 1; } 100% { opacity: .55; } }',
+        '@keyframes cctvTear { 0% { opacity: 0; } 8% { opacity: .9; } 16% { opacity: 0; } }',
+        '@keyframes cctvRoll { 0% { top: -12%; } 100% { top: 105%; } }',
+        '@keyframes cctvBlink { 0%, 49% { opacity: 1; } 50%, 100% { opacity: .15; } }',
+        '#cctvRec { position: absolute; top: 4%; left: 5%; font-size: 24px; font-weight: 700; color: #fff; font-family: ui-monospace, Consolas, monospace; }',
+        '#cctvRec .dot { color: #ef4444; animation: cctvBlink 1.2s steps(2, jump-none) infinite; }',
+        '#cctvCam { position: absolute; top: 4%; right: 5%; font-size: 19px; opacity: .9; text-align: right; color: #fff; font-family: ui-monospace, Consolas, monospace; }',
+        '#cctvTs { position: absolute; top: calc(4% + 1.9em); right: 5%; font-size: 19px; opacity: .85; text-align: right; color: #fff; font-family: ui-monospace, Consolas, monospace; font-variant-numeric: tabular-nums; }',
+      ].join('\n');
+      const st = cctvStyleEl;
+      st.textContent = [
+        '#cctvHud { position: fixed; inset: 0; z-index: 9999; pointer-events: none; display: none; overflow: hidden; }',
+        '#cctvScan { position: absolute; inset: 0; background: repeating-linear-gradient(0deg, rgba(0,0,0,.20) 0 1px, transparent 1px 3px); opacity: .55; animation: cctvFlicker 3.7s steps(1) infinite; }',
+        '#cctvVig { position: absolute; inset: 0; background: radial-gradient(ellipse at center, transparent 52%, rgba(0,0,0,.55) 100%); }',
+        '#cctvGlitch { position: absolute; left: 0; right: 0; height: 4%; top: 32%; background: rgba(255,255,255,.07); border-top: 1px solid rgba(255,255,255,.15); opacity: 0; animation: cctvTear 5.3s steps(1) infinite; }',
+        '#cctvRoll { position: absolute; left: 0; right: 0; height: 9%; top: -12%; background: linear-gradient(180deg, transparent, rgba(0,0,0,.28), transparent); animation: cctvRoll 7.1s linear infinite; }',
+        '@keyframes cctvFlicker { 0% { opacity: 1; } 100% { opacity: .55; } }',
+        '@keyframes cctvTear { 0% { opacity: 0; } 8% { opacity: .9; } 16% { opacity: 0; } }',
+        '@keyframes cctvRoll { 0% { top: -12%; } 100% { top: 105%; } }',
+        '#cctvRec { position: absolute; top: 4%; left: 5%; font-size: 24px; font-weight: 700; color: #fff; font-family: ui-monospace, Consolas, monospace; }',
+        '#cctvRec .dot { color: #ef4444; animation: cctvBlink 1.2s steps(2, jump-none) infinite; }',
+        '#cctvCam { position: absolute; top: 4%; right: 5%; font-size: 19px; opacity: .9; text-align: right; color: #fff; font-family: ui-monospace, Consolas, monospace; }',
+        '#cctvTs { position: absolute; top: calc(4% + 1.9em); right: 5%; font-size: 19px; opacity: .85; text-align: right; color: #fff; font-family: ui-monospace, Consolas, monospace; font-variant-numeric: tabular-nums; }',
+      ].join('\n');
+      document.head.appendChild(st);
+      const hud = document.createElement('div');
+      hud.id = 'cctvHud';
+      hud.innerHTML = '<div id="cctvScan"></div><div id="cctvVig"></div><div id="cctvRoll"></div><div id="cctvGlitch"></div><div class="cctvTag" id="cctvRec"><span id="cctvDot"></span>REC</div><div class="cctvTag" id="cctvCam">CAM 02 · KAMAR 13</div><div id="cctvTs">02:13:00:00</div>';
+      document.body.appendChild(hud);
+    });
+  }
+  if (isCctvScene) await setCctvHud(0);
 
   if (stillArg !== null) {
     const t = parseFloat(stillArg);
@@ -111,6 +181,7 @@ try {
     for (let f = f0; f <= f1; f++) {
       const t = f / fps;
       await page.evaluate((tt) => window.__setTime(tt), t);
+      if (isCctvScene) await setCctvHud(t);
       await page.screenshot({ path: join(framesDir, `frame_${String(f - f0).padStart(4, '0')}.png`) });
       if ((f - f0) % 30 === 0) console.log(`frame ${f}/${f1} (t=${t.toFixed(2)}s)`);
     }

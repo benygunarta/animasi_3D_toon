@@ -1,0 +1,567 @@
+{
+  "version": "1.0-ext",
+  "width": 1080,
+  "height": 1920,
+  "fps": 30,
+  "duration": 14,
+  "location": "kos-melati",
+  "renderer": {
+    "toneMapping": "aces",
+    "exposure": 1.05,
+    "outlineThickness": 0.032
+  },
+  "lighting": {
+    "preset": "practical_night",
+    "exposure": 1,
+    "key": {
+      "intensity": 1.05,
+      "pos": [
+        1.9,
+        3.8,
+        1.2
+      ],
+      "target": [
+        -0.5,
+        1.6,
+        1.5
+      ]
+    },
+    "fill": {
+      "intensity": 0.4,
+      "pos": [
+        6,
+        4,
+        9
+      ],
+      "target": [
+        -0.5,
+        1.6,
+        1.5
+      ]
+    },
+    "rim": {
+      "intensity": 0.8,
+      "pos": [
+        -7,
+        6,
+        -9
+      ],
+      "target": [
+        -0.5,
+        1.6,
+        1.5
+      ]
+    },
+    "practicals": [
+      {
+        "pos": [
+          0.29,
+          2.11,
+          -2.24
+        ],
+        "color": "#ffb45c",
+        "intensity": 1.2,
+        "distance": 5,
+        "decay": 2,
+        "flicker": 0.04,
+        "rate": 7,
+        "phase": 1.1
+      }
+    ]
+  },
+  "narrationCues": [],
+  "objects": [
+    {
+      "assetId": "poster_miring",
+      "keyframes": [
+        {
+          "time": 0,
+          "pos": [
+            0.35,
+            2.9,
+            2.9
+          ],
+          "rot": [
+            0,
+            3.141592653589793,
+            0
+          ],
+          "scale": [
+            1.7,
+            1.7,
+            1.7
+          ]
+        },
+        {
+          "time": 1.5,
+          "pos": [
+            0.35,
+            2.9,
+            2.9
+          ],
+          "rot": [
+            0,
+            3.141592653589793,
+            0.05
+          ],
+          "scale": [
+            1.7,
+            1.7,
+            1.7
+          ]
+        },
+        {
+          "time": 3,
+          "pos": [
+            0.35,
+            2.9,
+            2.9
+          ],
+          "rot": [
+            0,
+            3.141592653589793,
+            -0.05
+          ],
+          "scale": [
+            1.7,
+            1.7,
+            1.7
+          ]
+        },
+        {
+          "time": 3.86,
+          "pos": [
+            0.35,
+            2.9,
+            2.9
+          ],
+          "rot": [
+            0,
+            3.141592653589793,
+            0.12
+          ],
+          "scale": [
+            1.7,
+            1.7,
+            1.7
+          ]
+        },
+        {
+          "time": 5,
+          "pos": [
+            0.35,
+            2.9,
+            2.9
+          ],
+          "rot": [
+            0,
+            3.141592653589793,
+            -0.08
+          ],
+          "scale": [
+            1.7,
+            1.7,
+            1.7
+          ]
+        },
+        {
+          "time": 7,
+          "pos": [
+            0.35,
+            2.9,
+            2.9
+          ],
+          "rot": [
+            0,
+            3.141592653589793,
+            0.04
+          ],
+          "scale": [
+            1.7,
+            1.7,
+            1.7
+          ]
+        },
+        {
+          "time": 9,
+          "pos": [
+            0.35,
+            2.9,
+            2.9
+          ],
+          "rot": [
+            0,
+            3.141592653589793,
+            -0.025
+          ],
+          "scale": [
+            1.7,
+            1.7,
+            1.7
+          ]
+        },
+        {
+          "time": 11,
+          "pos": [
+            0.35,
+            2.9,
+            2.9
+          ],
+          "rot": [
+            0,
+            3.141592653589793,
+            0.012
+          ],
+          "scale": [
+            1.7,
+            1.7,
+            1.7
+          ]
+        },
+        {
+          "time": 14,
+          "pos": [
+            0.35,
+            2.9,
+            2.9
+          ],
+          "rot": [
+            0,
+            3.141592653589793,
+            0
+          ],
+          "scale": [
+            1.7,
+            1.7,
+            1.7
+          ]
+        }
+      ]
+    }
+  ],
+  "characters": [
+    {
+      "config": {
+        "name": "Dika",
+        "gender": "laki",
+        "age": "dewasa",
+        "bodyType": "kurus",
+        "skinColor": "#e0ac69",
+        "hairColor": "#27272a",
+        "hairStyle": "neat",
+        "expression": "suspicious",
+        "shirtStyle": "tshirt",
+        "shirtColor": "#1c1f26",
+        "pantsColor": "#0f172a",
+        "shoeColor": "#111827",
+        "hasGlasses": false,
+        "hasCane": false,
+        "customHairOverride": true
+      },
+      "vibe": "normal",
+      "keyframes": [
+        {
+          "time": 0,
+          "pos": [
+            -0.7,
+            0.41,
+            1.7
+          ],
+          "rot": [
+            0,
+            0.719,
+            0
+          ],
+          "scale": [
+            1,
+            1,
+            1
+          ]
+        },
+        {
+          "time": 1.2,
+          "pos": [
+            -0.7,
+            0.41,
+            1.7
+          ],
+          "rot": [
+            0,
+            -0.185,
+            0
+          ],
+          "scale": [
+            1,
+            1,
+            1
+          ]
+        },
+        {
+          "time": 3.4,
+          "pos": [
+            -0.7,
+            0.41,
+            1.7
+          ],
+          "rot": [
+            0,
+            0.888,
+            0
+          ],
+          "scale": [
+            1,
+            1,
+            1
+          ]
+        },
+        {
+          "time": 3.86,
+          "pos": [
+            0.1,
+            0.41,
+            2.35
+          ],
+          "rot": [
+            0,
+            0.427,
+            0
+          ],
+          "scale": [
+            1,
+            1,
+            1
+          ]
+        },
+        {
+          "time": 6.5,
+          "pos": [
+            0.1,
+            0.41,
+            2.35
+          ],
+          "rot": [
+            0,
+            0.427,
+            0
+          ],
+          "scale": [
+            1,
+            1,
+            1
+          ]
+        },
+        {
+          "time": 7.5,
+          "pos": [
+            0.1,
+            0.41,
+            2.35
+          ],
+          "rot": [
+            0,
+            3.037,
+            0
+          ],
+          "scale": [
+            1,
+            1,
+            1
+          ]
+        },
+        {
+          "time": 11.5,
+          "pos": [
+            0.1,
+            0.41,
+            2.35
+          ],
+          "rot": [
+            0,
+            3.037,
+            0
+          ],
+          "scale": [
+            1,
+            1,
+            1
+          ]
+        },
+        {
+          "time": 12.5,
+          "pos": [
+            0.1,
+            0.41,
+            2.35
+          ],
+          "rot": [
+            0,
+            0.427,
+            0
+          ],
+          "scale": [
+            1,
+            1,
+            1
+          ]
+        },
+        {
+          "time": 14,
+          "pos": [
+            0.1,
+            0.41,
+            2.35
+          ],
+          "rot": [
+            0,
+            0.427,
+            0
+          ],
+          "scale": [
+            1,
+            1,
+            1
+          ]
+        }
+      ],
+      "tracks": [
+        {
+          "time": 0,
+          "animation": "idle",
+          "expression": "suspicious"
+        },
+        {
+          "time": 3.4,
+          "animation": "walk",
+          "expression": "surprised"
+        },
+        {
+          "time": 3.86,
+          "animation": "touch_board",
+          "expression": "surprised"
+        },
+        {
+          "time": 6.5,
+          "animation": "scratch_head",
+          "expression": "confused"
+        },
+        {
+          "time": 7.5,
+          "animation": "hope_clasp",
+          "expression": "sad"
+        },
+        {
+          "time": 11.5,
+          "animation": "idle",
+          "expression": "sad"
+        },
+        {
+          "time": 12.5,
+          "animation": "idle",
+          "expression": "suspicious"
+        }
+      ]
+    },
+    {
+      "config": {
+        "name": "Bu Lastri",
+        "gender": "perempuan",
+        "age": "dewasa",
+        "bodyType": "gemuk",
+        "skinColor": "#f1c27d",
+        "hairColor": "#1e1b18",
+        "hairStyle": "bun",
+        "expression": "suspicious",
+        "shirtStyle": "dress",
+        "shirtColor": "#9d174d",
+        "pantsColor": "#500724",
+        "shoeColor": "#111827",
+        "hasEyelashes": true,
+        "hasGlasses": false,
+        "hasCane": false,
+        "customHairOverride": true
+      },
+      "vibe": "normal",
+      "keyframes": [
+        {
+          "time": 0,
+          "pos": [
+            -1.15,
+            0.41,
+            2.5
+          ],
+          "rot": [
+            0,
+            -0.06,
+            0
+          ],
+          "scale": [
+            1,
+            1,
+            1
+          ]
+        },
+        {
+          "time": 1.06,
+          "pos": [
+            -1.29,
+            0.41,
+            4.85
+          ],
+          "rot": [
+            0,
+            -0.06,
+            0
+          ],
+          "scale": [
+            1,
+            1,
+            1
+          ]
+        },
+        {
+          "time": 14,
+          "pos": [
+            -1.29,
+            0.41,
+            4.85
+          ],
+          "rot": [
+            0,
+            -0.06,
+            0
+          ],
+          "scale": [
+            1,
+            1,
+            1
+          ]
+        }
+      ],
+      "tracks": [
+        {
+          "time": 0,
+          "animation": "walk",
+          "expression": "suspicious"
+        },
+        {
+          "time": 1.06,
+          "animation": "idle",
+          "expression": "suspicious"
+        }
+      ]
+    }
+  ],
+  "shots": [
+    "k13e4-s07-wide"
+  ],
+  "background": {
+    "preset": "#0b1020",
+    "fogDensity": 0.002
+  },
+  "atmosphere": {
+    "sun": false,
+    "motes": 0,
+    "groundMist": false,
+    "seed": 13
+  }
+}

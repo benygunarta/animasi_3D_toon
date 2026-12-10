@@ -1,7 +1,7 @@
 // Sudut kamera "ep02v1-s04-mbah" — EP02 narasi final (satu sudut = satu file).
 export const shot = {
   "time": 4,
-  "end": 12.98,
+  "end": 13,
   "preset": "push_in",
   "transition": "cut",
   "cameraKeyframes": [
@@ -19,7 +19,7 @@ export const shot = {
       ]
     },
     {
-      "time": 12.98,
+      "time": 13,
       "pos": [
         3.1,
         2.85,

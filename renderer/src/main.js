@@ -28,6 +28,25 @@ async function init() {
     }
   }
   if (params.get('mist') === '1') sceneJson.atmosphere = { ...(sceneJson.atmosphere || {}), groundMist: true };
+  // Uji banding DOF: ?dof=none mematikan, ?dof=portrait|soft|tele|wide|macro|dream
+  // memakai preset. Berguna untuk still netral vs ber-DOF sebelum render penuh.
+  const dofOverride = params.get('dof');
+  if (dofOverride) {
+    sceneJson.dof = dofOverride === 'none' ? false : { preset: dofOverride };
+    // Shot-level dof menimpa scene: untuk uji banding, override URL harus
+    // menimpa keduanya (kalau tidak, still "dof=none" diam-diam tetap ber-DOF).
+    if (Array.isArray(sceneJson.shots)) {
+      sceneJson.shots = sceneJson.shots.map((shot) => {
+        if (!shot || typeof shot !== 'object' || !Object.prototype.hasOwnProperty.call(shot, 'dof')) return shot;
+        const { dof: _ignored, ...rest } = shot;
+        return rest;
+      });
+    }
+  }
+  const gradeOverride = params.get('grade');
+  if (gradeOverride) {
+    sceneJson.grade = gradeOverride === 'none' ? false : { preset: gradeOverride };
+  }
 
   const controller = createSceneController(sceneJson);
   window.__sceneInfo = {

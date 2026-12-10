@@ -1,7 +1,7 @@
 // Sudut kamera "ep01v3-s06-crane" — EP01 narasi final (satu sudut = satu file).
 export const shot = {
   "time": 3,
-  "end": 8.3,
+  "end": 8.66,
   "preset": "crane",
   "transition": "cut",
   "cameraKeyframes": [
@@ -19,7 +19,7 @@ export const shot = {
       ]
     },
     {
-      "time": 8.3,
+      "time": 8.66,
       "pos": [
         2.7,
         2.55,

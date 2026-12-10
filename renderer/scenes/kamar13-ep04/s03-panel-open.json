@@ -1,0 +1,164 @@
+{
+  "version": "1.0-ext",
+  "width": 1080,
+  "height": 1920,
+  "fps": 30,
+  "duration": 18,
+  "location": "kos-melati",
+  "renderer": {
+    "toneMapping": "aces",
+    "exposure": 1.05,
+    "outlineThickness": 0.032
+  },
+  "lighting": {
+    "preset": "window_day",
+    "exposure": 1.03,
+    "key": {
+      "intensity": 1.5,
+      "pos": [
+        7,
+        11,
+        11
+      ],
+      "target": [
+        -0.4,
+        1.6,
+        0.6
+      ]
+    },
+    "rim": {
+      "target": [
+        0.8,
+        1.8,
+        0.5
+      ]
+    }
+  },
+  "narrationCues": [
+    {
+      "t": 0.5,
+      "character": "Dika",
+      "onScreen": true,
+      "text": "Sejak hari pertama masuk, ada poster band di dinding yang posisinya nanggung. Tiap kali gue lurusin sebelum tidur, besok paginya udah miring lagi. Awalnya gue kira temboknya geter kena kereta. Tapi malem itu, pas gue neken sudut posternya, panel kecil di baliknya malah kebuka."
+    }
+  ],
+  "objects": [
+    {
+      "assetId": "poster_panel_rahasia",
+      "keyframes": [
+        {
+          "time": 0,
+          "pos": [
+            0.35,
+            2.9,
+            2.9
+          ],
+          "rot": [
+            0,
+            3.141592653589793,
+            0
+          ],
+          "scale": [
+            1.7,
+            1.7,
+            1.7
+          ]
+        }
+      ]
+    }
+  ],
+  "characters": [
+    {
+      "config": {
+        "name": "Dika",
+        "gender": "laki",
+        "age": "dewasa",
+        "bodyType": "kurus",
+        "skinColor": "#e0ac69",
+        "hairColor": "#27272a",
+        "hairStyle": "neat",
+        "expression": "suspicious",
+        "shirtStyle": "tshirt",
+        "shirtColor": "#1c1f26",
+        "pantsColor": "#0f172a",
+        "shoeColor": "#111827",
+        "hasGlasses": false,
+        "hasCane": false,
+        "customHairOverride": true
+      },
+      "vibe": "normal",
+      "keyframes": [
+        {
+          "time": 0,
+          "pos": [
+            -0.75,
+            0.41,
+            2.15
+          ],
+          "rot": [
+            0,
+            0.972,
+            0
+          ],
+          "scale": [
+            1,
+            1,
+            1
+          ]
+        },
+        {
+          "time": 18,
+          "pos": [
+            -0.75,
+            0.41,
+            2.15
+          ],
+          "rot": [
+            0,
+            0.972,
+            0
+          ],
+          "scale": [
+            1,
+            1,
+            1
+          ]
+        }
+      ],
+      "tracks": [
+        {
+          "time": 0,
+          "animation": "idle",
+          "expression": "suspicious"
+        },
+        {
+          "time": 0.3,
+          "animation": "talk",
+          "expression": "suspicious"
+        },
+        {
+          "time": 11.7,
+          "animation": "idle",
+          "expression": "surprised"
+        }
+      ]
+    }
+  ],
+  "shots": [
+    "k13e4-s03-panel"
+  ],
+  "background": {
+    "preset": "day",
+    "fogDensity": 0.004
+  },
+  "atmosphere": {
+    "sun": false,
+    "motes": 0,
+    "groundMist": false,
+    "seed": 13
+  },
+  "posterPanel": {
+    "t0": 11.5,
+    "dur": 1.2
+  }
+}

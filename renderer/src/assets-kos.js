@@ -553,6 +553,7 @@ for (let i = 0; i < NUM_ROOMS; i++) {
     interactiveObjects.push(wDoorLeft, wDoorRight);
     roomWardrobes.push(wardrobeData);
     roomInterior.add(wardrobeGroup);
+    if (i === 2) { g.userData.wardrobe13 = wardrobeGroup; g.userData.wardrobe13Pivots = [wPivotLeft, wPivotRight]; }
 
     // 4. Kipas Angin Berdiri & Karpet Kecil di Tengah Kamar
     roomInterior.add(createMesh(
@@ -786,7 +787,9 @@ createAnimeTree(-8.4, 3.6, 0.95);
     if (roofOpen) {
         roofGroup.position.y += 5.8;
         roofGroup.visible = false;
-        roomDoors.forEach((d, idx) => { d.pivot.rotation.y = idx === 2 ? -Math.PI * 0.58 : 0; });
+        // Pintu Kamar 13 TETAP TERTUTUP: plat nomornya menghadap teras dan
+        // terbaca kamera (permintaan user — pintu terbuka hanya menyulitkan
+        // keterbacaan plat). Jendela + lemari kamar tengah tetap terbuka.
         roomWindows.forEach((w, idx) => { w.pivot.rotation.y = idx === 2 ? Math.PI * 0.45 : 0; });
         if (roomWardrobes[2]) {
             roomWardrobes[2].pivotLeft.rotation.y = -Math.PI * 0.58;
@@ -796,8 +799,95 @@ createAnimeTree(-8.4, 3.6, 0.95);
     return g;
 }
 
+// Atap + plafon terpisah untuk dipasang di atas varian terbuka (lokasi
+// kos-melati): menutup void di atas dinding kamar tanpa menutup akses kamera
+// interior. Geometri atap meniru roofGroup buildKos persis (genteng pelana +
+// gunungan), ditambah plafon datar tepat di atas dinding (y=WALL_H) supaya
+// interior punya langit-langit yang terbaca. Semua mesh castShadow=false:
+// cahaya key luar tetap masuk seperti set terbuka (look yang sudah dikalibrasi
+// lewat stills tidak berubah), atap hanya menutup pandangan — bukan cahaya.
+function buildKosRoof() {
+    const g = new THREE.Group();
+    const plinthH = 0.24;
+    const terraceD = 1.5;
+    const creamWallMat = mat('#FFF6E5');
+
+    // Plafon datar penutup 5 kamar (tepi berimpit dinding luar kamar).
+    g.add(createMesh(
+        new THREE.BoxGeometry(TOTAL_W + 0.24, 0.08, ROOM_D + 0.16),
+        creamWallMat,
+        [0, plinthH + WALL_H + 0.04, 0]
+    ));
+
+    const roofGroup = new THREE.Group();
+    roofGroup.position.set(0, plinthH + WALL_H, 0.65);
+    g.add(roofGroup);
+
+    const roofTileMat = mat('#FFFFFF', { map: createRoofTileTex() });
+    const roofUnderMat = mat('#78350F');
+    const roofW = TOTAL_W + 1.05;
+    const roofD = ROOM_D + terraceD + 0.85;
+    const roofH = 1.55;
+    const halfW = roofW / 2;
+    const halfD = roofD / 2;
+
+    const slopeLen = Math.hypot(halfD, roofH);
+    const slopeAngle = Math.atan2(roofH, halfD);
+    const frontSlope = createMesh(
+        new THREE.BoxGeometry(roofW, 0.12, slopeLen + 0.15),
+        [roofUnderMat, roofUnderMat, roofTileMat, roofUnderMat, roofUnderMat, roofUnderMat],
+        [0, roofH / 2, halfD / 2],
+        [slopeAngle, 0, 0]
+    );
+    const backSlope = createMesh(
+        new THREE.BoxGeometry(roofW, 0.12, slopeLen + 0.15),
+        [roofUnderMat, roofUnderMat, roofTileMat, roofUnderMat, roofUnderMat, roofUnderMat],
+        [0, roofH / 2, -halfD / 2],
+        [-slopeAngle, 0, 0]
+    );
+    const ridgeCap = createMesh(
+        new THREE.CylinderGeometry(0.11, 0.11, roofW + 0.08, 8, 1, false, 0, Math.PI),
+        mat('#C2410C'),
+        [0, roofH + 0.04, 0],
+        [0, 0, Math.PI / 2]
+    );
+    const gableShape = new THREE.Shape();
+    gableShape.moveTo(-halfD, 0);
+    gableShape.lineTo(halfD, 0);
+    gableShape.lineTo(0, roofH);
+    gableShape.closePath();
+    const gableGeo = new THREE.ExtrudeGeometry(gableShape, { depth: 0.14, bevelEnabled: false });
+    const leftGable = createMesh(gableGeo, creamWallMat, [-halfW + 0.35, 0, 0], [0, Math.PI / 2, 0]);
+    const rightGable = createMesh(gableGeo, creamWallMat, [halfW - 0.49, 0, 0], [0, Math.PI / 2, 0]);
+
+    roofGroup.add(frontSlope, backSlope, ridgeCap, leftGable, rightGable);
+    // Atap/plafon SENGAJA ikut memblokir bayangan key dari luar (perilaku
+    // default controller) supaya cahaya interior terasa di dalam ruangan —
+    // karena itu rig interior menaruh key DI DALAM kamar (di bawah plafon),
+    // bukan menembus atap. Jangan beri noShadow di sini.
+    return g;
+}
+
+// Plat nomor kamar tunggal (untuk sisi belakang daun pintu Kamar 13 yang
+// terbuka: plat asli factory menempel di sisi depan daun, yang pada staging
+// terbuka menghadap barat — dari teras plat itu tidak terbaca. Duplikat ini
+// ditaruh scene di sisi belakang daun dengan posisi/rotasi terhitung di
+// generator; hanya untuk keterbacaan cerita ("kamar 13"), bukan prop baru.
+function buildPlatNomor13() {
+    const g = new THREE.Group();
+    const plat = new THREE.Mesh(
+        new THREE.PlaneGeometry(0.24, 0.12),
+        new THREE.MeshBasicMaterial({ map: createRoomSignTex('13') })
+    );
+    plat.userData.noOutline = true;
+    g.add(plat);
+    return g;
+}
+
 export const KosFactories = {
     kos_5_kamar: () => buildKos(false),
     kos_5_kamar_terbuka: () => buildKos(true),
+    atap_kos: () => buildKosRoof(),
+    plat_nomor_13: () => buildPlatNomor13(),
 };
 export default KosFactories;

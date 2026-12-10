@@ -8,9 +8,9 @@ export const shot = {
     {
       "time": 3.36,
       "pos": [
-        1.1,
-        1.6,
-        1.2
+        1.15,
+        2,
+        2
       ],
       "target": [
         0.1,
@@ -22,8 +22,8 @@ export const shot = {
       "time": 6.8,
       "pos": [
         0.95,
-        1.45,
-        0.95
+        1.85,
+        1.65
       ],
       "target": [
         0.1,

@@ -215,46 +215,7 @@ function createLeatherTexture() {
       ctx.save();
       ctx.translate(cx, cy);
 
-      if (pageVariant === 1 && !isLeftPage) {
-        // Spread khusus EP02 Pesugihan: daftar nama perjanjian di halaman kanan.
-        // (Diubah hanya di salinan renderer; file referensi skill tidak disentuh —
-        //  bila pustaka diekstrak ulang, tambahkan kembali blok ini.)
-        ctx.fillStyle = '#2a1608';
-        ctx.font = 'italic bold 46px Georgia, serif';
-        ctx.textAlign = 'center';
-        ctx.fillText('Ibu Sari', 0, -96);
-        ctx.fillText('Bayu', 0, -30);
-        ctx.fillText('Yuda', 0, 36);
-        ctx.strokeStyle = '#4a3222';
-        ctx.lineWidth = 1.4;
-        ctx.beginPath();
-        ctx.moveTo(-90, 58);
-        ctx.lineTo(90, 58);
-        ctx.stroke();
-        ctx.fillStyle = '#8b2e24';
-        ctx.font = 'bold 68px Georgia, serif';
-        ctx.fillText('tumbal', 0, 138);
-      } else if (pageVariant === 3 && !isLeftPage) {
-        // Spread khusus EP03 Pesugihan: buku nenek — nama Yuda di sebelah
-        // frasa "calon tumbal" (tulisan tangan). (Diubah hanya di salinan
-        // renderer; bila pustaka diekstrak ulang, tambahkan kembali blok ini.)
-        ctx.fillStyle = '#4a3222';
-        ctx.font = 'italic 30px Georgia, serif';
-        ctx.textAlign = 'center';
-        ctx.fillText('— catatan lama —', 0, -150);
-        ctx.fillStyle = '#2a1608';
-        ctx.font = 'italic bold 58px Georgia, serif';
-        ctx.fillText('Yuda', 0, -62);
-        ctx.strokeStyle = '#4a3222';
-        ctx.lineWidth = 1.4;
-        ctx.beginPath();
-        ctx.moveTo(-110, -38);
-        ctx.lineTo(110, -38);
-        ctx.stroke();
-        ctx.fillStyle = '#8b2e24';
-        ctx.font = 'bold 56px Georgia, serif';
-        ctx.fillText('calon tumbal', 0, 42);
-      } else if (pageVariant % 3 === 0) {
+      if (pageVariant % 3 === 0) {
         // Celestial Astrolabe & Sun/Moon Seal
         ctx.strokeStyle = '#3b2518';
         ctx.lineWidth = 2.5;
@@ -337,9 +298,7 @@ function createLeatherTexture() {
     const pageTextures = [
       { left: createParchmentPageTexture(0, true), right: createParchmentPageTexture(0, false) },
       { left: createParchmentPageTexture(1, true), right: createParchmentPageTexture(1, false) },
-      { left: createParchmentPageTexture(2, true), right: createParchmentPageTexture(2, false) },
-      // Spread EP03 (buku nenek): dicapai lewat 3x flip; EP02 (1x) & sampel (2x) tidak berubah.
-      { left: createParchmentPageTexture(3, true), right: createParchmentPageTexture(3, false) }
+      { left: createParchmentPageTexture(2, true), right: createParchmentPageTexture(2, false) }
     ];
 
     // =========================================================================

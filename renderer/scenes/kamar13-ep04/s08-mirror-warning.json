@@ -1,0 +1,116 @@
+{
+  "version": "1.0-ext",
+  "width": 1080,
+  "height": 1920,
+  "fps": 30,
+  "duration": 8,
+  "location": "kos-melati",
+  "renderer": {
+    "toneMapping": "aces",
+    "exposure": 1.05,
+    "outlineThickness": 0.032
+  },
+  "lighting": {
+    "preset": "horror",
+    "exposure": 0.98,
+    "flicker": 0.12,
+    "key": {
+      "intensity": 1.15,
+      "color": "#93b4d8",
+      "pos": [
+        0.5,
+        4.5,
+        1.5
+      ],
+      "target": [
+        -2,
+        2.4,
+        1.2
+      ]
+    }
+  },
+  "narrationCues": [],
+  "objects": [
+    {
+      "assetId": "kaca_berembun_buku",
+      "keyframes": [
+        {
+          "time": 0,
+          "pos": [
+            -2.4,
+            2.9,
+            1.55
+          ],
+          "rot": [
+            0,
+            1.5707963267948966,
+            0
+          ],
+          "scale": [
+            1.7,
+            1.7,
+            1.7
+          ]
+        }
+      ]
+    },
+    {
+      "assetId": "genangan_basah",
+      "keyframes": [
+        {
+          "time": 0,
+          "pos": [
+            -2.05,
+            0.42,
+            1.55
+          ],
+          "rot": [
+            0,
+            0,
+            0
+          ],
+          "scale": [
+            1.7,
+            1.7,
+            1.7
+          ]
+        }
+      ]
+    }
+  ],
+  "characters": [],
+  "shots": [
+    "k13e4-s08-mirror",
+    "k13e4-s08-ecu"
+  ],
+  "grade": [
+    {
+      "time": 0,
+      "preset": "horror_sick",
+      "intensity": 0.45,
+      "saturation": 0.7
+    },
+    {
+      "time": 4.71,
+      "preset": "horror_sick",
+      "intensity": 0.68,
+      "saturation": 0.7
+    },
+    {
+      "time": 8,
+      "preset": "horror_sick",
+      "intensity": 0.78,
+      "saturation": 0.7
+    }
+  ],
+  "background": {
+    "preset": "#0b1020",
+    "fogDensity": 0.002
+  },
+  "atmosphere": {
+    "sun": false,
+    "motes": 0,
+    "groundMist": false,
+    "seed": 13
+  }
+}

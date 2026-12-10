@@ -20,6 +20,9 @@ import { CharacterPose } from './pose.js';
 import { evaluateTrack, activeStepTrack } from './timeline.js';
 import { CAMERA_LIBRARY } from './cameras/index.js';
 import { LOCATION_LIBRARY } from './locations/index.js';
+import { rakaPhotoTex } from './assets-galeri22.js';
+import { createGradePass, gradeAt, isVisibleGradeParams } from './grading.js';
+import { createDofPass, dofAt, isVisibleDofParams } from './dof.js';
 
 // Tempat latar per file: scene menyebut "location": "<nama>" (atau {ref, ...override}).
 // Field scene selalu menang atas lokasi; objek scene ditambahkan di atas objek lokasi.
@@ -163,6 +166,21 @@ const LIGHTING_RIGS = {
   noir:            { ambient: { color: '#ffffff', intensity: 0.08 }, hemi: { sky: '#cbd5e1', ground: '#0f172a', intensity: 0.12 }, key: { color: '#ffffff', intensity: 1.7, pos: [-16, 10, 8] },  rim: { color: '#ffffff', intensity: 0.7, pos: [12, 4, -14] },   exposure: 1.0 },
   neon:            { ambient: { color: '#1e1b4b', intensity: 0.5 },  hemi: { sky: '#8b5cf6', ground: '#164e63', intensity: 0.4 },  key: { color: '#22d3ee', intensity: 1.1, pos: [-14, 8, 10] },  rim: { color: '#f472b6', intensity: 1.3, pos: [16, 6, -12] },   exposure: 1.1 },
   greenscreen_even:{ ambient: { color: '#ffffff', intensity: 1.0 },  hemi: { sky: '#ffffff', ground: '#ffffff', intensity: 1.0 },  key: { color: '#ffffff', intensity: 1.0, pos: [0, 20, 10] },    rim: { color: '#ffffff', intensity: 0.3, pos: [-12, 8, -12] },  exposure: 1.0, shadows: false },
+
+  // --- Rig sinematik (dictambah tanpa mengubah 8 rig lama agar scene lama identik). ---
+  // Anatomi: key = sumber utama + bayangan; fill = pendorong shadow (tanpa bayangan);
+  // rim = pemisah subjek/latar; ambient+hemi = basis sangat rendah agar kontras hidup.
+  cinematic_soft:    { ambient: { color: '#f8fafc', intensity: 0.14 }, hemi: { sky: '#e0f2fe', ground: '#0f172a', intensity: 0.4 },  key: { color: '#fff4e5', intensity: 1.35, pos: [14, 18, 12], target: [0, 1.3, 0.6] },  fill: { color: '#bfdbfe', intensity: 0.32, pos: [-12, 7, 10] },  rim: { color: '#fde68a', intensity: 0.75, pos: [-14, 9, -16] }, exposure: 1.05 },
+  window_day:        { ambient: { color: '#f1f5f9', intensity: 0.1 },  hemi: { sky: '#dbeafe', ground: '#334155', intensity: 0.38 }, key: { color: '#e0f2fe', intensity: 1.65, pos: [-14, 12, 9], target: [0, 1.3, 0.6] },  fill: { color: '#fef3c7', intensity: 0.3, pos: [10, 6, 10] },    rim: { color: '#bae6fd', intensity: 0.65, pos: [8, 8, -14] },   exposure: 1.02 },
+  golden_key:        { ambient: { color: '#fde68a', intensity: 0.1 },  hemi: { sky: '#fdba74', ground: '#451a03', intensity: 0.32 }, key: { color: '#fbbf24', intensity: 1.7, pos: [-20, 8, 7], target: [0, 1.2, 0.4] },    fill: { color: '#93c5fd', intensity: 0.25, pos: [12, 6, 9] },    rim: { color: '#f472b6', intensity: 0.9, pos: [14, 6, -14] },   exposure: 1.08 },
+  moonlight:         { ambient: { color: '#bfdbfe', intensity: 0.05 }, hemi: { sky: '#1e3a8a', ground: '#020617', intensity: 0.22 }, key: { color: '#bfdbfe', intensity: 0.8, pos: [-8, 22, -4], target: [0, 1.3, 0.6] }, fill: { color: '#1e293b', intensity: 0.1, pos: [10, 5, 8] },      rim: { color: '#7dd3fc', intensity: 1.05, pos: [10, 7, -14] },  exposure: 1.0 },
+  firelight:         { ambient: { color: '#7c2d12', intensity: 0.06 }, hemi: { sky: '#7c2d12', ground: '#1c1917', intensity: 0.14 }, key: { color: '#fb923c', intensity: 1.55, pos: [5, 4, 7], target: [0, 1.1, 0.6] },  fill: { color: '#fdba74', intensity: 0.14, pos: [-8, 4, 6] },   rim: { color: '#f97316', intensity: 0.8, pos: [-6, 6, -10] },   exposure: 1.0, flicker: 0.22 },
+  candle_ritual:     { ambient: { color: '#f59e0b', intensity: 0.05 }, hemi: { sky: '#78350f', ground: '#0c0a09', intensity: 0.1 },  key: { color: '#fbbf24', intensity: 1.15, pos: [3, 3, 5], target: [0, 1.0, 0.5] },  fill: { color: '#7c2d12', intensity: 0.08, pos: [-6, 3, 4] },   rim: { color: '#dc2626', intensity: 0.85, pos: [-6, 4, -9] },   exposure: 0.98, flicker: 0.2 },
+  interrogation:     { ambient: { color: '#ffffff', intensity: 0.02 }, hemi: { sky: '#cbd5e1', ground: '#020617', intensity: 0.05 }, key: { color: '#f8fafc', intensity: 2.2, pos: [0, 24, 5], target: [0, 1.2, 0.5] },  fill: { color: '#94a3b8', intensity: 0.1, pos: [0, 3, 12] },    rim: { color: '#e2e8f0', intensity: 0.2, pos: [0, 10, -12] },   exposure: 1.0 },
+  fluorescent_sick:  { ambient: { color: '#d9f99d', intensity: 0.18 }, hemi: { sky: '#a3e635', ground: '#1a2e05', intensity: 0.3 },  key: { color: '#ecfccb', intensity: 1.5, pos: [0, 24, 4], target: [0, 1.2, 0.4] },  fill: { color: '#86efac', intensity: 0.22, pos: [0, 5, 12] },   rim: { color: '#4ade80', intensity: 0.45, pos: [-10, 6, -12] }, exposure: 1.02 },
+  blue_hour:         { ambient: { color: '#c7d2fe', intensity: 0.08 }, hemi: { sky: '#312e81', ground: '#0f172a', intensity: 0.34 }, key: { color: '#93c5fd', intensity: 0.95, pos: [-14, 12, 7], target: [0, 1.3, 0.6] }, fill: { color: '#fda4af', intensity: 0.16, pos: [11, 6, 9] },  rim: { color: '#f9a8d4', intensity: 0.75, pos: [12, 7, -13] },  exposure: 1.0 },
+  backlit_silhouette:{ ambient: { color: '#f8fafc', intensity: 0.04 }, hemi: { sky: '#e2e8f0', ground: '#0f172a', intensity: 0.16 }, key: { color: '#fff7ed', intensity: 2.0, pos: [-4, 9, -14], target: [0, 1.3, 0.8] }, fill: { color: '#e0f2fe', intensity: 0.45, pos: [6, 5, 12] },  rim: { color: '#fef08a', intensity: 1.25, pos: [-4, 9, -14] },  exposure: 1.0 },
+  practical_night:   { ambient: { color: '#1e3a8a', intensity: 0.05 }, hemi: { sky: '#1e3a8a', ground: '#020617', intensity: 0.2 },  key: { color: '#fdba74', intensity: 0.85, pos: [8, 9, 6], target: [0, 1.3, 0.6] },  fill: { color: '#38bdf8', intensity: 0.18, pos: [-10, 5, 8] }, rim: { color: '#38bdf8', intensity: 0.7, pos: [-8, 7, -12] },  exposure: 1.0 },
 };
 
 // RNG seeded (mulberry32) — posisi partikel atmosfer deterministik, tanpa Math.random.
@@ -189,7 +207,12 @@ export function createSceneController(sceneJsonIn, canvas) {
   renderer.setSize(width, height, false);
   renderer.setPixelRatio(1);
   renderer.shadowMap.enabled = true;
-  renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+  // Soft shadow sinematik: 'pcfsoft' default (perilaku lama), 'vsm' untuk radius
+  // bayangan halus (key.shadowRadius), 'pcf' untuk bayangan lebih tegas.
+  const shadowTypeName = sceneJson.renderer?.shadowType || 'pcfsoft';
+  renderer.shadowMap.type = shadowTypeName === 'vsm'
+    ? THREE.VSMShadowMap
+    : shadowTypeName === 'pcf' ? THREE.PCFShadowMap : THREE.PCFSoftShadowMap;
   const tm = sceneJson.renderer?.toneMapping || 'aces';
   renderer.toneMapping = tm === 'aces' ? THREE.ACESFilmicToneMapping : THREE.NoToneMapping;
   renderer.toneMappingExposure = sceneJson.renderer?.exposure ?? 1.08;
@@ -198,8 +221,20 @@ export function createSceneController(sceneJsonIn, canvas) {
   const camera = new THREE.PerspectiveCamera(sceneJson.camera?.fov || 45, width / height, 0.1, 300);
 
   const lights = {};
+  const practicals = [];
   let gradientMap, sharedOutlineMat, geometries;
   let activeFlicker = 0;
+  // Color grading: pass display-referred (lihat grading.js). Dibuat malas saat
+  // ada grade yang benar-benar mengubah gambar; scene tanpa `grade` = tanpa biaya.
+  let gradePass = null;
+  let activeShotGrade;
+  // Depth of field: pass offscreen dipakai hanya bila field `dof` aktif. Jalur
+  // scene tanpa dof tetap memakai renderer.render langsung (identik dengan
+  // perilama lama — lihat references/sinematografi.md §6.2).
+  let dofPass = null;
+  let activeShotDof;
+  // Titik target kamera aktif dipakai `focus: "auto"` (jarak kamera ke subjek).
+  const activeCameraTarget = new THREE.Vector3(0, 1.3, 0);
   let baseKeyIntensity = 1.25;
   const atmosphereRefs = { rays: [], motes: null, mist: [] };
 
@@ -259,11 +294,20 @@ export function createSceneController(sceneJsonIn, canvas) {
     if (name && !rig) throw new Error('Rig lighting tidak dikenal: ' + name);
     const merged = { ...(rig || {}) };
     if (typeof spec === 'object') {
-      for (const k of ['ambient', 'hemi', 'key', 'rim']) if (spec[k]) merged[k] = { ...(merged[k] || {}), ...spec[k] };
+      for (const k of ['ambient', 'hemi', 'key', 'fill', 'rim']) if (spec[k]) merged[k] = { ...(merged[k] || {}), ...spec[k] };
       if (spec.exposure !== undefined) merged.exposure = spec.exposure;
       if (spec.shadows !== undefined) merged.shadows = spec.shadows;
       if (spec.flicker !== undefined) merged.flicker = spec.flicker;
+      if (spec.practicals !== undefined) merged.practicals = spec.practicals;
     }
+    // Target directional opsional: mengarahkan key/rim/fill ke tinggi wajah,
+    // bukan origin lantai. Target hanya ditambahkan ke scene bila dipakai.
+    const aim = (light, cfg) => {
+      if (!cfg.target) return;
+      if (!light.target.parent) threeScene.add(light.target);
+      light.target.position.set(...cfg.target);
+      light.target.updateMatrixWorld();
+    };
     if (merged.ambient) { lights.ambient.color.set(merged.ambient.color); lights.ambient.intensity = merged.ambient.intensity; }
     if (merged.hemi) {
       lights.hemi.color.set(merged.hemi.sky || merged.hemi.color);
@@ -274,12 +318,51 @@ export function createSceneController(sceneJsonIn, canvas) {
       lights.dir.color.set(merged.key.color);
       lights.dir.intensity = merged.key.intensity;
       if (merged.key.pos) lights.dir.position.set(...merged.key.pos);
+      aim(lights.dir, merged.key);
       baseKeyIntensity = merged.key.intensity;
+      // Kontrol bayangan: ukuran map, radius (VSM/PCF), bias.
+      if (merged.key.shadowMapSize) {
+        lights.dir.shadow.mapSize.set(merged.key.shadowMapSize, merged.key.shadowMapSize);
+      }
+      if (merged.key.shadowRadius !== undefined) lights.dir.shadow.radius = merged.key.shadowRadius;
+      if (merged.key.shadowBias !== undefined) lights.dir.shadow.bias = merged.key.shadowBias;
+      if (merged.key.shadowNormalBias !== undefined) lights.dir.shadow.normalBias = merged.key.shadowNormalBias;
+    }
+    if (merged.fill) {
+      lights.fill.color.set(merged.fill.color || '#bfdbfe');
+      lights.fill.intensity = merged.fill.intensity ?? 0;
+      if (merged.fill.pos) lights.fill.position.set(...merged.fill.pos);
+      aim(lights.fill, merged.fill);
+      // Hanya masuk scene bila dipakai: scene/rig lama tetap 4 lampu → identik.
+      if (!lights.fill.parent) threeScene.add(lights.fill);
     }
     if (merged.rim) {
       lights.rim.color.set(merged.rim.color);
       lights.rim.intensity = merged.rim.intensity;
       if (merged.rim.pos) lights.rim.position.set(...merged.rim.pos);
+      aim(lights.rim, merged.rim);
+    }
+    // Practical lights: sumber terlihat di dalam frame (lampu meja, lilin, neon).
+    // Tidak membuat bayangan; flicker deterministik dari t (bukan Math.random).
+    if (Array.isArray(merged.practicals)) {
+      for (const p of merged.practicals) {
+        const light = new THREE.PointLight(
+          new THREE.Color(p.color || '#ffd8a8'),
+          p.intensity ?? 1,
+          p.distance ?? 10,
+          p.decay ?? 2,
+        );
+        light.position.set(...(p.pos || [0, 2, 0]));
+        light.castShadow = false;
+        threeScene.add(light);
+        practicals.push({
+          light,
+          base: light.intensity,
+          flicker: p.flicker ?? 0,
+          rate: p.rate ?? 9,
+          phase: p.phase ?? practicals.length * 2.7,
+        });
+      }
     }
     lights.dir.castShadow = merged.shadows !== false;
     if (merged.exposure !== undefined) renderer.toneMappingExposure = merged.exposure;
@@ -376,6 +459,113 @@ export function createSceneController(sceneJsonIn, canvas) {
 
   let particleSeedTick = 0;
 
+  // Outline adaptif khusus PROP (karakter tetap memakai rig 0,032 persis):
+  // displacement hull selalu 0,032 m di dunia, sehingga pada bagian tipis
+  // (daun pintu lemari, rel rak, gagang, panel inset) garis hitam melayang
+  // jauh dari tepi bendanya. Untuk mesh tipis, ketebalan outline diskalakan
+  // terhadap dimensi dunia terkecilnya (maks 22% dari dimensi itu, dibatasi
+  // ketebalan dasar scene) — hull tetap menempel pada bentuk bendanya.
+  const thinOutlineCache = new Map();
+  function adaptiveOutlineMaterial(mesh, baseThickness, entryScaleMin) {
+    mesh.updateWorldMatrix(true, false);
+    const geo = mesh.geometry;
+    if (!geo.boundingBox) geo.computeBoundingBox();
+    const box = geo.boundingBox.clone().applyMatrix4(mesh.matrixWorld);
+    const size = box.getSize(new THREE.Vector3());
+    const worldMin = Math.min(size.x, size.y, size.z) * entryScaleMin;
+    if (!(worldMin > 0) || worldMin >= baseThickness * 3.4) return sharedOutlineMat;
+    const tWorld = Math.max(0.004, Math.min(baseThickness, worldMin * 0.22));
+    const key = Math.round(tWorld * 1000);
+    if (!thinOutlineCache.has(key)) thinOutlineCache.set(key, createCartoonOutlineMaterial(key / 1000));
+    return thinOutlineCache.get(key);
+  }
+  function applyAdaptiveOutlines(group, entry) {
+    const baseThickness = sceneJson.renderer?.outlineThickness ?? 0.032;
+    const s0 = entry.keyframes?.[0]?.scale || entry.scale || [1, 1, 1];
+    const positive = s0.map((v) => Math.abs(v)).filter((v) => v > 0);
+    const entryScaleMin = positive.length ? Math.min(...positive) : 1;
+    group.traverse((child) => {
+      if (!child.isMesh || child.userData.noOutline || child.userData.isOutline) return;
+      const mat = child.material;
+      if (mat && mat.transparent && mat.opacity < 0.9) return;
+      if (child.children.some((c) => c.userData.isOutline)) return;
+      const outline = new THREE.Mesh(child.geometry, adaptiveOutlineMaterial(child, baseThickness, entryScaleMin));
+      outline.userData.isOutline = true;
+      outline.userData.noOutline = true;
+      outline.castShadow = false;
+      outline.receiveShadow = false;
+      child.add(outline);
+    });
+  }
+
+  // Album foto dari buku kuno (EP03 S05/S06): memakai rig buku antik
+  // (assets-book.js) lalu diorama meja/lilin/bulu tinta dibuang — hanya
+  // bookGroup yang diambil. Halaman perkamen diganti lembar album foto
+  // (foto Raka 2019 dari assets-galeri22 + tulisan tangan).
+  function makeAlbumPageTex(kind) {
+    const c = document.createElement('canvas');
+    c.width = 520; c.height = 700;
+    const ctx = c.getContext('2d');
+    ctx.fillStyle = kind === 'right' ? '#efe4cc' : '#f3ead6';
+    ctx.fillRect(0, 0, 520, 700);
+    const edge = ctx.createLinearGradient(0, 0, 0, 700);
+    edge.addColorStop(0, 'rgba(120,90,50,.18)');
+    edge.addColorStop(0.12, 'rgba(120,90,50,0)');
+    edge.addColorStop(0.88, 'rgba(120,90,50,0)');
+    edge.addColorStop(1, 'rgba(120,90,50,.22)');
+    ctx.fillStyle = edge;
+    ctx.fillRect(0, 0, 520, 700);
+    if (kind === 'right') {
+      const pw = 372, ph = 452, px = (520 - pw) / 2, py = 86;
+      ctx.save();
+      ctx.translate(px + pw / 2, py + ph / 2);
+      ctx.rotate(-0.018);
+      ctx.fillStyle = '#fffdf7';
+      ctx.fillRect(-pw / 2 - 16, -ph / 2 - 16, pw + 32, ph + 44);
+      if (rakaPhotoTex.image) ctx.drawImage(rakaPhotoTex.image, -pw / 2, -ph / 2, pw, ph);
+      ctx.restore();
+      ctx.fillStyle = 'rgba(214,190,140,.72)';
+      ctx.save(); ctx.translate(px + 26, py - 2); ctx.rotate(-0.5); ctx.fillRect(-44, -13, 88, 26); ctx.restore();
+      ctx.save(); ctx.translate(px + pw - 26, py - 2); ctx.rotate(0.5); ctx.fillRect(-44, -13, 88, 26); ctx.restore();
+      ctx.fillStyle = '#4a3520'; ctx.textAlign = 'center';
+      ctx.font = 'italic 42px Georgia, serif';
+      ctx.fillText('Raka — 2019', 260, py + ph + 96);
+      ctx.font = '26px Georgia, serif';
+      ctx.fillText('Kamar 13 · kos Melati', 260, py + ph + 136);
+    } else {
+      ctx.strokeStyle = 'rgba(74,53,32,.40)'; ctx.lineWidth = 2;
+      ctx.strokeRect(46, 58, 428, 584);
+      ctx.fillStyle = '#4a3520'; ctx.textAlign = 'center';
+      ctx.font = 'bold 36px Georgia, serif';
+      ctx.fillText('ALBUM LAMA', 260, 158);
+      ctx.font = 'italic 28px Georgia, serif';
+      ctx.fillText('penyewa sebelum saya', 260, 206);
+      ctx.font = 'italic 24px Georgia, serif';
+      ctx.fillText('foto-foto tahun 2019', 260, 604);
+      ctx.fillStyle = 'rgba(245,158,11,.55)';
+      ctx.fillRect(168, 326, 184, 68);
+      ctx.fillStyle = '#3f2d1a'; ctx.font = 'bold 24px monospace';
+      ctx.fillText('KAMAR 13', 260, 368);
+    }
+    const tex = new THREE.CanvasTexture(c);
+    tex.needsUpdate = true;
+    return tex;
+  }
+  function buildAlbumFotoKuno() {
+    buildBukuTua();
+    const Bk = getBukuAnimated();
+    const bookGroup = Bk.frontCoverPivot.parent; // grup buku, bukan meja/lilin
+    const album = new THREE.Group();
+    album.add(bookGroup);
+    bookGroup.position.set(0, 0, 0);
+    const spread = { left: makeAlbumPageTex('left'), right: makeAlbumPageTex('right') };
+    for (let i = 0; i < Bk.pageTextures.length; i++) Bk.pageTextures[i] = spread;
+    Bk.rightPageMat.map = spread.right; Bk.rightPageMat.needsUpdate = true;
+    Bk.leftPageMat.map = spread.left; Bk.leftPageMat.needsUpdate = true;
+    Bk.flipMat.map = spread.right; Bk.flipMat.needsUpdate = true;
+    return album;
+  }
+
   function buildObjectState(entry) {
     const holder = new THREE.Group();
     setFaunaExpression(entry.expression || 'happy');
@@ -386,6 +576,8 @@ export function createSceneController(sceneJsonIn, canvas) {
       group = buildGubukTua();
     } else if (entry.assetId === 'buku_tua') {
       group = buildBukuTua();
+    } else if (entry.assetId === 'album_foto_kuno') {
+      group = buildAlbumFotoKuno();
     } else if (entry.assetId === 'interior_gubuk') {
       group = buildInteriorGubuk();
     } else if (entry.assetId === 'surat_kuno') {
@@ -397,7 +589,7 @@ export function createSceneController(sceneJsonIn, canvas) {
       if (!factory) throw new Error('Asset tidak ditemukan: ' + entry.assetId + (entry.source ? ' (source: ' + entry.source + ')' : ''));
       group = factory(entry.color, entry.accentColor);
     }
-    applyInvertedOutlines(group, sharedOutlineMat);
+    applyAdaptiveOutlines(group, entry);
     group.traverse((child) => {
       if (child.isMesh && !child.userData.isOutline) {
         child.castShadow = child.userData.noShadow ? false : !(child.material && child.material.transparent);
@@ -446,6 +638,52 @@ export function createSceneController(sceneJsonIn, canvas) {
       state.holder.rotation.z += Math.sin(t * 4.5) * 0.12;
     }
     if (state.particles) updateParticles(state.particles, t);
+    // Lemari kamar tengah terkocok (field scene `wardrobeShake`: jendela
+    // waktu lokal [{t, dur, amp}]) — badan lemari bergetar halus dan daun
+    // pintunya berderak mengikuti beat "lemarinya bergetar".
+    const shakeWindows = state.entry.wardrobeShake || sceneJson.wardrobeShake;
+    const doorCfg = state.entry.wardrobeDoor || sceneJson.wardrobeDoor;
+    if ((shakeWindows || doorCfg) && state.group.userData.wardrobe13) {
+      const W = state.group.userData.wardrobe13;
+      if (!W.userData._shakeBase) W.userData._shakeBase = { pos: W.position.clone(), rotZ: W.rotation.z };
+      let env = 0;
+      for (const win of shakeWindows || []) {
+        const u = (t - win.t) / win.dur;
+        if (u >= 0 && u <= 1) env = Math.max(env, Math.pow(Math.sin(Math.PI * u), 1.5) * (win.amp ?? 1));
+      }
+      const B = W.userData._shakeBase;
+      W.position.set(
+        B.pos.x + Math.sin(t * 47) * 0.008 * env,
+        B.pos.y,
+        B.pos.z + Math.cos(t * 41) * 0.004 * env
+      );
+      W.rotation.z = B.rotZ + Math.sin(t * 36) * 0.016 * env;
+      // Daun pintu: field scene `wardrobeDoor` — {mode:'closed'} menutup
+      // penuh; {mode:'open', t0, dur} membuka beranimasi (ease-out kubik)
+      // dari tertutup ke posisi terbuka bawaan factory. Derak shake
+      // ditambahkan di atas posisi daun saat itu.
+      (state.group.userData.wardrobe13Pivots || []).forEach((p, i) => {
+        if (p.userData._openBaseRotY === undefined) p.userData._openBaseRotY = p.rotation.y;
+        let baseRot = p.userData._openBaseRotY;
+        if (doorCfg) {
+          if (doorCfg.mode === 'closed') baseRot = 0;
+          else if (doorCfg.mode === 'open') {
+            const u = clamp01((t - (doorCfg.t0 ?? 0)) / (doorCfg.dur ?? 2));
+            baseRot = p.userData._openBaseRotY * (1 - Math.pow(1 - u, 3));
+          }
+        }
+        p.rotation.y = baseRot + Math.sin(t * 52 + i * 1.7) * 0.022 * env;
+      });
+    }
+    // Panel poster rahasia (EP04): field scene `posterPanel` {t0, dur}
+    // membuka hinge poster dari tertutup (0) ke pose terbuka factory.
+    const posterCfg = state.entry.posterPanel || sceneJson.posterPanel;
+    if (posterCfg && state.group.userData.posterPivot) {
+      const P = state.group.userData.posterPivot;
+      if (P.userData._openRotY === undefined) P.userData._openRotY = P.rotation.y;
+      const u = clamp01((t - (posterCfg.t0 ?? 0)) / (posterCfg.dur ?? 1.5));
+      P.rotation.y = P.userData._openRotY * (1 - Math.pow(1 - u, 3));
+    }
     if (state.entry.assetId === 'ruang_tamu_kerja') {
       getAnimatedLeaves().forEach((leafGrp, index) => {
         leafGrp.rotation.z = Math.sin(t * 1.4 + index * 1.7) * 0.025;
@@ -488,7 +726,7 @@ export function createSceneController(sceneJsonIn, canvas) {
         G.fireflyGeo.attributes.position.needsUpdate = true;
       }
     }
-    if (state.entry.assetId === 'buku_tua') {
+    if (state.entry.assetId === 'buku_tua' || state.entry.assetId === 'album_foto_kuno') {
       // Buku berartikulasi sebagai fungsi t murni dari bookTimeline entri objek:
       // [{time, action:'open'|'close'|'flip'}] — buka/tutup mendekati target secara
       // eksponensial (rate 5,2 sama seperti loop sumber), balik halaman 1/1,45 dtk dengan
@@ -668,6 +906,43 @@ export function createSceneController(sceneJsonIn, canvas) {
     }
   }
 
+  // Cetak kaus motor 2019 (EP03): Dika memakai kaus bergambar motor. Desainnya
+  // sama dengan aset kaus_motif_2019 (assets-galeri22 `tshirtTex`: ring oranye,
+  // tulisan TOURING 2019, motor, BALI) tetapi ditempel di dada rig karakter
+  // sebagai decal transparan yang ikut bergerak dengan bodyPivot.
+  let motorDecalTex = null;
+  function makeMotorShirtDecalTexture() {
+    const c = document.createElement('canvas');
+    c.width = 512; c.height = 512;
+    const ctx = c.getContext('2d');
+    ctx.clearRect(0, 0, 512, 512);
+    ctx.strokeStyle = '#f59e0b'; ctx.lineWidth = 6;
+    ctx.beginPath(); ctx.arc(256, 235, 130, 0, Math.PI * 2); ctx.stroke();
+    ctx.fillStyle = '#fbbf24'; ctx.font = '900 42px Impact, sans-serif'; ctx.textAlign = 'center';
+    ctx.fillText('TOURING 2019', 256, 185);
+    ctx.fillStyle = '#f8fafc';
+    ctx.beginPath(); ctx.arc(195, 255, 26, 0, Math.PI * 2); ctx.fill();
+    ctx.beginPath(); ctx.arc(317, 255, 26, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = '#ef4444'; ctx.fillRect(205, 215, 98, 22);
+    ctx.fillStyle = '#38bdf8'; ctx.font = 'bold 28px monospace';
+    ctx.fillText('• BALI •', 256, 322);
+    const tex = new THREE.CanvasTexture(c);
+    tex.anisotropy = 4;
+    return tex;
+  }
+  function addShirtDecal(state) {
+    if (state.config.shirtPrint !== 'motor_2019' || !state.rig?.bodyPivot) return;
+    const pr = state.rig.proportions;
+    motorDecalTex = motorDecalTex || makeMotorShirtDecalTexture();
+    // MeshToon (bukan Basic) agar cetakan tetap ikut cahaya adegan; offset kecil
+    // di depan permukaan kapsul torso menghindari z-fighting.
+    const mat = new THREE.MeshToonMaterial({ map: motorDecalTex, transparent: true, depthWrite: false, gradientMap });
+    const decal = new THREE.Mesh(new THREE.PlaneGeometry(pr.torsoWidth * 1.3, pr.torsoWidth * 1.3), mat);
+    decal.position.set(0, pr.torsoHeight * 0.52, pr.torsoDepth * 2.05 * 0.5 + 0.008);
+    decal.userData.noOutline = true;
+    state.rig.bodyPivot.add(decal);
+  }
+
   function buildCharacterRigFor(state, expression) {
     const cfg = { ...state.config, expression };
     return buildCharacterRig(cfg, geometries, gradientMap, sharedOutlineMat, state.vibe);
@@ -680,6 +955,7 @@ export function createSceneController(sceneJsonIn, canvas) {
     }
     state.holder = new THREE.Group();
     state.rig = buildCharacterRigFor(state, expression);
+    addShirtDecal(state);
     state.currentExpression = expression;
     state.holder.add(state.rig.root);
     threeScene.add(state.holder);
@@ -821,6 +1097,11 @@ export function createSceneController(sceneJsonIn, canvas) {
   lights.dir.shadow.bias = -0.0005;
   lights.rim = new THREE.DirectionalLight('#38bdf8', 0.85);
   lights.rim.position.set(-18, 14, -20);
+  // Fill terpisah dari ambient/hemi: intensitas 0 = tidak ada (scene lama identik).
+  // Fill TIDAK membuat bayangan — tugasnya membuka shadow, bukan menggandakan key.
+  lights.fill = new THREE.DirectionalLight('#bfdbfe', 0);
+  lights.fill.position.set(-12, 7, 10);
+  lights.fill.castShadow = false;
   threeScene.add(lights.ambient, lights.hemi, lights.dir, lights.rim);
 
   const backdropPresetName = typeof sceneJson.background === 'string'
@@ -893,6 +1174,11 @@ export function createSceneController(sceneJsonIn, canvas) {
       const shots = [...resolvedShots].sort((a, b) => a.time - b.time);
       let shot = shots[0];
       for (const s of shots) { if (tt >= s.time) shot = s; else break; }
+      // Grade per shot (opsional): shot.grade menimpa grade scene selama shot ini.
+      // `false` mematikan grading untuk shot itu (mis. insert yang harus netral).
+      activeShotGrade = Object.prototype.hasOwnProperty.call(shot, 'grade') ? shot.grade : undefined;
+      // DOF per shot: shot.dof menimpa dof scene selama shot ini; false mematikan.
+      activeShotDof = Object.prototype.hasOwnProperty.call(shot, 'dof') ? shot.dof : undefined;
       const dur = Math.max(0.0001, (shot.end ?? tt + 1) - shot.time);
       const u = clamp01((tt - shot.time) / dur);
       const localT = tt - shot.time;
@@ -932,6 +1218,8 @@ export function createSceneController(sceneJsonIn, canvas) {
         if (camState.target) camState.target = [camState.target[0] + fp[0], camState.target[1] + fp[1], camState.target[2] + fp[2]];
       }
     } else {
+      activeShotGrade = undefined;
+      activeShotDof = undefined;
       camState = copyState(evaluateTrack(sceneJson.cameraKeyframes, tt));
       if (camState) {
         fov = camState.fov ?? (camState.lens ? LENS_FOV[camState.lens] : undefined) ?? fov;
@@ -954,6 +1242,7 @@ export function createSceneController(sceneJsonIn, canvas) {
     }
     camera.fov = fov;
     camera.updateProjectionMatrix();
+    activeCameraTarget.set(target[0], target[1], target[2]);
     camera.lookAt(target[0], target[1], target[2]);
     if (whipRoll) camera.rotateZ(whipRoll);
   }
@@ -970,8 +1259,43 @@ export function createSceneController(sceneJsonIn, canvas) {
       const flickerNoise = noise1(tt * 1.35);
       lights.dir.intensity = baseKeyIntensity * (1 - activeFlicker * (0.5 + 0.5 * flickerNoise) * 2 * 0.5);
     }
+    // Practical lights berkedip sendiri (lilin/api), fase & laju per lampu —
+    // tetap fungsi murni t sehingga render paralel identik.
+    for (const p of practicals) {
+      if (p.flicker > 0) {
+        const n = noise1(tt * p.rate + p.phase);
+        p.light.intensity = Math.max(0, p.base * (1 - p.flicker * (0.5 + 0.5 * n)));
+      }
+    }
     animateAtmosphere(tt);
-    renderer.render(threeScene, camera);
+
+    // Depth of field SEBELUM grading: blur dijaga tetap frame-exact (parameternya
+    // fungsi murni t) dan hasilnya ditulis ke canvas dalam sRGB supaya pass
+    // grading di bawah membaca frame yang sama seperti jalur normal.
+    const dofSpec = activeShotDof === undefined ? sceneJson.dof : activeShotDof;
+    const dofParams = dofAt(dofSpec, tt);
+    if (dofParams && isVisibleDofParams(dofParams)) {
+      let focusMeters;
+      if (Array.isArray(dofParams.focusPoint) && dofParams.focusPoint.length === 3) {
+        focusMeters = camera.position.distanceTo(new THREE.Vector3(...dofParams.focusPoint));
+      } else if (dofParams.focus === 'auto' || dofParams.focus == null) {
+        focusMeters = camera.position.distanceTo(activeCameraTarget);
+      } else {
+        focusMeters = Number(dofParams.focus);
+      }
+      if (!dofPass) dofPass = createDofPass(renderer, width, height);
+      dofPass.render(threeScene, camera, dofParams, { focus: Math.max(0.01, focusMeters) });
+    } else {
+      renderer.render(threeScene, camera);
+    }
+
+    // Color grading setelah tone mapping (lihat references/color-grading.md).
+    const gradeSpec = activeShotGrade === undefined ? sceneJson.grade : activeShotGrade;
+    const gradeParams = gradeSpec === false || gradeSpec == null ? null : gradeAt(gradeSpec, tt);
+    if (gradeParams && isVisibleGradeParams(gradeParams)) {
+      if (!gradePass) gradePass = createGradePass(renderer, width, height);
+      gradePass.apply(gradeParams, tt * fps);
+    }
   }
 
   function dispose() {
@@ -983,6 +1307,9 @@ export function createSceneController(sceneJsonIn, canvas) {
     });
     gradientMap?.dispose();
     sharedOutlineMat?.dispose();
+    gradePass?.dispose();
+    dofPass?.dispose();
+    for (const p of practicals) { threeScene.remove(p.light); p.light.dispose?.(); }
     if (geometries) Object.values(geometries).forEach((g) => g.dispose());
     renderer.dispose();
     renderer.forceContextLoss?.();

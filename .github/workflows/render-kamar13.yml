@@ -1,0 +1,146 @@
+# Render Kamar 13 di GitHub Actions — paralel per scene.
+# Workflow AKTIF ada di root repo (.github/workflows/). Salinan template di
+# renderer/.github/workflows/ TIDAK dibaca GitHub (hanya referensi).
+# Semua path kerja relatif ke folder renderer/ (defaults.run.working-directory).
+# Audio episode di audio/ (urutan prioritas v5 > v4 > v3 > v2 > polos);
+# ep04 memakai kamar13-ep04-v2.wav. Jalankan manual: tab Actions ->
+# "Render Kamar 13" -> Run workflow -> pilih episode. Push ke main yang
+# menyentuh file EP04 juga memicu render ep04 otomatis.
+name: Render Kamar 13
+
+on:
+  workflow_dispatch:
+    inputs:
+      ep:
+        description: "Episode (folder scenes/kamar13-<ep>)"
+        required: true
+        default: "ep04"
+        type: choice
+        options: [ep01, ep02, ep03, ep04, ep05, ep06, ep07, ep08, ep09, ep10]
+      scene:
+        description: "Satu scene saja (nama file tanpa .json), kosongkan = semua scene. Mis: s08-whisper"
+        required: false
+        default: ""
+        type: string
+  push:
+    branches: [main]
+    paths:
+      - "renderer/scenes/kamar13-ep04/**"
+      - "renderer/audio/kamar13-ep04*"
+      - "renderer/src/cameras/k13e4-*.js"
+      - "renderer/src/cameras/index.js"
+      - "renderer/scripts/render.mjs"
+      - ".github/workflows/render-kamar13.yml"
+
+defaults:
+  run:
+    working-directory: renderer
+
+jobs:
+  daftar-scene:
+    runs-on: ubuntu-latest
+    outputs:
+      matrix: ${{ steps.list.outputs.matrix }}
+      ep: ${{ steps.list.outputs.ep }}
+    steps:
+      - uses: actions/checkout@v4
+      - id: list
+        env:
+          EP: ${{ inputs.ep || 'ep04' }}
+          ONLY_SCENE: ${{ inputs.scene }}
+        run: |
+          python3 - <<'PY'
+          import glob, json, os
+          ep = os.environ["EP"]
+          only = os.environ.get("ONLY_SCENE", "").strip()
+          scenes = sorted(glob.glob(f"scenes/kamar13-{ep}/*.json"))
+          if only:
+              scenes = [s for s in scenes if os.path.splitext(os.path.basename(s))[0] == only]
+              assert scenes, f"scene {only} tidak ditemukan di kamar13-{ep}"
+          inc = [{"scene": os.path.splitext(os.path.basename(s))[0]} for s in scenes]
+          print("scenes:", inc)
+          with open(os.environ["GITHUB_OUTPUT"], "a") as f:
+              f.write("matrix=" + json.dumps({"include": inc}) + "\n")
+              f.write("ep=" + ep + "\n")
+          PY
+
+  render-scene:
+    needs: daftar-scene
+    runs-on: ubuntu-latest
+    timeout-minutes: 180
+    strategy:
+      fail-fast: false
+      matrix: ${{ fromJSON(needs.daftar-scene.outputs.matrix) }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+      - name: Install deps + Chrome
+        run: |
+          npm install --no-audit --no-fund
+          npx -y puppeteer browsers install chrome
+          CHROME=$(find ~/.cache/puppeteer/chrome -name chrome -type f | head -1)
+          echo "BROWSER_PATH=$CHROME" >> "$GITHUB_ENV"
+          echo "Chrome: $CHROME"
+      - name: Render ${{ matrix.scene }}
+        env:
+          EP: ${{ needs.daftar-scene.outputs.ep }}
+        run: |
+          mkdir -p output/render-parts output/render-frames
+          node scripts/render.mjs --scene "scenes/kamar13-$EP/${{ matrix.scene }}.json" \
+            --out "output/render-parts/${{ matrix.scene }}.mp4" \
+            --frames-dir "output/render-frames/${{ matrix.scene }}"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: part-${{ matrix.scene }}
+          path: renderer/output/render-parts/${{ matrix.scene }}.mp4
+          retention-days: 30
+
+  gabung-final:
+    # Hanya bila render semua scene; bila satu scene saja, part-nya diunduh
+    # lalu dirangkai lokal dengan part scene lain.
+    if: ${{ github.event_name == 'push' || inputs.scene == '' }}
+    needs: render-scene
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    env:
+      EP: ${{ needs.daftar-scene.outputs.ep }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+      - name: Install deps (subtitle burn)
+        run: npm install --no-audit --no-fund
+      - uses: actions/download-artifact@v4
+        with:
+          path: parts
+          merge-multiple: true
+      - name: Concat + mux audio + bakar subtitle
+        run: |
+          mkdir -p output
+          ls -la ../parts
+          python3 - <<'PY'
+          import glob, os
+          files = sorted(glob.glob("../parts/*.mp4"))
+          with open("concat-list.txt", "w") as f:
+              for p in files:
+                  f.write(f"file '{os.path.abspath(p)}'\n")
+          print(files)
+          PY
+          ffmpeg -y -loglevel error -f concat -safe 0 -i concat-list.txt -c copy "output/kamar13-$EP-silent.mp4"
+          if [ -f "audio/kamar13-$EP-v5.wav" ]; then AUDIO="audio/kamar13-$EP-v5.wav"; SUFFIX="-v5"; elif [ -f "audio/kamar13-$EP-v4.wav" ]; then AUDIO="audio/kamar13-$EP-v4.wav"; SUFFIX="-v4"; elif [ -f "audio/kamar13-$EP-v3.wav" ]; then AUDIO="audio/kamar13-$EP-v3.wav"; SUFFIX="-v3"; elif [ -f "audio/kamar13-$EP-v2.wav" ]; then AUDIO="audio/kamar13-$EP-v2.wav"; SUFFIX="-v2"; else AUDIO="audio/kamar13-$EP.wav"; SUFFIX=""; fi
+          ffmpeg -y -loglevel error -i "output/kamar13-$EP-silent.mp4" -i "$AUDIO" \
+            -map 0:v -map 1:a -c:v copy -c:a aac -b:a 160k -movflags +faststart "output/kamar13-$EP-final$SUFFIX.mp4"
+          if [ -f "audio/kamar13-$EP.words.json" ]; then
+            node scripts/burn-kamar13-ep02-subtitles.mjs --ep "$EP" \
+              --in "output/kamar13-$EP-final$SUFFIX.mp4" \
+              --out "output/kamar13-$EP-final$SUFFIX-subtitled.mp4"
+          fi
+          ffprobe -v error -show_entries format=duration -of default=noprint_wrappers=1 "output/kamar13-$EP-final$SUFFIX.mp4"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: final-${{ env.EP }}
+          path: renderer/output/kamar13-${{ env.EP }}-final*.mp4
+          retention-days: 30

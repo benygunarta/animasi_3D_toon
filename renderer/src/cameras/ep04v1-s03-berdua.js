@@ -1,7 +1,7 @@
 // Sudut kamera "ep04v1-s03-berdua" — EP04 narasi final (satu sudut = satu file).
 export const shot = {
   "time": 3.2,
-  "end": 4.5,
+  "end": 7,
   "preset": "push_in",
   "transition": "cut",
   "cameraKeyframes": [
@@ -20,7 +20,7 @@ export const shot = {
       "fov": 52
     },
     {
-      "time": 4.5,
+      "time": 7,
       "pos": [
         -2.9,
         2.3,

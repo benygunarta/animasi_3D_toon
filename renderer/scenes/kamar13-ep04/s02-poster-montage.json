@@ -1,0 +1,383 @@
+{
+  "version": "1.0-ext",
+  "width": 1080,
+  "height": 1920,
+  "fps": 30,
+  "duration": 19,
+  "location": "kos-melati",
+  "renderer": {
+    "toneMapping": "aces",
+    "exposure": 1.05,
+    "outlineThickness": 0.032
+  },
+  "lighting": {
+    "preset": "window_day",
+    "exposure": 1.03,
+    "key": {
+      "intensity": 1.5,
+      "pos": [
+        7,
+        11,
+        11
+      ],
+      "target": [
+        -0.4,
+        1.6,
+        0.6
+      ]
+    },
+    "rim": {
+      "target": [
+        0.5,
+        1.8,
+        0.5
+      ]
+    }
+  },
+  "narrationCues": [
+    {
+      "t": 0.3,
+      "character": "Dika",
+      "onScreen": true,
+      "text": "Poster di kamar gue selalu miring tiap pagi. Pas iseng gue pencet... ternyata nyimpen rahasia lima ratus ribu."
+    }
+  ],
+  "objects": [
+    {
+      "assetId": "poster_miring",
+      "keyframes": [
+        {
+          "time": 0,
+          "pos": [
+            0.35,
+            2.9,
+            2.9
+          ],
+          "rot": [
+            0,
+            3.141592653589793,
+            0
+          ],
+          "scale": [
+            1.7,
+            1.7,
+            1.7
+          ]
+        },
+        {
+          "time": 4,
+          "pos": [
+            0.35,
+            2.9,
+            2.9
+          ],
+          "rot": [
+            0,
+            3.141592653589793,
+            0.314
+          ],
+          "scale": [
+            1.7,
+            1.7,
+            1.7
+          ]
+        },
+        {
+          "time": 9,
+          "pos": [
+            0.35,
+            2.9,
+            2.9
+          ],
+          "rot": [
+            0,
+            3.141592653589793,
+            0
+          ],
+          "scale": [
+            1.7,
+            1.7,
+            1.7
+          ]
+        },
+        {
+          "time": 14,
+          "pos": [
+            0.35,
+            2.9,
+            2.9
+          ],
+          "rot": [
+            0,
+            3.141592653589793,
+            0.314
+          ],
+          "scale": [
+            1.7,
+            1.7,
+            1.7
+          ]
+        },
+        {
+          "time": 19,
+          "pos": [
+            0.35,
+            2.9,
+            2.9
+          ],
+          "rot": [
+            0,
+            3.141592653589793,
+            0
+          ],
+          "scale": [
+            1.7,
+            1.7,
+            1.7
+          ]
+        }
+      ]
+    }
+  ],
+  "characters": [
+    {
+      "config": {
+        "name": "Dika",
+        "gender": "laki",
+        "age": "dewasa",
+        "bodyType": "kurus",
+        "skinColor": "#e0ac69",
+        "hairColor": "#27272a",
+        "hairStyle": "neat",
+        "expression": "suspicious",
+        "shirtStyle": "tshirt",
+        "shirtColor": "#1c1f26",
+        "pantsColor": "#0f172a",
+        "shoeColor": "#111827",
+        "hasGlasses": false,
+        "hasCane": false,
+        "customHairOverride": true
+      },
+      "vibe": "normal",
+      "keyframes": [
+        {
+          "time": 0,
+          "pos": [
+            -0.9,
+            0.41,
+            1.6
+          ],
+          "rot": [
+            0,
+            0.766,
+            0
+          ],
+          "scale": [
+            1,
+            1,
+            1
+          ]
+        },
+        {
+          "time": 3.5,
+          "pos": [
+            -0.75,
+            0.41,
+            2.15
+          ],
+          "rot": [
+            0,
+            0.972,
+            0
+          ],
+          "scale": [
+            1,
+            1,
+            1
+          ]
+        },
+        {
+          "time": 7,
+          "pos": [
+            -0.75,
+            0.41,
+            2.15
+          ],
+          "rot": [
+            0,
+            0.972,
+            0
+          ],
+          "scale": [
+            1,
+            1,
+            1
+          ]
+        },
+        {
+          "time": 10,
+          "pos": [
+            -0.9,
+            0.41,
+            1.6
+          ],
+          "rot": [
+            0,
+            0.766,
+            0
+          ],
+          "scale": [
+            1,
+            1,
+            1
+          ]
+        },
+        {
+          "time": 14,
+          "pos": [
+            -0.75,
+            0.41,
+            2.15
+          ],
+          "rot": [
+            0,
+            0.972,
+            0
+          ],
+          "scale": [
+            1,
+            1,
+            1
+          ]
+        },
+        {
+          "time": 15.2,
+          "pos": [
+            -0.75,
+            0.41,
+            2.15
+          ],
+          "rot": [
+            0,
+            3.502185307179586,
+            0
+          ],
+          "scale": [
+            1,
+            1,
+            1
+          ]
+        },
+        {
+          "time": 17.2,
+          "pos": [
+            -0.75,
+            0.41,
+            2.15
+          ],
+          "rot": [
+            0,
+            3.502185307179586,
+            0
+          ],
+          "scale": [
+            1,
+            1,
+            1
+          ]
+        },
+        {
+          "time": 18.4,
+          "pos": [
+            -0.75,
+            0.41,
+            2.15
+          ],
+          "rot": [
+            0,
+            0.972,
+            0
+          ],
+          "scale": [
+            1,
+            1,
+            1
+          ]
+        },
+        {
+          "time": 19,
+          "pos": [
+            -0.9,
+            0.41,
+            1.6
+          ],
+          "rot": [
+            0,
+            0.766,
+            0
+          ],
+          "scale": [
+            1,
+            1,
+            1
+          ]
+        }
+      ],
+      "tracks": [
+        {
+          "time": 0,
+          "animation": "idle",
+          "expression": "suspicious"
+        },
+        {
+          "time": 0.3,
+          "animation": "talk",
+          "expression": "suspicious"
+        },
+        {
+          "time": 6.5,
+          "animation": "idle",
+          "expression": "suspicious"
+        },
+        {
+          "time": 7.8,
+          "animation": "touch_board",
+          "expression": "suspicious"
+        },
+        {
+          "time": 10.2,
+          "animation": "scratch_head",
+          "expression": "confused"
+        },
+        {
+          "time": 13.8,
+          "animation": "idle",
+          "expression": "confused"
+        },
+        {
+          "time": 15.2,
+          "animation": "hope_clasp",
+          "expression": "sad"
+        },
+        {
+          "time": 17.2,
+          "animation": "idle",
+          "expression": "sad"
+        }
+      ]
+    }
+  ],
+  "shots": [
+    "k13e4-s02-wide"
+  ],
+  "background": {
+    "preset": "day",
+    "fogDensity": 0.004
+  },
+  "atmosphere": {
+    "sun": false,
+    "motes": 0,
+    "groundMist": false,
+    "seed": 13
+  }
+}

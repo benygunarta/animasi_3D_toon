@@ -58,13 +58,13 @@ const posterTex = makeTex(360, 512, (ctx, w, h) => {
   ctx.fillStyle = '#1e1b18';
   ctx.font = '900 34px Impact, sans-serif';
   ctx.textAlign = 'center';
-  ctx.fillText('SENJA ROCK â€™98', w / 2, 355);
+  ctx.fillText("SENJA ROCK '98", w / 2, 355);
   ctx.font = 'bold 17px monospace';
   ctx.fillStyle = '#7f1d1d';
-  ctx.fillText('TUR MALAM â€¢ KAMAR 13', w / 2, 392);
+  ctx.fillText('TUR MALAM - KAMAR 13', w / 2, 392);
   ctx.font = '13px monospace';
   ctx.fillStyle = '#44403c';
-  ctx.fillText('GEDUNG KESENIAN â€¢ TIKET Rp 5.000', w / 2, 430);
+  ctx.fillText('GEDUNG KESENIAN - TIKET Rp 5.000', w / 2, 430);
   ctx.strokeStyle = '#1e1b18';
   ctx.lineWidth = 6;
   ctx.strokeRect(12, 12, w - 24, h - 24);
@@ -176,6 +176,67 @@ const foggyMirrorTex = makeTex(512, 640, (ctx, w, h) => {
   ctx.restore();
 });
 
+// Asset 3b: Foggy Mirror "BANTU AKU" (EP02 S08) — tulisan jari terbalik
+// seperti ditulis dari sisi dalam kaca; teks terbaca tetap ditambah saat
+// edit (§ storyboard EP02). Varian terpisah dari kaca_berembun bawaan.
+const bantuAkuMirrorTex = makeTex(512, 640, (ctx, w, h) => {
+  const grad = ctx.createLinearGradient(0, 0, w, h);
+  grad.addColorStop(0, '#94a3b8');
+  grad.addColorStop(0.5, '#cbd5e1');
+  grad.addColorStop(1, '#64748b');
+  ctx.fillStyle = grad;
+  ctx.fillRect(0, 0, w, h);
+  ctx.fillStyle = 'rgba(241, 245, 249, 0.78)';
+  ctx.fillRect(0, 0, w, h);
+  for (let i = 0; i < 450; i++) {
+    ctx.fillStyle = 'rgba(255, 255, 255, 0.45)';
+    ctx.beginPath();
+    ctx.arc(Math.random() * w, Math.random() * h, 1.5 + Math.random() * 3.5, 0, Math.PI * 2);
+    ctx.fill();
+  }
+  // Drip trails below the wiped letters
+  ctx.strokeStyle = '#1e293b';
+  ctx.lineWidth = 4;
+  ctx.lineCap = 'round';
+  [200, 256, 312].forEach((dx, idx) => {
+    ctx.beginPath();
+    ctx.moveTo(dx, 335 + idx * 22);
+    ctx.lineTo(dx, 395 + idx * 26);
+    ctx.stroke();
+  });
+  // Mirrored finger-wiped letters (written from inside the glass)
+  ctx.save();
+  ctx.translate(w, 0);
+  ctx.scale(-1, 1);
+  ctx.fillStyle = '#1e293b';
+  ctx.font = 'bold 92px "Comic Sans MS", cursive, sans-serif';
+  ctx.textAlign = 'center';
+  ctx.fillText('BANTU', w / 2, 245);
+  ctx.fillText('AKU', w / 2, 340);
+  ctx.restore();
+});
+
+// Kartu kode ketukan EP02 (prop lock seri: 1=TIDAK · 2=YA · 3=KESAL)
+const kartuKodeTex = makeTex(512, 384, (ctx, w, h) => {
+  ctx.fillStyle = '#fef9c3';
+  ctx.fillRect(0, 0, w, h);
+  ctx.strokeStyle = '#78350f';
+  ctx.lineWidth = 10;
+  ctx.strokeRect(10, 10, w - 20, h - 20);
+  ctx.fillStyle = '#991b1b';
+  ctx.fillRect(28, 26, w - 56, 64);
+  ctx.fillStyle = '#ffffff';
+  ctx.font = 'bold 38px sans-serif';
+  ctx.textAlign = 'center';
+  ctx.fillText('KODE KETUKAN', w / 2, 70);
+  ctx.textAlign = 'left';
+  ctx.fillStyle = '#1c1917';
+  ctx.font = 'bold 56px monospace';
+  ctx.fillText('1 = TIDAK', 96, 168);
+  ctx.fillText('2 = YA', 96, 244);
+  ctx.fillText('3 = KESAL', 96, 320);
+});
+
 // Asset 7: Door Nameplate Two States (Crossed-Out Black Marker vs Restored Clean)
 function createNameplateTexture(isCrossedOut) {
   return makeTex(512, 192, (ctx, w, h) => {
@@ -220,7 +281,7 @@ const nameplateCrossedTex = createNameplateTexture(true);
 const nameplateCleanTex = createNameplateTexture(false);
 
 // Asset 10: Raka Framed Portrait Texture
-const rakaPhotoTex = makeTex(320, 400, (ctx, w, h) => {
+export const rakaPhotoTex = makeTex(320, 400, (ctx, w, h) => {
   // Sky & coastal road background
   ctx.fillStyle = '#38bdf8';
   ctx.fillRect(0, 0, w, 250);
@@ -267,10 +328,10 @@ const rakaPhotoTex = makeTex(320, 400, (ctx, w, h) => {
   ctx.fillStyle = '#1e293b';
   ctx.font = 'bold 16px monospace';
   ctx.textAlign = 'center';
-  ctx.fillText('RAKA â€” TOURING 2019', w / 2, 378);
+  ctx.fillText('RAKA - TOURING 2019', w / 2, 378);
 });
 
-// Asset 11: T-Shirt "TOURING 2019 â€¢ BALI" Texture
+// Asset 11: T-Shirt "TOURING 2019 - BALI" Texture
 const tshirtTex = makeTex(512, 512, (ctx, w, h) => {
   ctx.fillStyle = '#1c1f26';
   ctx.fillRect(0, 0, w, h);
@@ -296,7 +357,7 @@ const tshirtTex = makeTex(512, 512, (ctx, w, h) => {
 
   ctx.fillStyle = '#38bdf8';
   ctx.font = 'bold 28px monospace';
-  ctx.fillText('â€¢ BALI â€¢', w / 2, 322);
+  ctx.fillText('- BALI -', w / 2, 322);
 });
 
 // Asset 13: Dynamic Live-Stream UI Canvas (Updated in animation loop)
@@ -322,7 +383,7 @@ function updateLiveStreamCanvas(t) {
   ctx.fillRect(16, 16, 118, 30);
   ctx.fillStyle = '#ffffff';
   ctx.font = 'bold 15px monospace';
-  ctx.fillText('â— 14.2K LIVE', 24, 36);
+  ctx.fillText('* 14.2K LIVE', 24, 36);
 
   // REC indicator
   if (Math.sin(t * 6) > 0) {
@@ -430,7 +491,7 @@ const phoneTextures = [0, 1, 2].map(mode => makeTex(320, 580, (ctx, w, h) => {
     ctx.fillStyle = '#ffffff';
     ctx.font = 'bold 20px sans-serif';
     ctx.textAlign = 'center';
-    ctx.fillText('TRANSFER BERHASIL âœ“', w / 2, 86);
+    ctx.fillText('TRANSFER BERHASIL ', w / 2, 86);
     ctx.font = '900 30px monospace';
     ctx.fillText('Rp 1.500.000', w / 2, 130);
 
@@ -477,16 +538,16 @@ const phoneTextures = [0, 1, 2].map(mode => makeTex(320, 580, (ctx, w, h) => {
 
     ctx.fillStyle = '#f59e0b';
     ctx.font = '32px sans-serif';
-    ctx.fillText('â˜…â˜…â˜…â˜…â˜… 5.0', 22, 148);
+    ctx.fillText('***** 5.0', 22, 148);
 
     ctx.fillStyle = '#0f172a';
     ctx.font = 'bold 15px sans-serif';
-    ctx.fillText('Akun Anonim â€¢ Baru saja', 22, 190);
+    ctx.fillText('Akun Anonim - Baru saja', 22, 190);
     ctx.font = '15px Georgia, serif';
     ctx.fillStyle = '#334155';
-    ctx.fillText('â€œKamar 13 sangat tenang dan', 22, 232);
+    ctx.fillText('"Kamar 13 sangat tenang dan', 22, 232);
     ctx.fillText('sejuk. Penghuni sebelumnya', 22, 258);
-    ctx.fillText('tidak pernah mau keluar lagi.â€', 22, 284);
+    ctx.fillText('tidak pernah mau keluar lagi."', 22, 284);
   }
 }));
 
@@ -513,7 +574,7 @@ const rulesBoardTex = makeTex(420, 560, (ctx, w, h) => {
     '2. Tamu dilarang menginap.',
     '3. Matikan kompor dapur umum.',
     '4. DILARANG MEMBUKA KAMAR 13.',
-    '5. Sewa: Rp 850rb â€“ 1,5jt / bln.'
+    '5. Sewa: Rp 850rb - 1,5jt / bln.'
   ];
   rules.forEach((r, idx) => {
     ctx.fillStyle = idx === 3 ? '#b91c1c' : '#1c1917';
@@ -588,6 +649,7 @@ hingedPosterMesh.castShadow = true;
 posterHingePivot.add(hingedPosterMesh);
 // --- ASSET 02: Amplop Cokelat + Lembar Kuitansi Close-Up Terpisah ---
     posterHingePivot.rotation.y = -1.15;
+    asset1Group.userData.posterPivot = posterHingePivot;
     return asset1Group;
 }
 
@@ -737,6 +799,629 @@ asset3Group.add(mirrorGlass);
     return asset3Group;
 }
 
+function buildKacaBerembunBantu() {
+const g = new THREE.Group();
+const frame = new THREE.Mesh(
+  new THREE.BoxGeometry(0.56, 0.72, 0.04),
+  toonMat({ color: 0x334155 })
+);
+g.add(frame);
+const glass = new THREE.Mesh(
+  new THREE.PlaneGeometry(0.49, 0.65),
+  toonMat({ map: bantuAkuMirrorTex })
+);
+glass.position.set(0, 0, 0.023);
+g.add(glass);
+    return g;
+}
+
+// Kaca berembun EP04 S08: tulisan jari terbalik "ASLINYA DI BUKU BESAR"
+// (varian dari bantuAkuMirrorTex EP02; teks terbaca tetap dari narasi).
+const bukuBesarMirrorTex = makeTex(512, 640, (ctx, w, h) => {
+  const grad = ctx.createLinearGradient(0, 0, w, h);
+  grad.addColorStop(0, '#94a3b8');
+  grad.addColorStop(0.5, '#cbd5e1');
+  grad.addColorStop(1, '#64748b');
+  ctx.fillStyle = grad;
+  ctx.fillRect(0, 0, w, h);
+  ctx.fillStyle = 'rgba(241, 245, 249, 0.78)';
+  ctx.fillRect(0, 0, w, h);
+  for (let i = 0; i < 450; i++) {
+    ctx.fillStyle = 'rgba(255, 255, 255, 0.45)';
+    ctx.beginPath();
+    ctx.arc(Math.random() * w, Math.random() * h, 1.5 + Math.random() * 3.5, 0, Math.PI * 2);
+    ctx.fill();
+  }
+  ctx.strokeStyle = '#1e293b';
+  ctx.lineWidth = 4;
+  ctx.lineCap = 'round';
+  [200, 256, 312].forEach((dx, idx) => {
+    ctx.beginPath();
+    ctx.moveTo(dx, 335 + idx * 22);
+    ctx.lineTo(dx, 395 + idx * 26);
+    ctx.stroke();
+  });
+  ctx.save();
+  ctx.translate(w, 0);
+  ctx.scale(-1, 1);
+  ctx.fillStyle = '#1e293b';
+  ctx.font = 'bold 76px "Comic Sans MS", cursive, sans-serif';
+  ctx.textAlign = 'center';
+  ctx.fillText('ASLINYA DI', w / 2, 245);
+  ctx.fillText('BUKU BESAR', w / 2, 340);
+  ctx.restore();
+});
+
+// Kaca berembun EP07: jari tak kasatmata menulis "500RB" huruf demi huruf.
+const limaRatusMirrorTex = makeTex(512, 640, (ctx, w, h) => {
+  const grad = ctx.createLinearGradient(0, 0, w, h);
+  grad.addColorStop(0, '#94a3b8');
+  grad.addColorStop(0.5, '#cbd5e1');
+  grad.addColorStop(1, '#64748b');
+  ctx.fillStyle = grad;
+  ctx.fillRect(0, 0, w, h);
+  ctx.fillStyle = 'rgba(241, 245, 249, 0.78)';
+  ctx.fillRect(0, 0, w, h);
+  for (let i = 0; i < 450; i++) {
+    ctx.fillStyle = 'rgba(255, 255, 255, 0.45)';
+    ctx.beginPath();
+    ctx.arc(Math.random() * w, Math.random() * h, 1.5 + Math.random() * 3.5, 0, Math.PI * 2);
+    ctx.fill();
+  }
+  // tetesan embun mengalir ke bawah
+  ctx.strokeStyle = 'rgba(255, 255, 255, 0.55)';
+  ctx.lineWidth = 5;
+  ctx.lineCap = 'round';
+  [150, 256, 360].forEach((dx, idx) => {
+    ctx.beginPath();
+    ctx.moveTo(dx, 400 + idx * 18);
+    ctx.lineTo(dx + 6, 520 + idx * 26);
+    ctx.stroke();
+  });
+  ctx.fillStyle = '#1e293b';
+  ctx.font = 'bold 150px "Comic Sans MS", cursive, sans-serif';
+  ctx.textAlign = 'center';
+  ctx.fillText('500RB', w / 2, 330);
+});
+
+// Varian awalan digit kaca EP07 S01 (pass QC): latar embun IDENTIK dengan
+// limaRatusMirrorTex, teks hanya awalan "5"/"50"/"500"/"500R" (dan ""
+// untuk kaca kosong awal), digambar left-aligned mulai dari x huruf
+// pertama "500RB" (measureText string penuh) — kelima varian bertumpuk
+// di posisi objek yang sama dan pergantian scale antar-keyframe di
+// scene terbaca sebagai jari tak terlihat menulis huruf demi huruf.
+function limaRatusPrefixTex(prefix) {
+  return makeTex(512, 640, (ctx, w, h) => {
+    const grad = ctx.createLinearGradient(0, 0, w, h);
+    grad.addColorStop(0, '#94a3b8');
+    grad.addColorStop(0.5, '#cbd5e1');
+    grad.addColorStop(1, '#64748b');
+    ctx.fillStyle = grad;
+    ctx.fillRect(0, 0, w, h);
+    ctx.fillStyle = 'rgba(241, 245, 249, 0.78)';
+    ctx.fillRect(0, 0, w, h);
+    for (let i = 0; i < 450; i++) {
+      ctx.fillStyle = 'rgba(255, 255, 255, 0.45)';
+      ctx.beginPath();
+      ctx.arc(Math.random() * w, Math.random() * h, 1.5 + Math.random() * 3.5, 0, Math.PI * 2);
+      ctx.fill();
+    }
+    ctx.strokeStyle = 'rgba(255, 255, 255, 0.55)';
+    ctx.lineWidth = 5;
+    ctx.lineCap = 'round';
+    [150, 256, 360].forEach((dx, idx) => {
+      ctx.beginPath();
+      ctx.moveTo(dx, 400 + idx * 18);
+      ctx.lineTo(dx + 6, 520 + idx * 26);
+      ctx.stroke();
+    });
+    ctx.fillStyle = '#1e293b';
+    ctx.font = 'bold 150px "Comic Sans MS", cursive, sans-serif';
+    const totalW = ctx.measureText('500RB').width;
+    ctx.textAlign = 'left';
+    ctx.fillText(prefix, w / 2 - totalW / 2, 330);
+  });
+}
+const limaMirrorKosongTex = limaRatusPrefixTex('');
+const limaMirror5Tex = limaRatusPrefixTex('5');
+const limaMirror50Tex = limaRatusPrefixTex('50');
+const limaMirror500Tex = limaRatusPrefixTex('500');
+const limaMirror500rTex = limaRatusPrefixTex('500R');
+
+// Kaca berembun EP08 S08: tulisan baru "NAMA. KU." setelah poster jatuh.
+const namaKuMirrorTex = makeTex(512, 640, (ctx, w, h) => {
+  const grad = ctx.createLinearGradient(0, 0, w, h);
+  grad.addColorStop(0, '#94a3b8');
+  grad.addColorStop(0.5, '#cbd5e1');
+  grad.addColorStop(1, '#64748b');
+  ctx.fillStyle = grad;
+  ctx.fillRect(0, 0, w, h);
+  ctx.fillStyle = 'rgba(241, 245, 249, 0.78)';
+  ctx.fillRect(0, 0, w, h);
+  for (let i = 0; i < 450; i++) {
+    ctx.fillStyle = 'rgba(255, 255, 255, 0.45)';
+    ctx.beginPath();
+    ctx.arc(Math.random() * w, Math.random() * h, 1.5 + Math.random() * 3.5, 0, Math.PI * 2);
+    ctx.fill();
+  }
+  ctx.strokeStyle = 'rgba(255, 255, 255, 0.55)';
+  ctx.lineWidth = 5;
+  ctx.lineCap = 'round';
+  [170, 340].forEach((dx, idx) => {
+    ctx.beginPath();
+    ctx.moveTo(dx, 410 + idx * 20);
+    ctx.lineTo(dx + 6, 530 + idx * 24);
+    ctx.stroke();
+  });
+  ctx.fillStyle = '#1e293b';
+  ctx.font = 'bold 118px "Comic Sans MS", cursive, sans-serif';
+  ctx.textAlign = 'center';
+  ctx.fillText('NAMA. KU.', w / 2, 330);
+});
+
+// Layar HP bukti transfer EP08 S05: Rp500.000 terkirim (bukan Rp1,5jt di phoneTextures[0]).
+const transfer500Tex = makeTex(320, 580, (ctx, w, h) => {
+  ctx.fillStyle = '#f8fafc';
+  ctx.fillRect(0, 0, w, h);
+  ctx.fillStyle = '#0f172a';
+  ctx.fillRect(0, 0, w, 34);
+  ctx.fillStyle = '#ffffff';
+  ctx.font = 'bold 13px monospace';
+  ctx.textAlign = 'left';
+  ctx.fillText('02:13', 16, 22);
+  ctx.fillText('5G 98%', 238, 22);
+  ctx.fillStyle = '#059669';
+  ctx.fillRect(0, 34, w, 150);
+  ctx.fillStyle = '#ffffff';
+  ctx.font = 'bold 19px sans-serif';
+  ctx.textAlign = 'center';
+  ctx.fillText('TRANSFER BERHASIL', w / 2, 88);
+  ctx.font = '900 32px monospace';
+  ctx.fillText('Rp500.000', w / 2, 134);
+  ctx.textAlign = 'left';
+  ctx.fillStyle = '#334155';
+  ctx.font = 'bold 15px sans-serif';
+  ctx.fillText('Penerima : IBU RAKA', 24, 232);
+  ctx.fillText('Pengirim : DIKA', 24, 270);
+  ctx.fillText('Berita : Deposit Raka 2019', 24, 308);
+  ctx.fillStyle = '#64748b';
+  ctx.font = '13px sans-serif';
+  ctx.fillText('Ref: TRF-20190913-500', 24, 346);
+});
+
+function buildKartuKodeKetukan() {
+const g = new THREE.Group();
+const card = new THREE.Mesh(
+  new THREE.BoxGeometry(0.36, 0.27, 0.008),
+  toonMat({ map: kartuKodeTex })
+);
+card.castShadow = true;
+g.add(card);
+//isolasi perekat kuning di dua sudut atas (kartu ditempel saat dibuat)
+const tapeMat = toonMat({ color: 0xfde68a, transparent: true, opacity: 0.85 });
+[-0.14, 0.14].forEach((tx) => {
+  const tape = new THREE.Mesh(new THREE.BoxGeometry(0.09, 0.03, 0.004), tapeMat);
+  tape.position.set(tx, 0.125, 0.007);
+  tape.rotation.z = tx < 0 ? 0.5 : -0.5;
+  g.add(tape);
+});
+    return g;
+}
+
+// Kuitansi deposit Mbak Sinta (EP03 S04) — lembar lepas close-up dengan
+// baris potongan Rp200.000 dicoret spidol. Tekstur kuitansi bawaan
+// amplop_kuitansi tertulis nama/jumlah yang salah untuk adegan ini,
+// jadi EP03 memakai factory khusus ini (preseden EP02: kartu_kode_ketukan).
+const kuitansiSintaTex = makeTex(512, 340, (ctx, w, h) => {
+  ctx.fillStyle = '#fcf6e6';
+  ctx.fillRect(0, 0, w, h);
+  ctx.strokeStyle = '#1e293b';
+  ctx.lineWidth = 4;
+  ctx.strokeRect(16, 16, w - 32, h - 32);
+  ctx.fillStyle = '#0f172a';
+  ctx.textAlign = 'left';
+  ctx.font = 'bold 30px monospace';
+  ctx.fillText('KUITANSI DEPOSIT', 36, 66);
+  ctx.font = '17px monospace';
+  ctx.fillText('KOS MELATI', 36, 96);
+  ctx.font = '20px monospace';
+  ctx.fillText('Nama penyewa : SINTA', 36, 146);
+  ctx.fillText('Untuk         : Deposit kamar', 36, 180);
+  ctx.font = 'bold 29px monospace';
+  ctx.fillText('DIPOTONG Rp200.000', 36, 248);
+  ctx.font = '17px monospace';
+  ctx.fillText('Alasan potongan: kerusakan kamar', 36, 278);
+  // Coretan spidol hitam menembus baris potongan (tanda koreksi kasar Ibu Kos)
+  ctx.strokeStyle = '#111827';
+  ctx.lineWidth = 7;
+  ctx.lineCap = 'round';
+  ctx.beginPath();
+  ctx.moveTo(30, 228);
+  ctx.bezierCurveTo(180, 218, 340, 240, 482, 224);
+  ctx.stroke();
+  ctx.beginPath();
+  ctx.moveTo(44, 238);
+  ctx.lineTo(430, 226);
+  ctx.stroke();
+  // Stempel merah DIPOTONG
+  ctx.save();
+  ctx.translate(392, 290);
+  ctx.rotate(-0.14);
+  ctx.strokeStyle = '#dc2626';
+  ctx.lineWidth = 4;
+  ctx.strokeRect(-86, -24, 172, 48);
+  ctx.fillStyle = '#dc2626';
+  ctx.font = '900 27px monospace';
+  ctx.textAlign = 'center';
+  ctx.fillText('DIPOTONG', 0, 9);
+  ctx.restore();
+});
+
+function buildKuitansiSinta() {
+const g = new THREE.Group();
+const sheet = new THREE.Mesh(
+  new THREE.PlaneGeometry(0.5, 0.33),
+  toonMat({ map: kuitansiSintaTex, side: THREE.DoubleSide })
+);
+sheet.rotation.x = -Math.PI / 2; // rata di meja; teks terbaca dari sisi selatan kamera
+sheet.position.set(0, 0.004, 0);
+sheet.castShadow = true;
+g.add(sheet);
+const backing = new THREE.Mesh(
+  new THREE.BoxGeometry(0.49, 0.004, 0.32),
+  toonMat({ color: 0xe8dcc0 })
+);
+backing.position.set(0, 0, 0);
+g.add(backing);
+    return g;
+}
+
+// Fotokopi kuitansi deposit Raka (EP04 S04) — lembar lepas close-up;
+// fotokopi hitam-putih dengan stempel FOTOKOPI (bukan asli).
+const fotokopiRakaTex = makeTex(512, 340, (ctx, w, h) => {
+  ctx.fillStyle = '#e9e9e9';
+  ctx.fillRect(0, 0, w, h);
+  ctx.strokeStyle = '#374151';
+  ctx.lineWidth = 4;
+  ctx.strokeRect(16, 16, w - 32, h - 32);
+  ctx.fillStyle = '#1f2937';
+  ctx.textAlign = 'left';
+  ctx.font = 'bold 30px monospace';
+  ctx.fillText('KUITANSI DEPOSIT', 36, 66);
+  ctx.font = '17px monospace';
+  ctx.fillText('KOS MELATI', 36, 96);
+  ctx.font = '20px monospace';
+  ctx.fillText('Nama penyewa : RAKA', 36, 146);
+  ctx.fillText('Untuk         : Deposit kamar', 36, 180);
+  ctx.font = 'bold 29px monospace';
+  ctx.fillText('Rp500.000', 36, 248);
+  ctx.font = '17px monospace';
+  ctx.fillText('Tanda tangan Ibu Kos:', 36, 286);
+  // Coretan tanda tangan
+  ctx.strokeStyle = '#1f2937';
+  ctx.lineWidth = 3;
+  ctx.lineCap = 'round';
+  ctx.beginPath();
+  ctx.moveTo(330, 282);
+  ctx.bezierCurveTo(370, 246, 400, 300, 440, 262);
+  ctx.bezierCurveTo(462, 240, 478, 282, 496, 266);
+  ctx.stroke();
+  // Stempel FOTOKOPI pudar khas fotokopi
+  ctx.save();
+  ctx.translate(392, 140);
+  ctx.rotate(-0.14);
+  ctx.strokeStyle = 'rgba(100,116,139,0.85)';
+  ctx.lineWidth = 4;
+  ctx.strokeRect(-92, -24, 184, 48);
+  ctx.fillStyle = 'rgba(100,116,139,0.85)';
+  ctx.font = '900 27px monospace';
+  ctx.textAlign = 'center';
+  ctx.fillText('FOTOKOPI', 0, 9);
+  ctx.restore();
+});
+
+// Celah cahaya bawah pintu (EP05 S07/S08) — strip terang tipis di kaki pintu.
+function buildCelahCahayaPintu() {
+const g = new THREE.Group();
+const strip = new THREE.Mesh(
+  new THREE.BoxGeometry(0.92, 0.025, 0.05),
+  new THREE.MeshBasicMaterial({ color: 0xffe9b0 })
+);
+strip.position.set(0, 0.013, 0);
+g.add(strip);
+    return g;
+}
+
+// Rak camilan sudut kamar (EP06) — dua tingkat: toples + kotak snack di
+// tingkat bawah, permukaan atas (y=0.9175 unscaled) buat dupa berpindah.
+function buildRakCamilan() {
+const g = new THREE.Group();
+const woodMat = toonMat({ color: 0x92400e });
+const woodDark = toonMat({ color: 0x78350f });
+[-0.40, 0.40].forEach((sx) => {
+  const side = new THREE.Mesh(new THREE.BoxGeometry(0.04, 0.92, 0.32), woodDark);
+  side.position.set(sx, 0.46, 0);
+  side.castShadow = true;
+  g.add(side);
+});
+[0.30, 0.90].forEach((sy) => {
+  const shelf = new THREE.Mesh(new THREE.BoxGeometry(0.84, 0.035, 0.32), woodMat);
+  shelf.position.set(0, sy, 0);
+  shelf.castShadow = true;
+  g.add(shelf);
+});
+const backPanel = new THREE.Mesh(new THREE.BoxGeometry(0.84, 0.55, 0.025), woodDark);
+backPanel.position.set(0, 0.30, -0.15);
+g.add(backPanel);
+// Toples camilan di tingkat bawah (atas papan y=0.3175)
+[[-0.24, 0xf59e0b], [-0.08, 0x22c55e], [0.08, 0xef4444]].forEach(([jx, jc]) => {
+  const jar = new THREE.Mesh(new THREE.CylinderGeometry(0.055, 0.055, 0.16, 14), toonMat({ color: jc }));
+  jar.position.set(jx, 0.40, 0.02);
+  jar.castShadow = true;
+  g.add(jar);
+  const lid = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.06, 0.03, 14), toonMat({ color: 0xf8fafc }));
+  lid.position.set(jx, 0.495, 0.02);
+  g.add(lid);
+});
+// Kotak snack tegak di tingkat bawah
+[[0.26, 0x2563eb], [0.38, 0xf97316]].forEach(([bx, bc]) => {
+  const box = new THREE.Mesh(new THREE.BoxGeometry(0.11, 0.19, 0.045), toonMat({ color: bc }));
+  box.position.set(bx - 0.06, 0.415, 0.03);
+  box.castShadow = true;
+  g.add(box);
+});
+// Atas: satu toples + kotak kecil di kiri (ruang kanan kosong untuk dupa)
+const topJar = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.05, 0.14, 14), toonMat({ color: 0x38bdf8 }));
+topJar.position.set(-0.26, 0.99, 0.0);
+topJar.castShadow = true;
+g.add(topJar);
+const topBox = new THREE.Mesh(new THREE.BoxGeometry(0.13, 0.10, 0.05), toonMat({ color: 0xeab308 }));
+topBox.position.set(-0.08, 0.97, 0.02);
+g.add(topBox);
+    return g;
+}
+
+function buildFotokopiKuitansiRaka() {
+const g = new THREE.Group();
+const sheet = new THREE.Mesh(
+  new THREE.PlaneGeometry(0.5, 0.33),
+  toonMat({ map: fotokopiRakaTex, side: THREE.DoubleSide })
+);
+sheet.rotation.x = -Math.PI / 2; // rata di meja; teks terbaca dari sisi selatan kamera
+sheet.position.set(0, 0.004, 0);
+sheet.castShadow = true;
+g.add(sheet);
+const backing = new THREE.Mesh(
+  new THREE.BoxGeometry(0.49, 0.004, 0.32),
+  toonMat({ color: 0xdcdcdc })
+);
+backing.position.set(0, 0, 0);
+g.add(backing);
+    return g;
+}
+
+function buildKacaBerembunBuku() {
+const g = new THREE.Group();
+const frame = new THREE.Mesh(
+  new THREE.BoxGeometry(0.56, 0.72, 0.04),
+  toonMat({ color: 0x334155 })
+);
+g.add(frame);
+const glass = new THREE.Mesh(
+  new THREE.PlaneGeometry(0.49, 0.65),
+  toonMat({ map: bukuBesarMirrorTex })
+);
+glass.position.set(0, 0, 0.023);
+g.add(glass);
+    return g;
+}
+
+function buildKacaBerembun500rb() {
+const g = new THREE.Group();
+const frame = new THREE.Mesh(
+  new THREE.BoxGeometry(0.56, 0.72, 0.04),
+  toonMat({ color: 0x334155 })
+);
+g.add(frame);
+const glass = new THREE.Mesh(
+  new THREE.PlaneGeometry(0.49, 0.65),
+  toonMat({ map: limaRatusMirrorTex })
+);
+glass.position.set(0, 0, 0.023);
+g.add(glass);
+    return g;
+}
+
+function buildKacaBerembunPrefix(tex) {
+const g = new THREE.Group();
+const frame = new THREE.Mesh(
+  new THREE.BoxGeometry(0.56, 0.72, 0.04),
+  toonMat({ color: 0x334155 })
+);
+g.add(frame);
+const glass = new THREE.Mesh(
+  new THREE.PlaneGeometry(0.49, 0.65),
+  toonMat({ map: tex })
+);
+glass.position.set(0, 0, 0.023);
+g.add(glass);
+    return g;
+}
+function buildKacaBerembunKosong() { return buildKacaBerembunPrefix(limaMirrorKosongTex); }
+function buildKacaBerembun5() { return buildKacaBerembunPrefix(limaMirror5Tex); }
+function buildKacaBerembun50() { return buildKacaBerembunPrefix(limaMirror50Tex); }
+function buildKacaBerembun500() { return buildKacaBerembunPrefix(limaMirror500Tex); }
+function buildKacaBerembun500r() { return buildKacaBerembunPrefix(limaMirror500rTex); }
+
+function buildKacaBerembunNamaKu() {
+const g = new THREE.Group();
+const frame = new THREE.Mesh(
+  new THREE.BoxGeometry(0.56, 0.72, 0.04),
+  toonMat({ color: 0x334155 })
+);
+g.add(frame);
+const glass = new THREE.Mesh(
+  new THREE.PlaneGeometry(0.49, 0.65),
+  toonMat({ map: namaKuMirrorTex })
+);
+glass.position.set(0, 0, 0.023);
+g.add(glass);
+    return g;
+}
+
+function buildHpTransfer500() {
+const g = new THREE.Group();
+const dock = new THREE.Mesh(new THREE.BoxGeometry(0.16, 0.02, 0.16), toonMat({ color: 0x334155 }));
+dock.position.set(0, 0.01, 0);
+g.add(dock);
+const body = new THREE.Mesh(new THREE.BoxGeometry(0.20, 0.36, 0.018), toonMat({ color: 0x0f172a }));
+body.position.set(0, 0.20, 0);
+body.rotation.x = -0.22;
+body.castShadow = true;
+g.add(body);
+const screen = new THREE.Mesh(
+  new THREE.PlaneGeometry(0.18, 0.33),
+  new THREE.MeshBasicMaterial({ map: transfer500Tex })
+);
+screen.position.set(0, 0, 0.011);
+body.add(screen);
+    return g;
+}
+
+// Senter tangan pemburu hantu (EP09) — badan silinder + ujung menyala.
+function buildSenterTangan() {
+const g = new THREE.Group();
+const body = new THREE.Mesh(new THREE.CylinderGeometry(0.028, 0.034, 0.17, 12), toonMat({ color: 0x1e293b }));
+body.rotation.x = Math.PI / 2;
+body.castShadow = true;
+g.add(body);
+const head = new THREE.Mesh(new THREE.CylinderGeometry(0.045, 0.032, 0.05, 12), toonMat({ color: 0x334155 }));
+head.rotation.x = Math.PI / 2;
+head.position.set(0, 0, 0.11);
+g.add(head);
+const lamp = new THREE.Mesh(
+  new THREE.CylinderGeometry(0.038, 0.038, 0.012, 12),
+  new THREE.MeshBasicMaterial({ color: 0xfff3b0 })
+);
+lamp.rotation.x = Math.PI / 2;
+lamp.position.set(0, 0, 0.14);
+g.add(lamp);
+    return g;
+}
+
+// Speaker portable kotak pemburu hantu (EP09 S05/S06).
+function buildSpeakerPortable() {
+const g = new THREE.Group();
+const box = new THREE.Mesh(new THREE.BoxGeometry(0.34, 0.46, 0.24), toonMat({ color: 0x111827 }));
+box.position.set(0, 0.23, 0);
+box.castShadow = true;
+g.add(box);
+const woofer = new THREE.Mesh(new THREE.CylinderGeometry(0.11, 0.11, 0.03, 20), toonMat({ color: 0x334155 }));
+woofer.rotation.x = Math.PI / 2;
+woofer.position.set(0, 0.30, 0.125);
+g.add(woofer);
+const tweeter = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.05, 0.03, 16), toonMat({ color: 0x475569 }));
+tweeter.rotation.x = Math.PI / 2;
+tweeter.position.set(0, 0.44, 0.125);
+g.add(tweeter);
+// gagang jinjing
+const handle = new THREE.Mesh(new THREE.TorusGeometry(0.09, 0.012, 8, 18, Math.PI), toonMat({ color: 0x0f172a }));
+handle.position.set(0, 0.47, 0);
+g.add(handle);
+    return g;
+}
+
+// HP layar grup warga (EP10 S03) — mode 1 phoneTextures.
+function buildHpGrupWarga() {
+const g = new THREE.Group();
+const dock = new THREE.Mesh(new THREE.BoxGeometry(0.16, 0.02, 0.16), toonMat({ color: 0x334155 }));
+dock.position.set(0, 0.01, 0);
+g.add(dock);
+const body = new THREE.Mesh(new THREE.BoxGeometry(0.20, 0.36, 0.018), toonMat({ color: 0x0f172a }));
+body.position.set(0, 0.20, 0);
+body.rotation.x = -0.22;
+body.castShadow = true;
+g.add(body);
+const screen = new THREE.Mesh(
+  new THREE.PlaneGeometry(0.18, 0.33),
+  new THREE.MeshBasicMaterial({ map: phoneTextures[1] })
+);
+screen.position.set(0, 0, 0.011);
+body.add(screen);
+    return g;
+}
+
+// HP layar ulasan bintang lima Raka (EP10 S07) — mode 2 phoneTextures.
+function buildHpUlasanRaka() {
+const g = new THREE.Group();
+const dock = new THREE.Mesh(new THREE.BoxGeometry(0.16, 0.02, 0.16), toonMat({ color: 0x334155 }));
+dock.position.set(0, 0.01, 0);
+g.add(dock);
+const body = new THREE.Mesh(new THREE.BoxGeometry(0.20, 0.36, 0.018), toonMat({ color: 0x0f172a }));
+body.position.set(0, 0.20, 0);
+body.rotation.x = -0.22;
+body.castShadow = true;
+g.add(body);
+const screen = new THREE.Mesh(
+  new THREE.PlaneGeometry(0.18, 0.33),
+  new THREE.MeshBasicMaterial({ map: phoneTextures[2] })
+);
+screen.position.set(0, 0, 0.011);
+body.add(screen);
+    return g;
+}
+
+function buildMugKopi() {
+const g = new THREE.Group();
+const mugMat = toonMat({ color: 0x0d9488 });
+const body = new THREE.Mesh(new THREE.CylinderGeometry(0.055, 0.048, 0.09, 20), mugMat);
+body.position.set(0, 0.045, 0);
+body.castShadow = true;
+g.add(body);
+const coffee = new THREE.Mesh(
+  new THREE.CylinderGeometry(0.047, 0.047, 0.006, 20),
+  toonMat({ color: 0x2b1608 })
+);
+coffee.position.set(0, 0.088, 0);
+g.add(coffee);
+const handle = new THREE.Mesh(new THREE.TorusGeometry(0.03, 0.008, 10, 20), mugMat);
+handle.position.set(0.062, 0.045, 0);
+handle.rotation.y = Math.PI / 2;
+g.add(handle);
+    return g;
+}
+
+function buildMejaTeras() {
+const g = new THREE.Group();
+const woodMat = toonMat({ color: 0x8a5a33 });
+const top = new THREE.Mesh(new THREE.CylinderGeometry(0.3, 0.3, 0.03, 24), woodMat);
+top.position.set(0, 0.45, 0);
+top.castShadow = true;
+top.receiveShadow = true;
+g.add(top);
+const leg = new THREE.Mesh(new THREE.CylinderGeometry(0.035, 0.035, 0.42, 12), woodMat);
+leg.position.set(0, 0.22, 0);
+leg.castShadow = true;
+g.add(leg);
+const base = new THREE.Mesh(new THREE.CylinderGeometry(0.22, 0.24, 0.025, 24), woodMat);
+base.position.set(0, 0.013, 0);
+base.castShadow = true;
+g.add(base);
+    return g;
+}
+
+function buildTumpukanPiring() {
+const g = new THREE.Group();
+const plateMat = toonMat({ color: 0xf8fafc });
+for (let i = 0; i < 4; i++) {
+  const plate = new THREE.Mesh(new THREE.CylinderGeometry(0.16, 0.105, 0.022, 20), plateMat);
+  plate.position.set((i % 2 ? 0.006 : -0.006), 0.012 + i * 0.024, 0);
+  plate.castShadow = true;
+  g.add(plate);
+}
+    return g;
+}
+
 
 function buildJejakKakiBasah() {
 const asset5Group = new THREE.Group();
@@ -770,6 +1455,11 @@ stepsCoords.forEach(([fx, fz, rot]) => {
 
 function buildLingkaranGaram() {
 const asset6Group = new THREE.Group();
+// Butiran garam seeded (deterministik antar-frame/render paralel) —
+// pola yang sama dengan efek_ketukan di assets-extra.js.
+const mulberry32 = (a) => () => { a |= 0; a = (a + 0x6D2B79F5) | 0; let t = Math.imul(a ^ (a >>> 15), 1 | a); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
+const rng = mulberry32(1302);
+const rand = () => rng();
 const saltMat = toonMat({ color: 0xf8fafc });
 const saltRing = new THREE.Mesh(new THREE.TorusGeometry(0.68, 0.026, 8, 36), saltMat);
 saltRing.rotation.x = Math.PI / 2;
@@ -783,14 +1473,14 @@ const dummy = new THREE.Object3D();
 for (let i = 0; i < grainCount; i++) {
   if (i < 160) {
     const a = (i / 160) * Math.PI * 2;
-    const r = 0.68 + (Math.random() - 0.5) * 0.14;
+    const r = 0.68 + (rand() - 0.5) * 0.14;
     dummy.position.set(Math.cos(a) * r, 0.008, Math.sin(a) * r);
   } else {
     // Spilled pile on side
-    dummy.position.set(0.45 + (Math.random() - 0.5) * 0.35, 0.008, 0.45 + (Math.random() - 0.5) * 0.35);
+    dummy.position.set(0.45 + (rand() - 0.5) * 0.35, 0.008, 0.45 + (rand() - 0.5) * 0.35);
   }
-  dummy.rotation.set(Math.random() * 3, Math.random() * 3, 0);
-  const s = 0.6 + Math.random() * 1.1;
+  dummy.rotation.set(rand() * 3, rand() * 3, 0);
+  const s = 0.6 + rand() * 1.1;
   dummy.scale.set(s, s * 0.6, s);
   dummy.updateMatrix();
   grainInst.setMatrixAt(i, dummy.matrix);
@@ -1154,7 +1844,6 @@ asset18Group.add(rulesBoard);
 
 function buildKarungBerasGaram() {
 const asset19Group = new THREE.Group();
-p2Group.add(asset19Group);
 
 const riceSack = new THREE.Mesh(
   new THREE.CylinderGeometry(0.22, 0.25, 0.56, 16),
@@ -1194,7 +1883,6 @@ asset19Group.add(jarLid);
 
 function buildTanggaLipat() {
 const asset20Group = new THREE.Group();
-p2Group.add(asset20Group);
 
 const aluMat = toonMat({ color: 0xcbd5e1 });
 // Front & back A-frame rails
@@ -1230,7 +1918,6 @@ asset20Group.add(topStep);
 function buildPosterMiring() {
 const asset21Group = new THREE.Group();
 asset21Group.rotation.z = -0.314; // Permanently tilted 18 degrees
-p2Group.add(asset21Group);
 
 const tiltedPoster = new THREE.Mesh(
   new THREE.BoxGeometry(0.56, 0.76, 0.015),
@@ -1258,7 +1945,6 @@ asset21Group.add(tapeBottomRight);
 
 function buildGenanganBasah() {
 const asset22Group = new THREE.Group();
-p2Group.add(asset22Group);
 
 const puddleMat = new THREE.MeshPhongMaterial({
   color: 0x0ea5e9,
@@ -1288,6 +1974,28 @@ export const Galeri22Factories = {
     poster_panel_rahasia: () => buildPosterPanel(),
     amplop_kuitansi: () => buildAmplopKuitansi(),
     kaca_berembun: () => buildKacaBerembun(),
+    kaca_berembun_bantu: () => buildKacaBerembunBantu(),
+    kartu_kode_ketukan: () => buildKartuKodeKetukan(),
+    kuitansi_sinta: () => buildKuitansiSinta(),
+    fotokopi_kuitansi_raka: () => buildFotokopiKuitansiRaka(),
+    celah_cahaya_pintu: () => buildCelahCahayaPintu(),
+    rak_camilan: () => buildRakCamilan(),
+    kaca_berembun_buku: () => buildKacaBerembunBuku(),
+    kaca_berembun_500rb: () => buildKacaBerembun500rb(),
+    kaca_berembun_kosong: () => buildKacaBerembunKosong(),
+    kaca_berembun_5: () => buildKacaBerembun5(),
+    kaca_berembun_50: () => buildKacaBerembun50(),
+    kaca_berembun_500: () => buildKacaBerembun500(),
+    kaca_berembun_500r: () => buildKacaBerembun500r(),
+    kaca_berembun_namaku: () => buildKacaBerembunNamaKu(),
+    hp_transfer_500rb: () => buildHpTransfer500(),
+    senter_tangan: () => buildSenterTangan(),
+    speaker_portable: () => buildSpeakerPortable(),
+    hp_grup_warga: () => buildHpGrupWarga(),
+    hp_ulasan_raka: () => buildHpUlasanRaka(),
+    mug_kopi: () => buildMugKopi(),
+    meja_teras_kecil: () => buildMejaTeras(),
+    tumpukan_piring: () => buildTumpukanPiring(),
     set_kamar_mandi: () => buildKamarMandi(),
     jejak_kaki_basah: () => buildJejakKakiBasah(),
     lingkaran_garam: () => buildLingkaranGaram(),
@@ -1296,6 +2004,7 @@ export const Galeri22Factories = {
     lemari_kamar13: () => buildLemariKamar13(),
     siluet_hantu_raka: () => buildSiluetHantu(),
     album_foto_raka: () => buildAlbumFoto(),
+    album_foto_kuno: () => buildAlbumFoto(), // placeholder node-safe; versi buku kuno dibangun controller (butuh DOM)
     kaus_motif_2019: () => buildKausMotif(),
     bukti_korsleting: () => buildBuktiKorsleting(),
     monitor_live_stream: () => buildMonitorLive(),

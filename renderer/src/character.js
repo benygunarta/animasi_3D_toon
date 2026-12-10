@@ -945,7 +945,8 @@ export function buildCharacterRig(config, geometries, gradientMap, outlineMat, v
         : expression === 'angry' || expression === 'disgusted'
         ? 0.9
         : 1.0;
-    eyeGroup.scale.set(eyeScale, eyeScale, 1);
+    const eyeScaleY = expression === 'calm' ? eyeScale * 0.62 : expression === 'dry' ? eyeScale * 0.72 : eyeScale;
+    eyeGroup.scale.set(eyeScale, eyeScaleY, 1);
 
     const sclera = new THREE.Mesh(
       geometries.sphereSmall,
@@ -957,8 +958,8 @@ export function buildCharacterRig(config, geometries, gradientMap, outlineMat, v
       geometries.sphereSmall,
       new THREE.MeshBasicMaterial({ color: isHorror ? '#dc2626' : '#1e1b2e' })
     );
-    const pupilOffsetX = expression === 'suspicious' ? 0.024 : 0;
-    const pupilOffsetY = expression === 'sad' ? -0.015 : expression === 'sleepy' ? -0.02 : 0;
+    const pupilOffsetX = expression === 'suspicious' ? 0.024 : expression === 'confused' ? (isLeft ? 0.012 : -0.012) : 0;
+    const pupilOffsetY = expression === 'sad' ? -0.015 : expression === 'sleepy' ? -0.02 : expression === 'calm' ? -0.012 : expression === 'confused' ? 0.008 : 0;
     pupil.position.set(pupilOffsetX, pupilOffsetY, 0.035);
     const pupilScale =
       expression === 'surprised' || expression === 'scared' || expression === 'creepy' ? 0.52 : 1.0;
@@ -1098,6 +1099,12 @@ export function buildCharacterRig(config, geometries, gradientMap, outlineMat, v
     rightBrowY = 0.69;
     leftBrowRotZ = 0.24;
     rightBrowRotZ = 0.28;
+  } else if (expression === 'confused') {
+    // BARU (EP03): alis bingung — satu terangkat tinggi miring, satu turun datar (asimetris kuat, beda dari suspicious)
+    leftBrowY = 0.80;
+    rightBrowY = 0.70;
+    leftBrowRotZ = 0.35;
+    rightBrowRotZ = 0.10;
   } else if (expression === 'disgusted') {
     leftBrowY = 0.74;
     rightBrowY = 0.68;
@@ -1108,6 +1115,17 @@ export function buildCharacterRig(config, geometries, gradientMap, outlineMat, v
     rightBrowY = 0.7;
     leftBrowRotZ = 0.06;
     rightBrowRotZ = -0.06;
+  } else if (expression === 'calm') {
+    leftBrowY = 0.71;
+    rightBrowY = 0.71;
+    leftBrowRotZ = 0.02;
+    rightBrowRotZ = -0.02;
+  } else if (expression === 'dry') {
+    // BARU (EP03): alis senyum kering — datar deadpan, satu sisi sedikit terangkat
+    leftBrowY = 0.72;
+    rightBrowY = 0.70;
+    leftBrowRotZ = 0.05;
+    rightBrowRotZ = -0.12;
   } else if (expression === 'sad' || expression === 'dizzy') {
     leftBrowY = 0.73;
     rightBrowY = 0.73;
@@ -1199,6 +1217,20 @@ export function buildCharacterRig(config, geometries, gradientMap, outlineMat, v
         position: [0, 0.02, 0],
         rotation: [0.2, 0, Math.PI],
         scale: [0.14, 0.11, 0.08],
+        noOutline: true,
+      })
+    );
+  } else if (expression === 'calm') {
+    // Senyum tipis rileks (tenang/mager): busur torus lebih kecil & datar dari 'happy'
+    mouthPivot.add(
+      createToonPart({
+        geometry: geometries.torus,
+        color: '#be123c',
+        gradientMap,
+        outlineMat,
+        position: [0, 0.015, 0],
+        rotation: [0.2, 0, Math.PI],
+        scale: [0.11, 0.065, 0.08],
         noOutline: true,
       })
     );
@@ -1298,6 +1330,34 @@ export function buildCharacterRig(config, geometries, gradientMap, outlineMat, v
         position: [0, -0.025, 0.01],
         rotation: [0, 0, Math.PI / 2 + 0.22],
         scale: [0.032, 0.13, 0.03],
+        noOutline: true,
+      })
+    );
+  } else if (expression === 'confused') {
+    // BARU (EP03): mulut ragu datar miring kecil (kapsul horizontal sedikit miring)
+    mouthPivot.add(
+      createToonPart({
+        geometry: geometries.capsule,
+        color: '#881337',
+        gradientMap,
+        outlineMat,
+        position: [0.005, -0.02, 0.01],
+        rotation: [0, 0, Math.PI / 2 + 0.18],
+        scale: [0.03, 0.11, 0.03],
+        noOutline: true,
+      })
+    );
+  } else if (expression === 'dry') {
+    // BARU (EP03): senyum kering satu sisi — smirk lebih kecil & datar dari 'suspicious'
+    mouthPivot.add(
+      createToonPart({
+        geometry: geometries.torus,
+        color: '#be123c',
+        gradientMap,
+        outlineMat,
+        position: [0.015, 0.01, 0],
+        rotation: [0.2, 0, Math.PI + 0.18],
+        scale: [0.11, 0.06, 0.08],
         noOutline: true,
       })
     );

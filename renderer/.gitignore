@@ -1,0 +1,12 @@
+node_modules/
+output/*
+!output/fonts/
+output/fonts/*
+!output/fonts/arialbd.ttf
+*.log
+colab/*.zip
+.DS_Store
+
+frames/
+audio/*-v2.wav
+audio/*.words.pre-v3.json

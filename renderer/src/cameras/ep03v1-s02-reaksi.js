@@ -1,34 +1,34 @@
 // Sudut kamera "ep03v1-s02-reaksi" — EP03 narasi final (satu sudut = satu file).
 export const shot = {
   "time": 11.62,
-  "end": 16.36,
+  "end": 16.5,
   "preset": "handheld",
   "transition": "cut",
   "cameraKeyframes": [
     {
       "time": 11.62,
       "pos": [
-        2.2,
-        2.2,
-        2.6
+        2.7,
+        2.5,
+        3.4
       ],
       "target": [
-        1.35,
-        1.9,
-        -1.35
+        0.7,
+        1.65,
+        -1.75
       ]
     },
     {
-      "time": 16.36,
+      "time": 16.5,
       "pos": [
-        2.1,
-        2.15,
-        2.3
+        2.55,
+        2.4,
+        3
       ],
       "target": [
-        1.35,
-        1.9,
-        -1.35
+        0.7,
+        1.65,
+        -1.75
       ]
     }
   ],

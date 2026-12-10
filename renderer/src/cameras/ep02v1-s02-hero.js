@@ -1,7 +1,7 @@
 // Sudut kamera "ep02v1-s02-hero" — EP02 narasi final (satu sudut = satu file).
 export const shot = {
   "time": 4.36,
-  "end": 8.84,
+  "end": 10.34,
   "preset": "push_in",
   "transition": "cut",
   "cameraKeyframes": [
@@ -20,7 +20,7 @@ export const shot = {
       "fov": 50
     },
     {
-      "time": 8.84,
+      "time": 10.34,
       "pos": [
         -4,
         1.4,

@@ -1,0 +1,176 @@
+{
+  "version": "1.0-ext",
+  "width": 1080,
+  "height": 1920,
+  "fps": 30,
+  "duration": 14,
+  "location": "kos-melati",
+  "renderer": {
+    "toneMapping": "aces",
+    "exposure": 1.05,
+    "outlineThickness": 0.032
+  },
+  "lighting": {
+    "preset": "window_day",
+    "exposure": 1.03,
+    "key": {
+      "intensity": 1.5,
+      "pos": [
+        7,
+        11,
+        11
+      ],
+      "target": [
+        -0.4,
+        1.6,
+        0.6
+      ]
+    },
+    "rim": {
+      "target": [
+        0.5,
+        1.8,
+        -2
+      ]
+    }
+  },
+  "narrationCues": [
+    {
+      "t": 0.34,
+      "character": "Dika",
+      "onScreen": false,
+      "text": "Di dalemnya ada amplop cokelat. Gue tarik isinya: selembar fotokopi kuitansi Deposit Rp500.000 atas nama Raka. Fotokopi, bukan asli. Tanda tangan Ibu Kos di bawahnya sama. Ini bukti, tapi belum lengkap."
+    }
+  ],
+  "objects": [
+    {
+      "assetId": "fotokopi_kuitansi_raka",
+      "keyframes": [
+        {
+          "time": 0,
+          "pos": [
+            0,
+            1.73,
+            -2.05
+          ],
+          "rot": [
+            0,
+            -0.25,
+            0
+          ],
+          "scale": [
+            1.6,
+            1.6,
+            1.6
+          ]
+        }
+      ]
+    },
+    {
+      "assetId": "amplop_kuitansi",
+      "keyframes": [
+        {
+          "time": 0,
+          "pos": [
+            -0.55,
+            1.72,
+            -2.2
+          ],
+          "rot": [
+            0,
+            0.2,
+            0
+          ],
+          "scale": [
+            0.6,
+            0.6,
+            0.6
+          ]
+        }
+      ]
+    }
+  ],
+  "characters": [
+    {
+      "config": {
+        "name": "Dika",
+        "gender": "laki",
+        "age": "dewasa",
+        "bodyType": "kurus",
+        "skinColor": "#e0ac69",
+        "hairColor": "#27272a",
+        "hairStyle": "neat",
+        "expression": "suspicious",
+        "shirtStyle": "tshirt",
+        "shirtColor": "#1c1f26",
+        "pantsColor": "#0f172a",
+        "shoeColor": "#111827",
+        "hasGlasses": false,
+        "hasCane": false,
+        "customHairOverride": true
+      },
+      "vibe": "normal",
+      "keyframes": [
+        {
+          "time": 0,
+          "pos": [
+            0,
+            0.41,
+            -0.1
+          ],
+          "rot": [
+            0,
+            3.141592653589793,
+            0
+          ],
+          "scale": [
+            1,
+            1,
+            1
+          ]
+        },
+        {
+          "time": 14,
+          "pos": [
+            0,
+            0.41,
+            -0.1
+          ],
+          "rot": [
+            0,
+            3.141592653589793,
+            0
+          ],
+          "scale": [
+            1,
+            1,
+            1
+          ]
+        }
+      ],
+      "tracks": [
+        {
+          "time": 0,
+          "animation": "show_paper",
+          "expression": "suspicious"
+        }
+      ]
+    }
+  ],
+  "shots": [
+    "k13e4-s04-fotokopi"
+  ],
+  "background": {
+    "preset": "day",
+    "fogDensity": 0.004
+  },
+  "atmosphere": {
+    "sun": false,
+    "motes": 0,
+    "groundMist": false,
+    "seed": 13
+  },
+  "wardrobeDoor": {
+    "mode": "closed"
+  }
+}

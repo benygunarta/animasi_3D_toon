@@ -1,0 +1,289 @@
+{
+  "version": "1.0-ext",
+  "width": 1080,
+  "height": 1920,
+  "fps": 30,
+  "duration": 16,
+  "location": "kos-melati",
+  "renderer": {
+    "toneMapping": "aces",
+    "exposure": 1.05,
+    "outlineThickness": 0.032
+  },
+  "lighting": {
+    "preset": "window_day",
+    "exposure": 1.03,
+    "key": {
+      "intensity": 1.5,
+      "pos": [
+        7,
+        11,
+        11
+      ],
+      "target": [
+        -0.4,
+        1.6,
+        0.6
+      ]
+    },
+    "rim": {
+      "target": [
+        -0.5,
+        1.6,
+        1.5
+      ]
+    }
+  },
+  "narrationCues": [
+    {
+      "t": 0.71,
+      "character": "Dika",
+      "onScreen": true,
+      "text": "Kilat HP gue memantul di kunci di tangannya. Dia melihatnya. Gue senyum tipis. \"Tawaran yang sangat mendadak ya, Bu.\" Fotokopinya sudah gue selipkan ke buku catatan."
+    }
+  ],
+  "objects": [],
+  "characters": [
+    {
+      "config": {
+        "name": "Dika",
+        "gender": "laki",
+        "age": "dewasa",
+        "bodyType": "kurus",
+        "skinColor": "#e0ac69",
+        "hairColor": "#27272a",
+        "hairStyle": "neat",
+        "expression": "suspicious",
+        "shirtStyle": "tshirt",
+        "shirtColor": "#1c1f26",
+        "pantsColor": "#0f172a",
+        "shoeColor": "#111827",
+        "hasGlasses": false,
+        "hasCane": false,
+        "customHairOverride": true
+      },
+      "vibe": "normal",
+      "keyframes": [
+        {
+          "time": 0,
+          "pos": [
+            -0.1,
+            0.41,
+            1.15
+          ],
+          "rot": [
+            0,
+            -0.217,
+            0
+          ],
+          "scale": [
+            1,
+            1,
+            1
+          ]
+        },
+        {
+          "time": 10.5,
+          "pos": [
+            -0.1,
+            0.41,
+            1.15
+          ],
+          "rot": [
+            0,
+            -0.217,
+            0
+          ],
+          "scale": [
+            1,
+            1,
+            1
+          ]
+        },
+        {
+          "time": 11.5,
+          "pos": [
+            -0.1,
+            0.41,
+            1.15
+          ],
+          "rot": [
+            0,
+            0.706,
+            0
+          ],
+          "scale": [
+            1,
+            1,
+            1
+          ]
+        },
+        {
+          "time": 14.5,
+          "pos": [
+            -0.1,
+            0.41,
+            1.15
+          ],
+          "rot": [
+            0,
+            0.706,
+            0
+          ],
+          "scale": [
+            1,
+            1,
+            1
+          ]
+        },
+        {
+          "time": 15.5,
+          "pos": [
+            -0.1,
+            0.41,
+            1.15
+          ],
+          "rot": [
+            0,
+            -0.217,
+            0
+          ],
+          "scale": [
+            1,
+            1,
+            1
+          ]
+        },
+        {
+          "time": 16,
+          "pos": [
+            -0.1,
+            0.41,
+            1.15
+          ],
+          "rot": [
+            0,
+            -0.217,
+            0
+          ],
+          "scale": [
+            1,
+            1,
+            1
+          ]
+        }
+      ],
+      "tracks": [
+        {
+          "time": 0,
+          "animation": "idle",
+          "expression": "playful"
+        },
+        {
+          "time": 0.71,
+          "animation": "talk",
+          "expression": "playful"
+        },
+        {
+          "time": 8.94,
+          "animation": "idle",
+          "expression": "suspicious"
+        },
+        {
+          "time": 10.6,
+          "animation": "hope_clasp",
+          "expression": "sad"
+        },
+        {
+          "time": 14.5,
+          "animation": "idle",
+          "expression": "suspicious"
+        }
+      ]
+    },
+    {
+      "config": {
+        "name": "Bu Lastri",
+        "gender": "perempuan",
+        "age": "dewasa",
+        "bodyType": "gemuk",
+        "skinColor": "#f1c27d",
+        "hairColor": "#1e1b18",
+        "hairStyle": "bun",
+        "expression": "suspicious",
+        "shirtStyle": "dress",
+        "shirtColor": "#9d174d",
+        "pantsColor": "#500724",
+        "shoeColor": "#111827",
+        "hasEyelashes": true,
+        "hasGlasses": false,
+        "hasCane": false,
+        "customHairOverride": true
+      },
+      "vibe": "normal",
+      "keyframes": [
+        {
+          "time": 0,
+          "pos": [
+            -1.15,
+            0.41,
+            1.9
+          ],
+          "rot": [
+            0,
+            2.191,
+            0
+          ],
+          "scale": [
+            1,
+            1,
+            1
+          ]
+        },
+        {
+          "time": 16,
+          "pos": [
+            -1.15,
+            0.41,
+            1.9
+          ],
+          "rot": [
+            0,
+            2.191,
+            0
+          ],
+          "scale": [
+            1,
+            1,
+            1
+          ]
+        }
+      ],
+      "tracks": [
+        {
+          "time": 0,
+          "animation": "idle",
+          "expression": "suspicious"
+        },
+        {
+          "time": 10.6,
+          "animation": "idle",
+          "expression": "angry"
+        }
+      ]
+    }
+  ],
+  "shots": [
+    "k13e4-s06-cu"
+  ],
+  "background": {
+    "preset": "day",
+    "fogDensity": 0.004
+  },
+  "atmosphere": {
+    "sun": false,
+    "motes": 0,
+    "groundMist": false,
+    "seed": 13
+  }
+}

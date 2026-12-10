@@ -6,8 +6,10 @@ export const location = {
   // background: preset studio (day/sunset/night/mist/greenscreen), hex, atau { preset, fogDensity }
   background: { preset: 'night', fogDensity: 0.015 },
   ground: { color: '#57534e', radius: 30 },
-  // lighting: nama rig (studio_clean/day_soft/golden_hour/night_moody/horror/noir/neon/greenscreen_even)
-  // atau objek { preset, ambient/hemi/key/rim override, exposure, flicker }
+  // lighting: nama rig (studio_clean/day_soft/golden_hour/night_moody/horror/noir/neon/greenscreen_even
+  //   + sinematik: cinematic_soft/window_day/golden_key/moonlight/firelight/candle_ritual/interrogation/
+  //   fluorescent_sick/blue_hour/backlit_silhouette/practical_night)
+  // atau objek { preset, ambient/hemi/key/fill/rim override, practicals[], exposure, shadows, flicker }
   lighting: 'night_moody',
   // atmosphere: { sun, godRays, motes: <jumlah>, groundMist, seed }
   atmosphere: { sun: false, motes: 60, groundMist: true, seed: 7 },

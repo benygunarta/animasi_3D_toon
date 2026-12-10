@@ -41,7 +41,7 @@ function createLedgerPageTexture(isRightPage = false) {
   // Header block
   ctx.fillStyle = '#243447';
   ctx.font = 'bold 20px monospace';
-  ctx.fillText(isRightPage ? 'BUKU KAS KOS â€” HAL. 42' : 'CATATAN PEMBAYARAN SEWA', 32, 46);
+  ctx.fillText(isRightPage ? 'BUKU KAS KOS - HAL. 42' : 'CATATAN PEMBAYARAN SEWA', 32, 46);
 
   ctx.strokeStyle = '#8b2635';
   ctx.lineWidth = 2.5;
@@ -201,7 +201,7 @@ function createReceiptTexture(isPhotocopy = false) {
     ctx.stroke();
     ctx.font = 'bold 11px monospace';
     ctx.fillStyle = '#c81d25';
-    ctx.fillText('LUNAS â€¢ ASLI', 343, 226);
+    ctx.fillText('LUNAS - ASLI', 343, 226);
 
     // Blue ink signature
     ctx.strokeStyle = '#0b3d91';
@@ -275,7 +275,7 @@ function createMeterDialTexture() {
 
   ctx.fillStyle = '#111827';
   ctx.font = 'bold 16px monospace';
-  ctx.fillText('METER kWh â€¢ KORIDOR', 28, 36);
+  ctx.fillText('METER kWh - KORIDOR', 28, 36);
 
   // Digital/roller kWh counter box
   ctx.fillStyle = '#1f2937';
@@ -389,7 +389,7 @@ function createRemotionLiveTexture() {
   ctx.fillRect(18, 18, 86, 28);
   ctx.fillStyle = '#ffffff';
   ctx.font = 'bold 15px monospace';
-  ctx.fillText('â— LIVE', 28, 37);
+  ctx.fillText('* LIVE', 28, 37);
 
   // Viewer counter
   ctx.fillStyle = 'rgba(15, 23, 42, 0.85)';
@@ -400,7 +400,7 @@ function createRemotionLiveTexture() {
   // Remotion HUD overlay tag
   ctx.fillStyle = '#38bdf8';
   ctx.font = 'bold 12px monospace';
-  ctx.fillText('REMOTION HUD v2.4 â€¢ CAM-02', 295, 36);
+  ctx.fillText('REMOTION HUD v2.4 - CAM-02', 295, 36);
 
   // EMF / Audio waveform bars
   ctx.fillStyle = '#10b981';

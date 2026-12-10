@@ -326,6 +326,413 @@ export const ExtraFactories = {
     g.add(makeMesh(new THREE.BoxGeometry(0.07, 0.95, 0.07), rope, [0.44, 0.48, 0.12], [0, 0, 0.18], false, true));
     return g;
   },
+
+  // Panci jatuh EP05 — panci dapur terbaring miring di lantai + tutupnya
+  // terlepas bersandar + centong di samping (beat "panci masih tergeletak
+  // di lantai dapur"). Titik 0 = lantai; badan panci miring ±75° seperti
+  // baru jatuh. Dibuat dengan helper toon yang sama.
+  panci_jatuh: (color = '#8f9aa6', accent = '#4b5563') => {
+    const g = new THREE.Group();
+    const metal = createMat(color);
+    const metalDark = createMat(accent);
+
+    // Badan panci terbaring miring (rotZ besar), bibir atas menghadap kamera +Z.
+    const body = makeMesh(new THREE.CylinderGeometry(0.27, 0.22, 0.2, 20, 1, true), metal, [0, 0.24, 0], [0.25, 0, 1.32]);
+    const bottom = makeMesh(new THREE.CylinderGeometry(0.22, 0.22, 0.03, 20), metalDark, [0.17, 0.13, -0.05], [0.25, 0, 1.32]);
+    g.add(body, bottom);
+    // Pegangan panci menunjuk ke kiri-bawah.
+    g.add(makeMesh(new THREE.BoxGeometry(0.34, 0.045, 0.07), metalDark, [-0.3, 0.1, 0.04], [0, 0.15, 0.5]));
+    // Tutup terlepas, bersandar miring di sisi kanan badan.
+    const lid = makeMesh(new THREE.CylinderGeometry(0.25, 0.27, 0.045, 20), metal, [0.38, 0.13, 0.18], [0.9, 0.3, 0.25]);
+    g.add(lid);
+    g.add(makeMesh(new THREE.SphereGeometry(0.045, 12, 10), metalDark, [0.4, 0.24, 0.14]));
+    // Centong tergeletak di depan (gagang + sendok dangkal).
+    g.add(makeMesh(new THREE.CylinderGeometry(0.018, 0.018, 0.42, 8), metalDark, [-0.08, 0.03, 0.42], [Math.PI / 2, 0, 0.35]));
+    const scoop = makeMesh(new THREE.SphereGeometry(0.075, 14, 10), metal, [-0.22, 0.035, 0.58]);
+    scoop.scale.set(1, 0.45, 1.25);
+    g.add(scoop);
+    return g;
+  },
+
+  // Jejak kaki basah EP05/EP06 — satu tapak telanjang (pola jejak_babi:
+  // tapak gelap + bibir tanah terang) supaya terbaca dari kamera insert
+  // terhadap tanah basah. Satu instance = satu langkah; arah jalan = +Z
+  // lokal (jari di depan). Pasang bergantian kiri/kanan di scene.
+  jejak_kaki: (color = '#241a12', accent = '#9a825f') => {
+    const g = new THREE.Group();
+    const mat = createMat(color);
+    const rimMat = createMat(accent);
+
+    // Bibir lumpur terang (seluruh tapak) + telapak gelap memanjang.
+    const rim = makeMesh(new THREE.SphereGeometry(0.17, 16, 10), rimMat, [0, 0.012, 0], [0, 0, 0], false, true);
+    rim.scale.set(0.72, 0.1, 1.7);
+    g.add(rim);
+    const sole = makeMesh(new THREE.SphereGeometry(0.145, 14, 10), mat, [0, 0.045, 0.02], [0, 0, 0], false, true);
+    sole.scale.set(0.62, 0.14, 1.55);
+    g.add(sole);
+    // Bantalan jari di depan (+Z) dan tumit di belakang.
+    const toes = makeMesh(new THREE.SphereGeometry(0.085, 12, 8), mat, [0, 0.05, 0.19], [0, 0, 0], false, true);
+    toes.scale.set(0.85, 0.28, 0.9);
+    g.add(toes);
+    const heel = makeMesh(new THREE.SphereGeometry(0.08, 12, 8), mat, [0, 0.045, -0.19], [0, 0, 0], false, true);
+    heel.scale.set(0.8, 0.3, 1.0);
+    g.add(heel);
+    return g;
+  },
+
+  // Kertas daftar korban EP06 — selembar kertas usang dari celah batu
+  // Sumur Jago: deretan nama + tahun kabur dan satu kata stempel berulang.
+  // Teks kanvas adalah lapisan teks publik (terlihat penonton), jadi kata
+  // sensitif ditulis tersensor TUMB4L sesuai aturan skill (sensor teks
+  // publik) — teks kanonis di naskah tetap kata utuh. Titik 0 = permukaan
+  // kertas (plane sedikit miring ditangani rotasi entri objek).
+  kertas_daftar: () => {
+    const g = new THREE.Group();
+    const canvas = document.createElement('canvas');
+    canvas.width = 640; canvas.height = 460;
+    const ctx = canvas.getContext('2d');
+    ctx.fillStyle = '#c9b183';
+    ctx.fillRect(0, 0, 640, 460);
+    // Noda usia (deterministik: fungsi sinus dari indeks sel, tanpa acak).
+    for (let i = 0; i < 26; i++) {
+      const x = (Math.sin(i * 37.7) * 0.5 + 0.5) * 640;
+      const y = (Math.sin(i * 91.3 + 2) * 0.5 + 0.5) * 460;
+      const r = 18 + (Math.sin(i * 53.1) * 0.5 + 0.5) * 46;
+      ctx.fillStyle = `rgba(122, 90, 48, ${0.05 + (i % 4) * 0.02})`;
+      ctx.beginPath(); ctx.arc(x, y, r, 0, Math.PI * 2); ctx.fill();
+    }
+    ctx.strokeStyle = 'rgba(74, 52, 28, 0.55)';
+    ctx.lineWidth = 4;
+    ctx.strokeRect(14, 14, 612, 432);
+    ctx.fillStyle = '#3d2c17';
+    ctx.font = 'bold 40px Arial, sans-serif';
+    ctx.textAlign = 'left';
+    const rows = [
+      'S. WIJAYA  ·  1968',
+      'M. RAHARJA  ·  1974',
+      'R. DEMIANTI  ·  1981',
+      'H. SANTOSO  ·  1989',
+      '— — — — —',
+      't a n p a   n a m a',
+    ];
+    rows.forEach((t, i) => ctx.fillText(t, 48, 92 + i * 58));
+    // Stempel merah miring berulang (tersensor untuk teks publik).
+    ctx.save();
+    ctx.translate(400, 368);
+    ctx.rotate(-0.16);
+    ctx.font = 'bold 62px Arial, sans-serif';
+    ctx.textAlign = 'center';
+    ctx.fillStyle = 'rgba(148, 28, 28, 0.72)';
+    ctx.fillText('TUMB4L', 0, 0);
+    ctx.strokeStyle = 'rgba(148, 28, 28, 0.55)';
+    ctx.lineWidth = 5;
+    ctx.strokeRect(-158, -52, 316, 76);
+    ctx.restore();
+    const tex = new THREE.CanvasTexture(canvas);
+    tex.anisotropy = 4;
+    const mat = new THREE.MeshBasicMaterial({ map: tex, side: THREE.DoubleSide });
+    const paper = new THREE.Mesh(new THREE.PlaneGeometry(0.58, 0.42), mat);
+    paper.rotation.x = -Math.PI / 2;
+    paper.userData.noOutline = true;
+    paper.userData.noShadow = true;
+    g.add(paper);
+    return g;
+  },
+
+  // Kabut bibir sumur EP05 — gumpalan kabut pucat transparan yang naik
+  // dari bibir Sumur Jago ("mengembuskan kabut seperti napas"). MeshBasic
+  // transparan tanpa outline (elemen atmosfer, bukan properti padat);
+  // gerak naik/tumbuh lewat keyframe scale/pos entri objek.
+  kabut_sumur: () => {
+    const g = new THREE.Group();
+    const mat = new THREE.MeshBasicMaterial({ color: '#cbd5e1', transparent: true, opacity: 0.32, depthWrite: false });
+    const blobs = [
+      [0, 0.14, 0, 0.55], [-0.4, 0.2, 0.15, 0.42], [0.42, 0.18, -0.1, 0.46],
+      [-0.15, 0.34, -0.3, 0.38], [0.25, 0.3, 0.3, 0.34], [0, 0.48, 0, 0.4],
+    ];
+    for (const [x, y, z, r] of blobs) {
+      const m = new THREE.Mesh(new THREE.SphereGeometry(r, 14, 10), mat);
+      m.position.set(x, y, z);
+      m.scale.set(1.25, 0.5, 1.1);
+      m.userData.noOutline = true;
+      m.userData.noShadow = true;
+      g.add(m);
+    }
+    return g;
+  },
+
+  // Bayangan besar EP06 — massa gelap tak utuh di balik bibir sumur dalam
+  // kabut ("bayangan besar bergerak, tidak utuh, tidak jelas"). Sengaja
+  // BUKAN sosok bermata/makhluk: gumpalan gelap transparan tanpa fitur,
+  // selalu di balik bibir sumur dan kabut, kamera tidak pernah menatap
+  // turun ke lubang (anti-reveal §13). Merayap lewat keyframe entri objek.
+  bayangan_sumur: () => {
+    const g = new THREE.Group();
+    const mat = new THREE.MeshBasicMaterial({ color: '#05050a', transparent: true, opacity: 0.52, depthWrite: false });
+    const blobs = [
+      [0, 0.7, 0, 0.85, 1.15], [-0.7, 0.45, 0.1, 0.55, 0.8],
+      [0.7, 0.5, -0.05, 0.6, 0.9], [0.15, 1.5, -0.1, 0.5, 0.85], [-0.25, 0.25, 0.25, 0.45, 0.55],
+    ];
+    for (const [x, y, z, r, sy] of blobs) {
+      const m = new THREE.Mesh(new THREE.SphereGeometry(r, 16, 12), mat);
+      m.position.set(x, y, z);
+      m.scale.set(1, sy, 1);
+      m.userData.noOutline = true;
+      m.userData.noShadow = true;
+      g.add(m);
+    }
+    return g;
+  },
+
+  // Mata merah samar EP07 — dua titik merah redup di dalam kabut di balik
+  // massa bayangan ("mata merah redup" pada narasi). Sengaja hanya dua
+  // titik cahaya tanpa wajah/badan: wujudnya tetap tidak gambang (§13).
+  mata_bayangan: () => {
+    const g = new THREE.Group();
+    const mat = new THREE.MeshBasicMaterial({ color: '#e01e14', transparent: true, opacity: 0.8 });
+    for (const x of [-0.19, 0.19]) {
+      const m = new THREE.Mesh(new THREE.SphereGeometry(0.055, 12, 10), mat);
+      m.position.set(x, 0, 0);
+      m.scale.set(1, 1.35, 0.6);
+      m.userData.noOutline = true;
+      m.userData.noShadow = true;
+      g.add(m);
+    }
+    return g;
+  },
+
+  // Lukisan keluarga roboh EP07/EP08 — bingkai kayu tergeletak miring di
+  // lantai dengan satu sudut terlipat + lukisan keluarga tergambar kanvas
+  // (siluet sederhana: dua dewasa, satu anak, satu lansia) + kertas-kertas
+  // berhamburan di sekelilingnya. Teks tidak ada pada lukisan (gambar murni).
+  lukisan_roboh: (color = '#6b4632', accent = '#2a1e15') => {
+    const g = new THREE.Group();
+    const frameMat = createMat(color);
+    const darkMat = createMat(accent);
+    const canvasEl = document.createElement('canvas');
+    canvasEl.width = 512; canvasEl.height = 380;
+    const ctx = canvasEl.getContext('2d');
+    ctx.fillStyle = '#8a7a5c';
+    ctx.fillRect(0, 0, 512, 380);
+    ctx.fillStyle = '#a08b64';
+    ctx.fillRect(0, 240, 512, 140);
+    // Empat sosok keluarga (kepala + badan) berdiri berurutan.
+    const figures = [
+      [118, 150, 34, '#5b3413'], [196, 162, 30, '#14532d'],
+      [268, 196, 22, '#7f1d1d'], [344, 142, 32, '#3f3f46'],
+    ];
+    for (const [x, y, r, c] of figures) {
+      ctx.fillStyle = '#e8dcc0';
+      ctx.beginPath(); ctx.arc(x, y, r, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = c;
+      ctx.fillRect(x - r * 0.85, y + r * 0.9, r * 1.7, 150);
+    }
+    const tex = new THREE.CanvasTexture(canvasEl);
+    tex.anisotropy = 4;
+    const picMat = new THREE.MeshBasicMaterial({ map: tex, side: THREE.DoubleSide });
+    const tilt = new THREE.Group();
+    tilt.rotation.x = -1.18;
+    tilt.position.set(0, 0.3, 0);
+    const pic = new THREE.Mesh(new THREE.PlaneGeometry(1.06, 0.78), picMat);
+    pic.userData.noOutline = true;
+    pic.userData.noShadow = true;
+    tilt.add(pic);
+    // Bingkai: empat batang kayu mengelilingi lukisan.
+    tilt.add(makeMesh(new THREE.BoxGeometry(1.18, 0.07, 0.04), frameMat, [0, 0.425, 0.005]));
+    tilt.add(makeMesh(new THREE.BoxGeometry(1.18, 0.07, 0.04), frameMat, [0, -0.425, 0.005]));
+    tilt.add(makeMesh(new THREE.BoxGeometry(0.07, 0.9, 0.04), frameMat, [-0.565, 0, 0.005]));
+    tilt.add(makeMesh(new THREE.BoxGeometry(0.07, 0.9, 0.04), frameMat, [0.565, 0, 0.005]));
+    // Sudut kanan bawah terlipat menonjol ke depan (beat "satu sudut tertarik").
+    const fold = makeMesh(new THREE.BoxGeometry(0.2, 0.16, 0.03), darkMat, [0.5, -0.36, 0.09], [0.5, 0, -0.3]);
+    tilt.add(fold);
+    g.add(tilt);
+    // Kertas berhamburan di lantai sekeliling bingkai (polos bergoresan).
+    const paperMat = createMat('#d9c9a3');
+    const paperSpots = [[-0.85, 0.35, 0.4], [0.75, 0.5, -0.3], [-0.6, -0.45, 1.1], [0.95, -0.35, 0.8], [0.1, 0.75, 0.2]];
+    for (const [x, z, r] of paperSpots) {
+      g.add(makeMesh(new THREE.BoxGeometry(0.3, 0.012, 0.22), paperMat, [x, 0.015, z], [0, r, 0], false, true));
+    }
+    return g;
+  },
+
+  // Kertas berjatuhan EP08 — empat lembar kertas melayang/jatuh perlahan
+  // di dalam rumah ("kertas berjatuhan" tanpa sebab). Gerak jatuh & putar
+  // lewat keyframe entri objek (satu grup bergerak bersama).
+  kertas_jatuh: (color = '#d9c9a3') => {
+    const g = new THREE.Group();
+    const paperMat = createMat(color);
+    const spots = [[-0.4, 0, 0.1, 0.3], [0.25, 0.35, -0.2, -0.2], [0.6, -0.25, 0.3, 0.9], [-0.15, -0.4, -0.35, 1.4]];
+    for (const [x, y, z, r] of spots) {
+      g.add(makeMesh(new THREE.BoxGeometry(0.28, 0.01, 0.2), paperMat, [x, y, z], [0.4 + r * 0.15, r, 0.2], false, true));
+    }
+    return g;
+  },
+
+  // Kunci kecil EP08–EP10 — kunci kuningan tua kecil dengan kepala cincin:
+  // "kunci kecil aneh yang mungkin milik Sumur Jago" yang disimpan Yuda
+  // bukan untuk membuka, melainkan untuk memutus ikatan. Arah +X lokal.
+  kunci_kecil: (color = '#a16207', accent = '#713f12') => {
+    const g = new THREE.Group();
+    const brass = createMat(color);
+    const brassDark = createMat(accent);
+    // Kepala kunci: cincin gantungan.
+    g.add(makeMesh(new THREE.TorusGeometry(0.045, 0.012, 8, 20), brass, [0, 0, 0], [0, Math.PI / 2, 0]));
+    // Batang kunci sepanjang +X.
+    g.add(makeMesh(new THREE.CylinderGeometry(0.014, 0.014, 0.15, 10), brass, [0.11, 0, 0], [0, 0, Math.PI / 2]));
+    // Kalung penguat dekat kepala.
+    g.add(makeMesh(new THREE.TorusGeometry(0.024, 0.009, 8, 16), brassDark, [0.055, 0, 0], [0, Math.PI / 2, 0]));
+    // Gigi kunci di ujung (dua tonjolan ke bawah).
+    g.add(makeMesh(new THREE.BoxGeometry(0.03, 0.045, 0.012), brassDark, [0.16, -0.028, 0]));
+    g.add(makeMesh(new THREE.BoxGeometry(0.022, 0.032, 0.012), brassDark, [0.195, -0.022, 0]));
+    return g;
+  },
+
+  // Separuh simbol lantai EP09 — setengah lingkaran goresan + jari-jari di
+  // lantai (pola tanda_ladang). Dua instance sebagai pasangan cermin yang
+  // terpisah di beat "simbol retak": posisi entri objek digeser berlawanan
+  // arah sumbu lokalnya, bukan factory yang retak.
+  simbol_lantai: (color = '#241a12', accent = '#9a825f') => {
+    const g = new THREE.Group();
+    const mat = createMat(color);
+    const rimMat = createMat(accent);
+    // Bibir terang separuh lingkaran (tonjolan tanah pipih).
+    const rimGeo = new THREE.CylinderGeometry(0.58, 0.58, 0.02, 24, 1, false, 0, Math.PI);
+    const rim = makeMesh(rimGeo, rimMat, [0, 0.012, 0], [0, 0, 0], false, true);
+    g.add(rim);
+    const discGeo = new THREE.CylinderGeometry(0.52, 0.52, 0.03, 24, 1, false, 0, Math.PI);
+    g.add(makeMesh(discGeo, mat, [0, 0.045, 0], [0, 0, 0], false, true));
+    // Setengah cincin goresan + tiga jari radial.
+    const ring = makeMesh(new THREE.TorusGeometry(0.38, 0.028, 8, 24, Math.PI), rimMat, [0, 0.055, 0], [Math.PI / 2, 0, 0], false, true);
+    ring.scale.set(1, 1, 0.5);
+    g.add(ring);
+    for (const a of [0.5, 1.05, 1.6]) {
+      g.add(makeMesh(new THREE.BoxGeometry(0.3, 0.03, 0.055), mat,
+        [Math.cos(a) * 0.2, 0.055, -Math.sin(a) * 0.2], [0, a, 0], false, true));
+    }
+    return g;
+  },
+
+  // Efek ketukan pintu (Kamar 13 S04): ring kejut + debu + partikel teks
+  // "TOK" yang berkumpul sesaat + sorot sangat samar yang
+  // berdenyut pada tiga ketukan narasi (t≈2,35/2,75/3,15 dtk lokal scene),
+  // digerakkan userData.animFn dari waktu internal terakumulasi controller.
+  // Titik 0 = titik ketukan pada daun pintu (mirror sisi dalam kamar:
+  // putar grup rotY π lewat entri objek). Ukuran dalam meter dunia.
+  efek_ketukan: () => {
+    const g = new THREE.Group();
+    const mulberry32 = (a) => () => { a |= 0; a = (a + 0x6D2B79F5) | 0; let t = Math.imul(a ^ (a >>> 15), 1 | a); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
+    const rng = mulberry32(1313);
+
+    const glowMat = new THREE.MeshBasicMaterial({ color: '#ffcf8a', transparent: true, opacity: 0, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide });
+    const glow = new THREE.Mesh(new THREE.CircleGeometry(0.22, 32), glowMat);
+    glow.userData.noOutline = true;
+    g.add(glow);
+
+    const ringMat = new THREE.MeshBasicMaterial({ color: '#ffd9a0', transparent: true, opacity: 0, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide });
+    const ring = new THREE.Mesh(new THREE.TorusGeometry(0.10, 0.006, 8, 40), ringMat);
+    ring.userData.noOutline = true;
+    g.add(ring);
+
+    const N = 70;
+    const seeds = [];
+    const posArr = new Float32Array(N * 3);
+    for (let i = 0; i < N; i++) {
+      const ang = rng() * Math.PI * 2;
+      const rad = 0.02 + rng() * 0.3;
+      seeds.push([Math.cos(ang) * rad, Math.sin(ang) * rad, rng() * 0.1]);
+    }
+    const pgeo = new THREE.BufferGeometry();
+    pgeo.setAttribute('position', new THREE.BufferAttribute(posArr, 3));
+    const pmat = new THREE.PointsMaterial({ color: '#d9c9a3', size: 0.028, transparent: true, opacity: 0, depthWrite: false });
+    const pts = new THREE.Points(pgeo, pmat);
+    pts.frustumCulled = false;
+    g.add(pts);
+
+    // Partikel teks "TOK": bitmap 5x7 T-O-K, tiap sel berisi 3 partikel.
+    // Partikel berhambur dari titik ketuk lalu berkumpul membentuk huruf
+    // selama denyut berlangsung, kemudian buyar (animFn di bawah).
+    const GLYPHS = {
+      T: ["11111", "00100", "00100", "00100", "00100", "00100", "00100"],
+      O: ["01110", "10001", "10001", "10001", "10001", "10001", "01110"],
+      K: ["10001", "10010", "10100", "11000", "10100", "10010", "10001"],
+    };
+    const CELL = 0.038;
+    const textTargets = [];
+    const textStarts = [];
+    "TOK".split("").forEach((ch, li) => {
+      GLYPHS[ch].forEach((rowStr, r) => {
+        [...rowStr].forEach((bit, c) => {
+          if (bit !== "1") return;
+          for (let k = 0; k < 3; k++) {
+            textTargets.push([(li * 6 + c - 8) * CELL + (rng() - 0.5) * 0.016, (3 - r) * CELL + (rng() - 0.5) * 0.016, rng() * 0.02]);
+            const a2 = rng() * Math.PI * 2, r2 = 0.02 + rng() * 0.06;
+            textStarts.push([Math.cos(a2) * r2, Math.sin(a2) * r2, rng() * 0.05]);
+          }
+        });
+      });
+    });
+    const NT = textTargets.length;
+    const tgeo = new THREE.BufferGeometry();
+    tgeo.setAttribute('position', new THREE.BufferAttribute(new Float32Array(NT * 3), 3));
+    const tmat = new THREE.PointsMaterial({ color: '#ffedbe', size: 0.03, transparent: true, opacity: 0, depthWrite: false });
+    const tpts = new THREE.Points(tgeo, tmat);
+    tpts.frustumCulled = false;
+    g.add(tpts);
+
+    const lamp = new THREE.PointLight('#ffb45c', 0, 4.5, 2);
+    lamp.position.set(0, 0, 0.55);
+    g.add(lamp);
+
+    const bursts = [2.35, 2.75, 3.15];
+    let tAcc = 0;
+    g.userData.animFn = (dt) => {
+      tAcc += dt;
+      let glowO = 0, ringO = 0, ringS = 1, dustO = 0, inten = 0;
+      for (const b of bursts) {
+        const u = (tAcc - b) / 0.55;
+        if (u >= 0 && u < 1) {
+          const e = Math.sin(u * Math.PI);
+          glowO = Math.max(glowO, e);
+          ringO = Math.max(ringO, (1 - u) * 0.55);
+          ringS = Math.max(ringS, 1 + u * 1.4);
+          dustO = Math.max(dustO, Math.sin(Math.min(1, u * 1.4) * Math.PI * 0.5) * (1 - u * 0.4));
+          inten = Math.max(inten, e * 0.35);
+        }
+      }
+      glowMat.opacity = glowO * 0.04;
+      ringMat.opacity = ringO;
+      ring.scale.setScalar(ringS);
+      pmat.opacity = dustO * 0.9;
+      lamp.intensity = inten;
+      // Getaran kecil di titik ketuk (bukan portal): grup berdenyut halus
+      // mengikuti envelope ketukan yang sedang aktif.
+      const j = inten / 0.35;
+      g.position.set(Math.sin(tAcc * 85) * 0.006 * j, Math.cos(tAcc * 71) * 0.005 * j, 0);
+      const pos = pgeo.attributes.position;
+      const spread = 0.25 + dustO * 2.3;
+      for (let i = 0; i < N; i++) {
+        pos.setXYZ(i, seeds[i][0] * spread, seeds[i][1] * spread, seeds[i][2] * dustO);
+      }
+      pos.needsUpdate = true;
+      // Partikel teks "TOK": berkumpul dari hamburan titik ketuk membentuk
+      // huruf mengikuti denyut terakhir, lalu buyar seiring envelope turun.
+      let tu = -1;
+      for (const b of bursts) { const u = (tAcc - b) / 0.55; if (u >= 0 && u < 1) tu = u; }
+      const tpos = tgeo.attributes.position;
+      if (tu >= 0) {
+        const ease = 1 - Math.pow(1 - Math.min(1, tu * 1.7), 3);
+        const drift = 1 + Math.max(0, tu - 0.6) * 0.35;
+        for (let i = 0; i < NT; i++) {
+          const sx = textStarts[i][0], sy = textStarts[i][1], sz = textStarts[i][2];
+          const tx = textTargets[i][0] * drift, ty = textTargets[i][1] * drift, tz = textTargets[i][2];
+          tpos.setXYZ(i, sx + (tx - sx) * ease, sy + (ty - sy) * ease, sz + (tz - sz) * ease);
+        }
+        tmat.opacity = Math.sin(Math.min(1, tu) * Math.PI) * 0.95;
+      } else tmat.opacity = 0;
+      tpos.needsUpdate = true;
+    };
+    return g;
+  },
 };
 
 export default ExtraFactories;

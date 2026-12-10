@@ -29,6 +29,14 @@ export const location = {
       assetId: 'kos_5_kamar_terbuka',
       keyframes: [{ time: 0, pos: [0, 0, 0], rot: [0, 0, 0], scale: [1.7, 1.7, 1.7] }],
     },
+    {
+      // Atap pelana + plafon terpisah (assets-kos.js `atap_kos`): varian
+      // terbuka menyembunyikan atap bawaannya sehingga dari banyak sudut
+      // terlihat void di atas dinding kamar. Objek ini menutupnya tanpa
+      // mengubah pintu/jendela/lemari terbuka kamera interior.
+      assetId: 'atap_kos',
+      keyframes: [{ time: 0, pos: [0, 0, 0], rot: [0, 0, 0], scale: [1.7, 1.7, 1.7] }],
+    },
   ],
 };
 export default location;

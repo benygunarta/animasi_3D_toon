@@ -1,0 +1,894 @@
+{
+ "file": "kamar13-ep04-v2.wav",
+ "duration": 108.0,
+ "language": "id",
+ "segments": [
+  {
+   "start": 3.3,
+   "end": 10.72,
+   "text": "Poster di kamar gue selalu miring tiap pagi, pas iseng gue pencet, ternyata nyimpen rahasia 500 ribu.",
+   "words": [
+    {
+     "w": "Poster",
+     "start": 3.3,
+     "end": 3.66
+    },
+    {
+     "w": "di",
+     "start": 3.66,
+     "end": 3.9
+    },
+    {
+     "w": "kamar",
+     "start": 3.9,
+     "end": 4.16
+    },
+    {
+     "w": "gue",
+     "start": 4.16,
+     "end": 4.38
+    },
+    {
+     "w": "selalu",
+     "start": 4.38,
+     "end": 4.96
+    },
+    {
+     "w": "miring",
+     "start": 4.96,
+     "end": 5.42
+    },
+    {
+     "w": "tiap",
+     "start": 5.42,
+     "end": 5.68
+    },
+    {
+     "w": "pagi,",
+     "start": 5.68,
+     "end": 5.96
+    },
+    {
+     "w": "pas",
+     "start": 6.2,
+     "end": 6.44
+    },
+    {
+     "w": "iseng",
+     "start": 6.44,
+     "end": 6.72
+    },
+    {
+     "w": "gue",
+     "start": 6.72,
+     "end": 6.94
+    },
+    {
+     "w": "pencet,",
+     "start": 6.94,
+     "end": 7.4
+    },
+    {
+     "w": "ternyata",
+     "start": 7.82,
+     "end": 8.32
+    },
+    {
+     "w": "nyimpen",
+     "start": 8.32,
+     "end": 9.04
+    },
+    {
+     "w": "rahasia",
+     "start": 9.04,
+     "end": 9.54
+    },
+    {
+     "w": "500",
+     "start": 9.54,
+     "end": 10.06
+    },
+    {
+     "w": "ribu.",
+     "start": 10.06,
+     "end": 10.72
+    }
+   ]
+  },
+  {
+   "start": 22.5,
+   "end": 26.26,
+   "text": "Sejak hari pertama masuk, ada poster band di dinding yang posisinya nanggung.",
+   "words": [
+    {
+     "w": "Sejak",
+     "start": 22.5,
+     "end": 23.1
+    },
+    {
+     "w": "hari",
+     "start": 23.1,
+     "end": 23.24
+    },
+    {
+     "w": "pertama",
+     "start": 23.24,
+     "end": 23.42
+    },
+    {
+     "w": "masuk,",
+     "start": 23.42,
+     "end": 23.78
+    },
+    {
+     "w": "ada",
+     "start": 24.1,
+     "end": 24.28
+    },
+    {
+     "w": "poster",
+     "start": 24.28,
+     "end": 24.52
+    },
+    {
+     "w": "band",
+     "start": 24.52,
+     "end": 24.82
+    },
+    {
+     "w": "di",
+     "start": 24.82,
+     "end": 24.98
+    },
+    {
+     "w": "dinding",
+     "start": 24.98,
+     "end": 25.22
+    },
+    {
+     "w": "yang",
+     "start": 25.22,
+     "end": 25.36
+    },
+    {
+     "w": "posisinya",
+     "start": 25.36,
+     "end": 25.84
+    },
+    {
+     "w": "nanggung.",
+     "start": 25.84,
+     "end": 26.26
+    }
+   ]
+  },
+  {
+   "start": 26.96,
+   "end": 30.2,
+   "text": "Tiap kali gue lurusin sebelum tidur, besok paginya udah miring lagi.",
+   "words": [
+    {
+     "w": "Tiap",
+     "start": 26.96,
+     "end": 27.16
+    },
+    {
+     "w": "kali",
+     "start": 27.16,
+     "end": 27.34
+    },
+    {
+     "w": "gue",
+     "start": 27.34,
+     "end": 27.46
+    },
+    {
+     "w": "lurusin",
+     "start": 27.46,
+     "end": 27.86
+    },
+    {
+     "w": "sebelum",
+     "start": 27.86,
+     "end": 28.14
+    },
+    {
+     "w": "tidur,",
+     "start": 28.14,
+     "end": 28.48
+    },
+    {
+     "w": "besok",
+     "start": 28.94,
+     "end": 29.18
+    },
+    {
+     "w": "paginya",
+     "start": 29.18,
+     "end": 29.5
+    },
+    {
+     "w": "udah",
+     "start": 29.5,
+     "end": 29.68
+    },
+    {
+     "w": "miring",
+     "start": 29.68,
+     "end": 29.9
+    },
+    {
+     "w": "lagi.",
+     "start": 29.9,
+     "end": 30.2
+    }
+   ]
+  },
+  {
+   "start": 30.9,
+   "end": 32.84,
+   "text": "Awalnya gue kira temboknya geter kena kereta.",
+   "words": [
+    {
+     "w": "Awalnya",
+     "start": 30.9,
+     "end": 31.16
+    },
+    {
+     "w": "gue",
+     "start": 31.16,
+     "end": 31.34
+    },
+    {
+     "w": "kira",
+     "start": 31.34,
+     "end": 31.54
+    },
+    {
+     "w": "temboknya",
+     "start": 31.54,
+     "end": 31.94
+    },
+    {
+     "w": "geter",
+     "start": 31.94,
+     "end": 32.28
+    },
+    {
+     "w": "kena",
+     "start": 32.28,
+     "end": 32.46
+    },
+    {
+     "w": "kereta.",
+     "start": 32.46,
+     "end": 32.84
+    }
+   ]
+  },
+  {
+   "start": 33.54,
+   "end": 38.3,
+   "text": "Tapi malem itu, pas gue neken sudut posternya, panel kecil di baliknya malah kebuka.",
+   "words": [
+    {
+     "w": "Tapi",
+     "start": 33.54,
+     "end": 33.78
+    },
+    {
+     "w": "malem",
+     "start": 33.78,
+     "end": 34.0
+    },
+    {
+     "w": "itu,",
+     "start": 34.0,
+     "end": 34.26
+    },
+    {
+     "w": "pas",
+     "start": 34.64,
+     "end": 34.82
+    },
+    {
+     "w": "gue",
+     "start": 34.82,
+     "end": 35.0
+    },
+    {
+     "w": "neken",
+     "start": 35.0,
+     "end": 35.2
+    },
+    {
+     "w": "sudut",
+     "start": 35.2,
+     "end": 35.5
+    },
+    {
+     "w": "posternya,",
+     "start": 35.5,
+     "end": 36.04
+    },
+    {
+     "w": "panel",
+     "start": 36.44,
+     "end": 36.76
+    },
+    {
+     "w": "kecil",
+     "start": 36.76,
+     "end": 37.26
+    },
+    {
+     "w": "di",
+     "start": 37.26,
+     "end": 37.4
+    },
+    {
+     "w": "baliknya",
+     "start": 37.4,
+     "end": 37.8
+    },
+    {
+     "w": "malah",
+     "start": 37.8,
+     "end": 37.98
+    },
+    {
+     "w": "kebuka.",
+     "start": 37.98,
+     "end": 38.3
+    }
+   ]
+  },
+  {
+   "start": 40.14,
+   "end": 41.86,
+   "text": "Di dalemnya ada amplop cokelat.",
+   "words": [
+    {
+     "w": "Di",
+     "start": 40.14,
+     "end": 40.54
+    },
+    {
+     "w": "dalemnya",
+     "start": 40.54,
+     "end": 40.94
+    },
+    {
+     "w": "ada",
+     "start": 40.94,
+     "end": 41.08
+    },
+    {
+     "w": "amplop",
+     "start": 41.08,
+     "end": 41.48
+    },
+    {
+     "w": "cokelat.",
+     "start": 41.48,
+     "end": 41.86
+    }
+   ]
+  },
+  {
+   "start": 42.11,
+   "end": 47.77,
+   "text": "Gue tarik isinya, selembar fotokopi kuitansi, deposit 500 ribu atas nama Raka.",
+   "words": [
+    {
+     "w": "Gue",
+     "start": 42.11,
+     "end": 42.29
+    },
+    {
+     "w": "tarik",
+     "start": 42.29,
+     "end": 42.53
+    },
+    {
+     "w": "isinya,",
+     "start": 42.53,
+     "end": 42.85
+    },
+    {
+     "w": "selembar",
+     "start": 43.37,
+     "end": 43.85
+    },
+    {
+     "w": "fotokopi kuitansi,",
+     "start": 43.85,
+     "end": 44.89
+    },
+    {
+     "w": "deposit",
+     "start": 45.29,
+     "end": 45.75
+    },
+    {
+     "w": "500",
+     "start": 45.75,
+     "end": 46.33
+    },
+    {
+     "w": "ribu",
+     "start": 46.33,
+     "end": 46.85
+    },
+    {
+     "w": "atas",
+     "start": 46.85,
+     "end": 47.27
+    },
+    {
+     "w": "nama",
+     "start": 47.27,
+     "end": 47.47
+    },
+    {
+     "w": "Raka.",
+     "start": 47.47,
+     "end": 47.77
+    }
+   ]
+  },
+  {
+   "start": 48.02,
+   "end": 49.48,
+   "text": "Fotokopi, bukan asli.",
+   "words": [
+    {
+     "w": "Fotokopi,",
+     "start": 48.02,
+     "end": 48.66
+    },
+    {
+     "w": "bukan",
+     "start": 48.98,
+     "end": 49.16
+    },
+    {
+     "w": "asli.",
+     "start": 49.16,
+     "end": 49.48
+    }
+   ]
+  },
+  {
+   "start": 49.73,
+   "end": 51.13,
+   "text": "Tanda tangan Ibu Kos di bawahnya sama.",
+   "words": [
+    {
+     "w": "Tanda",
+     "start": 49.73,
+     "end": 49.91
+    },
+    {
+     "w": "tangan",
+     "start": 49.91,
+     "end": 50.13
+    },
+    {
+     "w": "Ibu Kos",
+     "start": 50.13,
+     "end": 50.47
+    },
+    {
+     "w": "di bawahnya",
+     "start": 50.47,
+     "end": 50.87
+    },
+    {
+     "w": "sama.",
+     "start": 50.87,
+     "end": 51.13
+    }
+   ]
+  },
+  {
+   "start": 51.38,
+   "end": 53.54,
+   "text": "Ini bukti. Tapi belum lengkap.",
+   "words": [
+    {
+     "w": "Ini",
+     "start": 51.38,
+     "end": 51.7
+    },
+    {
+     "w": "bukti.",
+     "start": 51.7,
+     "end": 52.18
+    },
+    {
+     "w": "Tapi",
+     "start": 52.78,
+     "end": 53.04
+    },
+    {
+     "w": "belum",
+     "start": 53.04,
+     "end": 53.18
+    },
+    {
+     "w": "lengkap.",
+     "start": 53.18,
+     "end": 53.54
+    }
+   ]
+  },
+  {
+   "start": 54.31,
+   "end": 56.05,
+   "text": "Belum sempet gue dalami, pintu diketuk.",
+   "words": [
+    {
+     "w": "Belum",
+     "start": 54.31,
+     "end": 54.67
+    },
+    {
+     "w": "sempet",
+     "start": 54.67,
+     "end": 54.91
+    },
+    {
+     "w": "gue",
+     "start": 54.91,
+     "end": 55.01
+    },
+    {
+     "w": "dalami,",
+     "start": 55.01,
+     "end": 55.35
+    },
+    {
+     "w": "pintu",
+     "start": 55.35,
+     "end": 55.71
+    },
+    {
+     "w": "diketuk.",
+     "start": 55.71,
+     "end": 56.05
+    }
+   ]
+  },
+  {
+   "start": 56.3,
+   "end": 58.12,
+   "text": "Ibu Kos berdiri bawa kunci cadangan.",
+   "words": [
+    {
+     "w": "Ibu Kos",
+     "start": 56.3,
+     "end": 56.74
+    },
+    {
+     "w": "berdiri",
+     "start": 56.74,
+     "end": 57.16
+    },
+    {
+     "w": "bawa",
+     "start": 57.16,
+     "end": 57.44
+    },
+    {
+     "w": "kunci",
+     "start": 57.44,
+     "end": 57.66
+    },
+    {
+     "w": "cadangan.",
+     "start": 57.66,
+     "end": 58.12
+    }
+   ]
+  },
+  {
+   "start": 58.37,
+   "end": 59.69,
+   "text": "Senyumnya manis banget.",
+   "words": [
+    {
+     "w": "Senyumnya",
+     "start": 58.37,
+     "end": 58.97
+    },
+    {
+     "w": "manis",
+     "start": 58.97,
+     "end": 59.49
+    },
+    {
+     "w": "banget.",
+     "start": 59.49,
+     "end": 59.69
+    }
+   ]
+  },
+  {
+   "start": 59.94,
+   "end": 62.04,
+   "text": "Terlalu manis buat ukuran Ibu Kos.",
+   "words": [
+    {
+     "w": "Terlalu",
+     "start": 59.94,
+     "end": 60.48
+    },
+    {
+     "w": "manis",
+     "start": 60.48,
+     "end": 60.92
+    },
+    {
+     "w": "buat",
+     "start": 60.92,
+     "end": 61.12
+    },
+    {
+     "w": "ukuran",
+     "start": 61.12,
+     "end": 61.48
+    },
+    {
+     "w": "Ibu Kos.",
+     "start": 61.48,
+     "end": 62.04
+    }
+   ]
+  },
+  {
+   "start": 62.57,
+   "end": 64.14,
+   "text": "Cocok ya kamarnya Dik.",
+   "words": [
+    {
+     "w": "Cocok",
+     "start": 62.57,
+     "end": 62.9
+    },
+    {
+     "w": "ya",
+     "start": 62.9,
+     "end": 63.02
+    },
+    {
+     "w": "kamarnya",
+     "start": 63.02,
+     "end": 63.4
+    },
+    {
+     "w": "Dik.",
+     "start": 63.4,
+     "end": 64.14
+    }
+   ]
+  },
+  {
+   "start": 64.29,
+   "end": 67.07,
+   "text": "Kalau mau pindah minggu depan, bulan pertama mu gratis.",
+   "words": [
+    {
+     "w": "Kalau",
+     "start": 64.29,
+     "end": 64.59
+    },
+    {
+     "w": "mau",
+     "start": 64.59,
+     "end": 64.75
+    },
+    {
+     "w": "pindah",
+     "start": 64.75,
+     "end": 64.99
+    },
+    {
+     "w": "minggu",
+     "start": 64.99,
+     "end": 65.17
+    },
+    {
+     "w": "depan,",
+     "start": 65.17,
+     "end": 65.59
+    },
+    {
+     "w": "bulan",
+     "start": 65.83,
+     "end": 66.05
+    },
+    {
+     "w": "pertama",
+     "start": 66.05,
+     "end": 66.31
+    },
+    {
+     "w": "mu",
+     "start": 66.31,
+     "end": 66.53
+    },
+    {
+     "w": "gratis.",
+     "start": 66.53,
+     "end": 67.07
+    }
+   ]
+  },
+  {
+   "start": 70.71,
+   "end": 72.99,
+   "text": "Kilat HP gue memantul di kunci di tangannya.",
+   "words": [
+    {
+     "w": "Kilat",
+     "start": 70.71,
+     "end": 71.15
+    },
+    {
+     "w": "HP",
+     "start": 71.15,
+     "end": 71.33
+    },
+    {
+     "w": "gue",
+     "start": 71.33,
+     "end": 71.49
+    },
+    {
+     "w": "memantul",
+     "start": 71.49,
+     "end": 72.03
+    },
+    {
+     "w": "di",
+     "start": 72.03,
+     "end": 72.19
+    },
+    {
+     "w": "kunci",
+     "start": 72.19,
+     "end": 72.45
+    },
+    {
+     "w": "di",
+     "start": 72.45,
+     "end": 72.57
+    },
+    {
+     "w": "tangannya.",
+     "start": 72.57,
+     "end": 72.99
+    }
+   ]
+  },
+  {
+   "start": 73.59,
+   "end": 74.25,
+   "text": "Dia melihatnya.",
+   "words": [
+    {
+     "w": "Dia",
+     "start": 73.59,
+     "end": 73.77
+    },
+    {
+     "w": "melihatnya.",
+     "start": 73.77,
+     "end": 74.25
+    }
+   ]
+  },
+  {
+   "start": 74.85,
+   "end": 75.71,
+   "text": "Gue senyum tipis.",
+   "words": [
+    {
+     "w": "Gue",
+     "start": 74.85,
+     "end": 75.13
+    },
+    {
+     "w": "senyum",
+     "start": 75.13,
+     "end": 75.37
+    },
+    {
+     "w": "tipis.",
+     "start": 75.37,
+     "end": 75.71
+    }
+   ]
+  },
+  {
+   "start": 76.31,
+   "end": 77.83,
+   "text": "Tawaran yang sangat mendadak ya Bu.",
+   "words": [
+    {
+     "w": "Tawaran",
+     "start": 76.31,
+     "end": 76.61
+    },
+    {
+     "w": "yang",
+     "start": 76.61,
+     "end": 76.79
+    },
+    {
+     "w": "sangat",
+     "start": 76.79,
+     "end": 77.05
+    },
+    {
+     "w": "mendadak",
+     "start": 77.05,
+     "end": 77.53
+    },
+    {
+     "w": "ya",
+     "start": 77.53,
+     "end": 77.65
+    },
+    {
+     "w": "Bu.",
+     "start": 77.65,
+     "end": 77.83
+    }
+   ]
+  },
+  {
+   "start": 78.43,
+   "end": 80.51,
+   "text": "Fotokopinya udah gue selipkan ke buku catatan.",
+   "words": [
+    {
+     "w": "Fotokopinya",
+     "start": 78.43,
+     "end": 78.99
+    },
+    {
+     "w": "udah",
+     "start": 78.99,
+     "end": 79.13
+    },
+    {
+     "w": "gue",
+     "start": 79.13,
+     "end": 79.31
+    },
+    {
+     "w": "selipkan",
+     "start": 79.31,
+     "end": 79.77
+    },
+    {
+     "w": "ke",
+     "start": 79.77,
+     "end": 79.93
+    },
+    {
+     "w": "buku",
+     "start": 79.93,
+     "end": 80.09
+    },
+    {
+     "w": "catatan.",
+     "start": 80.09,
+     "end": 80.51
+    }
+   ]
+  }
+ ]
+}
